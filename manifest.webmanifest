@@ -1,0 +1,17 @@
+{
+  "name": "Unico Anello",
+  "short_name": "Unico Anello",
+  "description": "Cronaca condivisa della campagna de L'Unico Anello: sessioni, eroi, luoghi, missioni, mappa e strumenti del tavolo.",
+  "lang": "it",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1B1814",
+  "theme_color": "#1B1814",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icona-maschera-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
