@@ -47,6 +47,13 @@
   --lanterna-2: #A6EEE5;
   --lanterna-ombra: rgba(95, 212, 200, .15);
   --su-lanterna: #05221F; /* testo sopra i pulsanti pieni */
+  --lanterna-pieno: #4BC3B7; /* 1.2 (U1): il fondo dei bottoni pieni, un filo meno luminoso del turchese */
+  /* 1.2 (M2): quello che è segnato sulla mappa (segnaposto, percorso, viaggio, lanterna della compagnia, righello,
+     "Aggiungi un luogo", legenda) torna ocra come nella 1.0: sulla pergamena si legge meglio del turchese.
+     Il turchese resta ai comandi (menu, tasti di lato, filtri), come nel resto dell'app. */
+  --segno: #D9A441;
+  --segno-2: #EFCB7C;
+  --su-segno: #22170A;
   --oro: #D4AF5A;        /* dettagli: filetti dei titoli, medaglioni, anello, "rimasto in sospeso" */
   --oro-2: #EBD08E;
   --cera: #E0644B;       /* pericolo, morte, fallimento: il fuoco degli orchi */
@@ -66,6 +73,8 @@
   --avorio-rgb: 200, 235, 232;
   --brina-rgb: 141, 162, 166;
   --lanterna-rgb: 95, 212, 200;
+  --lanterna-pieno-rgb: 75, 195, 183;
+  --segno-rgb: 217, 164, 65;
   --oro-rgb: 212, 175, 90;
   --cera-rgb: 224, 100, 75;
   --cera-2-rgb: 242, 165, 148;
@@ -158,7 +167,8 @@ h1, h2, h3 { font-family: var(--f-titolo); font-weight: 500; margin: 0; letter-s
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
   height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b);
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  /* 1.2: cinque voci per il Master, sei per i giocatori (Eroe): le colonne le fanno le voci visibili */
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: rgba(var(--notte-rgb), .95);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-top: 1px solid rgba(var(--lanterna-rgb), .12);
@@ -168,6 +178,11 @@ h1, h2, h3 { font-family: var(--f-titolo); font-weight: 500; margin: 0; letter-s
   color: var(--brina); text-decoration: none; font-size: 12px; font-weight: 500; white-space: nowrap;
 }
 .nav a .i { width: 25px; height: 25px; }
+.nav a[hidden] { display: none; }
+/* la voce Eroe ha come icona il sigillo del proprio eroe (1.2), grande come le altre icone: .nav davanti, perché la
+   regola .sigillo (più sotto, stesso peso) rimetterebbe --d a 46px e il sigillo uscirebbe dalla barra */
+.nav .sigillo--nav { --d: 27px; }
+.nav a.attivo .sigillo--nav { box-shadow: 0 0 0 2px var(--lanterna); }
 .nav a.attivo { color: var(--lanterna); }
 .nav a.attivo::before {
   content: ""; position: absolute; top: -1px; left: 30%; right: 30%; height: 2px; border-radius: 0 0 2px 2px;
@@ -178,7 +193,7 @@ h1, h2, h3 { font-family: var(--f-titolo); font-weight: 500; margin: 0; letter-s
   :root { --rail: 96px; }
   .nav {
     top: 0; right: auto; width: var(--rail); height: auto; padding: calc(var(--top-h) + 8px) 0 0;
-    grid-template-columns: 1fr; grid-auto-rows: 78px; align-content: start;
+    grid-template-columns: 1fr; grid-auto-flow: row; grid-auto-rows: 78px; align-content: start;
     border-top: 0; border-right: 1px solid rgba(var(--avorio-rgb), .07);
   }
   .nav a.attivo::before { top: 18%; bottom: 18%; left: -1px; right: auto; width: 2px; height: auto; border-radius: 0 2px 2px 0; }
@@ -199,8 +214,9 @@ h1, h2, h3 { font-family: var(--f-titolo); font-weight: 500; margin: 0; letter-s
 }
 .btn:active { transform: translateY(1px); }
 .btn .i { width: 20px; height: 20px; }
-.btn--primario { background: linear-gradient(rgba(255, 255, 255, .14), rgba(0, 0, 0, .06)) var(--lanterna); border-color: var(--lanterna); color: var(--su-lanterna); box-shadow: 0 0 18px rgba(var(--lanterna-rgb), .25); }
-.btn--primario:hover { background: var(--lanterna-2); }   /* il colore pieno copre anche il riflesso */
+.btn--primario { background: linear-gradient(rgba(255, 255, 255, .08), rgba(0, 0, 0, .06)) var(--lanterna-pieno); border-color: var(--lanterna-pieno); color: var(--su-lanterna); box-shadow: 0 0 12px rgba(var(--lanterna-pieno-rgb), .16); }
+/* 1.2 (U1): sotto il dito il turchese pieno normale, non quello più chiaro: il colore pieno copre anche il riflesso */
+.btn--primario:hover { background: var(--lanterna); }
 .btn--pericolo { border-color: rgba(var(--cera-rgb), .55); color: var(--cera-2); }
 .btn--testo { border-color: transparent; padding: 0 10px; color: var(--lanterna-2); }
 .btn--piccolo { min-height: 36px; padding: 0 12px; font-size: 14.5px; border-radius: 10px; }
@@ -325,7 +341,7 @@ a.riga:hover { background: rgba(var(--avorio-rgb), .025); }
 .dove-mappa { container-type: inline-size; position: relative; width: 46%; min-height: 128px; flex: none; background: var(--notte); }
 .dove-img { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; transition: opacity .5s; }
 .dove-img.pronta { opacity: 1; }
-.dove-segno { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--lanterna); box-shadow: 0 0 0 4px rgba(var(--lanterna-rgb), .3), 0 0 18px var(--lanterna); }
+.dove-segno { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--segno); box-shadow: 0 0 0 4px rgba(var(--segno-rgb), .3), 0 0 18px var(--segno); }
 .dove-testo { padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .dove-testo strong { font-weight: 400; }
 .dove-testo .fioco { font-size: 14.5px; }
@@ -513,9 +529,17 @@ details.aiuto .lettura { font-size: 16px; margin-top: 10px; color: var(--avorio-
 #suggerimenti button .i { color: var(--tc); }
 #suggerimenti small { margin-left: auto; color: var(--brina); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
 
-.toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 18px); z-index: 95; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: var(--avorio); color: var(--notte); padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 15px; max-width: 90vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); transition: opacity .2s, transform .25s; }
-.toast.vis { opacity: 1; transform: translate(-50%, 0); }
-@media (min-width: 900px) { .toast { bottom: 28px; left: calc(50% + var(--rail) / 2); } }
+/* Le notifiche (1.2): una pila di riquadri che restano finché non si toccano (avviso in 1-core.js). La più nuova è
+   la prima nell'HTML e sta in basso, vicino al pollice; con un foglio aperto la pila va in alto e non copre i suoi
+   tasti. Il contenitore lascia passare i tocchi, le notifiche no (si toccano per chiuderle). */
+.avvisi { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 18px); z-index: 95; transform: translateX(-50%); width: max-content; max-width: 90vw; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; pointer-events: none; }
+.toast { pointer-events: auto; cursor: pointer; background: var(--avorio); color: var(--notte); padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 15px; max-width: 90vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); opacity: 0; transform: translateY(16px); transition: opacity .2s, transform .25s; }
+.toast.vis { opacity: 1; transform: none; }
+.foglio.aperto ~ .avvisi { bottom: auto; top: calc(var(--safe-t) + 12px); flex-direction: column; }
+@media (min-width: 900px) { .avvisi { bottom: 28px; left: calc(50% + var(--rail) / 2); } }
+/* sulla mappa in alto, sotto le briciole e la ricerca: in basso ci sono "Aggiungi un luogo", il menù delle zone e i
+   tasti di lato */
+body.in-mappa .avvisi { bottom: auto; top: calc(var(--top-h) + var(--safe-t) + 64px); flex-direction: column; }
 
 /* =====================================================================
    MAPPA
@@ -535,7 +559,7 @@ canvas.neve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-e
 
 .pin { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--avorio); cursor: pointer; z-index: 2; }
 .pin:focus-visible { outline: none; }
-.pin:focus-visible .pin-med { outline: 2px solid var(--lanterna); outline-offset: 3px; }
+.pin:focus-visible .pin-med { outline: 2px solid var(--segno); outline-offset: 3px; }
 .pin-med {
   position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%;
   display: grid; place-items: center; color: var(--avorio);
@@ -559,9 +583,12 @@ canvas.neve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-e
 .pin--minore .pin-nome { top: 15px; font-size: 13.5px; }
 .pin.senza-nome .pin-nome { opacity: 0; }
 .pin.sel { z-index: 4; }
+/* le mappe a zone (1.2): i luoghi fuori dalla zona scelta restano al loro posto, attenuati e senza nome */
+.pin--attenuato:not(.sel) { opacity: .3; z-index: 1; }
+.pin--attenuato:not(.sel) .pin-nome { opacity: 0; }
 /* Mappe del manuale: città e locande sono già disegnate e scritte, il segnaposto diventa un anello
    color lanterna attorno al punto stampato. Toccato, torna il medaglione con il simbolo. */
-.pin--stampato:not(.sel):not(.trascinato) .pin-med { left: -12px; top: -12px; width: 24px; height: 24px; background: rgba(var(--lanterna-rgb), .14); border: 2px solid var(--lanterna); box-shadow: 0 0 0 2px rgba(var(--notte-rgb), .5), 0 0 14px rgba(var(--lanterna-rgb), .45); }
+.pin--stampato:not(.sel):not(.trascinato) .pin-med { left: -12px; top: -12px; width: 24px; height: 24px; background: rgba(var(--segno-rgb), .14); border: 2px solid var(--segno); box-shadow: 0 0 0 2px rgba(var(--notte-rgb), .5), 0 0 14px rgba(var(--segno-rgb), .45); }
 .pin--stampato.pin--minore:not(.sel):not(.trascinato) .pin-med { left: -9px; top: -9px; width: 18px; height: 18px; }
 .pin--stampato.pin--noto:not(.sel):not(.trascinato) .pin-med { border-style: dashed; background: rgba(var(--notte-rgb), .18); }
 /* segreti del Master: viola acceso con doppio bordo, scuro dentro e chiaro fuori, così si legge sia sulle
@@ -574,20 +601,20 @@ canvas.neve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-e
 .pin--stampato .badge { left: -22px; top: -22px; }
 .lontano .pin:not(.sel) .pin-med { transform: scale(.72); }
 .lontano .pin:not(.sel) .badge { display: none; }
-.pin.sel .pin-med { border-color: var(--lanterna); color: var(--lanterna-2); transform: scale(1.18); box-shadow: 0 0 0 6px rgba(var(--lanterna-rgb), .25), 0 4px 18px rgba(0, 0, 0, .7); }
-.pin.sel .pin-nome { opacity: 1; color: var(--lanterna-2); }
-.pin .badge { position: absolute; left: -29px; top: -24px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--lanterna); color: var(--su-lanterna); font: 700 11.5px/18px var(--f-testo); text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
+.pin.sel .pin-med { border-color: var(--segno); color: var(--segno-2); transform: scale(1.18); box-shadow: 0 0 0 6px rgba(var(--segno-rgb), .25), 0 4px 18px rgba(0, 0, 0, .7); }
+.pin.sel .pin-nome { opacity: 1; color: var(--segno-2); }
+.pin .badge { position: absolute; left: -29px; top: -24px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--segno); color: var(--su-segno); font: 700 11.5px/18px var(--f-testo); text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
 .pin--minore .badge { left: -24px; top: -20px; }
-.pin.trascinato .pin-med { transform: scale(1.3); border-color: var(--lanterna); }
+.pin.trascinato .pin-med { transform: scale(1.3); border-color: var(--segno); }
 .gruppo { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; }
-.gruppo-alone { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--lanterna); animation: respiro 2.6s ease-out infinite; }
-.gruppo-lanterna { position: absolute; left: 12px; top: -48px; width: 30px; height: 30px; border-radius: 50% 50% 50% 5px; background: var(--lanterna); color: var(--su-lanterna); display: grid; place-items: center; box-shadow: 0 4px 16px rgba(var(--lanterna-rgb), .5); }
+.gruppo-alone { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; border-radius: 50%; border: 2px solid var(--segno); animation: respiro 2.6s ease-out infinite; }
+.gruppo-lanterna { position: absolute; left: 12px; top: -48px; width: 30px; height: 30px; border-radius: 50% 50% 50% 5px; background: var(--segno); color: var(--su-segno); display: grid; place-items: center; box-shadow: 0 4px 16px rgba(var(--segno-rgb), .5); }
 .gruppo-lanterna .i { width: 18px; height: 18px; }
 .gruppo-lanterna .i path { stroke-width: 2; }
 @keyframes respiro { 0% { transform: scale(.55); opacity: .95; } 100% { transform: scale(1.55); opacity: 0; } }
-.tracce path.via { fill: none; stroke: var(--lanterna); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 8; opacity: .9; }
+.tracce path.via { fill: none; stroke: var(--segno); stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .1 8; opacity: .9; }
 .tracce path.via-ombra { fill: none; stroke: rgba(var(--abisso-rgb), .55); stroke-width: 6; stroke-linecap: round; stroke-dasharray: .1 8; }
-.tracce circle { fill: var(--lanterna); stroke: var(--su-lanterna); stroke-width: 1.5; }
+.tracce circle { fill: var(--segno); stroke: var(--su-segno); stroke-width: 1.5; }
 
 .mappa-ui { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .mappa-ui > * { pointer-events: auto; }
@@ -612,11 +639,11 @@ canvas.neve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-e
 .mappa-lato { position: absolute; right: 10px; bottom: 14px; display: flex; flex-direction: column; gap: 8px; transition: opacity .2s; }
 .mappa-lato .btn-icona { width: 46px; height: 46px; background: rgba(var(--notte-rgb), .86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(var(--avorio-rgb), .12); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
 .mappa-lato .btn-icona.on { color: var(--lanterna); border-color: rgba(var(--lanterna-rgb), .5); }
-.mappa-lato .gruppo-btn { color: var(--lanterna); }
+.mappa-lato .gruppo-btn { color: var(--segno); }
 .bussola { position: absolute; left: 12px; bottom: 14px; width: 70px; height: 70px; pointer-events: none; opacity: .9; transition: opacity .2s; }
 .bussola path, .bussola circle { fill: none; stroke: var(--avorio); stroke-width: 1.2; }
 .bussola .pieno { fill: var(--avorio); stroke: none; }
-.bussola .lanterna { fill: var(--lanterna); stroke: none; }
+.bussola .lanterna { fill: var(--segno); stroke: none; }
 .bussola text { fill: var(--avorio); font: 400 15px var(--f-carta); text-anchor: middle; stroke: none; }
 .mappa.scheda-aperta .mappa-lato, .mappa.scheda-aperta .bussola { opacity: 0; pointer-events: none; }
 .banner-carto { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); width: min(560px, calc(100% - 20px)); display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 16px; font-size: 15px; border-color: rgba(var(--lanterna-rgb), .45); }
@@ -651,6 +678,8 @@ canvas.neve { position: absolute; inset: 0; width: 100%; height: 100%; pointer-e
 .menu-mappa .titoletto .conta { margin-left: 6px; }
 /* tasto ben visibile per aggiungere un luogo: in basso al centro, sparisce con la scheda aperta o la mappa vuota */
 .mappa-aggiungi { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); transition: opacity .2s; }
+.mappa-aggiungi.btn--primario { background: linear-gradient(rgba(255, 255, 255, .1), rgba(0, 0, 0, .06)) var(--segno); border-color: var(--segno); color: var(--su-segno); box-shadow: 0 0 12px rgba(var(--segno-rgb), .2), 0 6px 20px rgba(0, 0, 0, .45); }
+.mappa-aggiungi.btn--primario:hover { background: var(--segno-2); }
 .mappa.scheda-aperta .mappa-aggiungi, .mappa.aggiunta .mappa-aggiungi, .mappa-vuota:not([hidden]) ~ .mappa-aggiungi { opacity: 0; pointer-events: none; }
 @media (min-width: 900px) { .mappa.scheda-aperta .mappa-aggiungi { opacity: 1; pointer-events: auto; left: calc(50% - 200px); } }
 .menu-mappa .voce-menu { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 10px; border: 0; background: none; color: var(--avorio); font: 15.5px var(--f-testo); text-align: left; border-radius: 10px; cursor: pointer; }
@@ -916,12 +945,16 @@ fieldset.pezzo { border: 1px solid rgba(var(--avorio-rgb), .1); border-radius: 1
 .leg-med.segreto { border: 2px solid #A98BFF; color: #DCCFFF; background: rgba(var(--notte-rgb), .94); box-shadow: 0 0 0 2px var(--abisso), 0 0 0 4px rgba(226, 214, 255, .85); }
 .leg-med--piccolo { width: 30px; height: 30px; }
 .leg-med--piccolo .i { width: 16px; height: 16px; }
-.leg-anello { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--lanterna); background: rgba(var(--lanterna-rgb), .14); box-shadow: 0 0 0 2px rgba(var(--notte-rgb), .5), 0 0 14px rgba(var(--lanterna-rgb), .45); }
-.leg-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--lanterna); color: var(--su-lanterna); font: 700 12px/20px var(--f-testo); text-align: center; }
-.leg-lanterna { color: var(--lanterna); }
+.leg-anello { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--segno); background: rgba(var(--segno-rgb), .14); box-shadow: 0 0 0 2px rgba(var(--notte-rgb), .5), 0 0 14px rgba(var(--segno-rgb), .45); }
+.leg-badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--segno); color: var(--su-segno); font: 700 12px/20px var(--f-testo); text-align: center; }
+.leg-lanterna { color: var(--segno); }
 .leg-lanterna .i { width: 24px; height: 24px; }
 .leg-via { width: 40px; height: 12px; overflow: visible; }
-.leg-via path { fill: none; stroke: var(--lanterna); stroke-width: 2.5; stroke-dasharray: 5 4; stroke-linecap: round; }
+.leg-via path { fill: none; stroke: var(--segno); stroke-width: 2.5; stroke-dasharray: 5 4; stroke-linecap: round; }
+.leg-viaggio { width: 40px; height: 12px; overflow: visible; }
+.leg-viaggio path { fill: none; stroke: var(--segno-2); stroke-width: 2.5; stroke-linecap: round; }
+.leg-viaggio path.resto { stroke-dasharray: 2 5; opacity: .85; }
+.leg-viaggio rect { fill: var(--notte); stroke: var(--cera); stroke-width: 2; }
 .leg-num { width: 46px; text-align: center; font: 700 17px var(--f-testo); color: var(--lanterna-2); }
 .leg-num .i { width: 20px; height: 20px; }
 .griglia-simboli { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; margin-top: 12px; }
@@ -983,10 +1016,6 @@ fieldset.pezzo { border: 1px solid rgba(var(--avorio-rgb), .1); border-radius: 1
 .tab-bottino.tb-ultima { border-color: rgba(var(--cera-rgb), .45); }
 .tb-testa { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .tb-titolo { font-size: 14.5px; color: var(--avorio); }
-.tab-bottino summary { cursor: pointer; font-size: 13.5px; color: var(--brina); margin-top: 6px; }
-.elenco-tabella li { grid-template-columns: 54px 1fr; font-size: 14px; padding: 7px 6px; }
-.elenco-tabella li.senza-num { grid-template-columns: 1fr; }
-.elenco-tabella .btn { min-height: 30px; padding: 0 8px; }
 .esito-bottino { margin-top: 10px; padding: 10px 12px; gap: 12px; }
 .esito-bottino .n { font-size: 38px; min-width: 48px; }
 .eb-testo { display: grid; gap: 3px; min-width: 0; }
@@ -1007,12 +1036,27 @@ fieldset.pezzo { border: 1px solid rgba(var(--avorio-rgb), .1); border-radius: 1
 }
 .motto { margin: 7px 0 0; font: italic 400 16px/1.2 var(--f-corsivo); color: var(--brina); }
 .schede-hub { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; }
-.schede-hub a { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px 7px 9px; border-radius: 9px; border: 1px solid var(--brina-2); background: rgba(var(--notte-rgb), .5); color: var(--avorio-2); text-decoration: none; font-size: 14.5px; }
-.schede-hub a .i { width: 16px; height: 16px; }
-.schede-hub a.attivo { border-color: rgba(var(--lanterna-rgb), .7); color: var(--lanterna-2); background: var(--lanterna-ombra); box-shadow: 0 0 12px rgba(var(--lanterna-rgb), .22), inset 0 0 10px rgba(var(--lanterna-rgb), .12); }
+.schede-hub a, .schede-hub button { display: inline-flex; align-items: center; gap: 5px; padding: 7px 10px 7px 9px; border-radius: 9px; border: 1px solid var(--brina-2); background: rgba(var(--notte-rgb), .5); color: var(--avorio-2); text-decoration: none; font-size: 14.5px; }
+.schede-hub button { font-family: inherit; cursor: pointer; }
+.schede-hub a .i, .schede-hub button .i { width: 16px; height: 16px; }
+.schede-hub a.attivo, .schede-hub button.attivo { border-color: rgba(var(--lanterna-rgb), .7); color: var(--lanterna-2); background: var(--lanterna-ombra); box-shadow: 0 0 12px rgba(var(--lanterna-rgb), .22), inset 0 0 10px rgba(var(--lanterna-rgb), .12); }
 .schede-hub a.minore { border-style: dashed; color: var(--brina); }
 .schede-hub a.minore.attivo { color: var(--lanterna-2); border-style: solid; }
 .schede-hub + .sezione { margin-top: 8px; }
+/* la scheda dell'eroe a schede (1.2): la testa con i contatori, poi le quattro schede, che restano in cima scorrendo
+   (sotto la barra in alto) così si cambia parte anche dal fondo di una scheda lunga */
+.scheda-testa { margin-top: 14px; }
+.scheda-testa .cr-griglia { margin-top: 6px; }
+.schede-eroe { position: sticky; top: calc(var(--top-h) + var(--safe-t)); z-index: 30; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin: 16px -4px 12px; padding: 8px 4px; background: rgba(var(--notte-rgb), .94); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+/* sul telefono quattro tasti uguali con l'icona sopra il nome: "Combattimento" ci sta senza andare a capo */
+/* "Combattimento" è la parola più lunga: sui telefoni stretti (360 px e meno) la scritta scende con lo schermo per restare dentro il tasto */
+.schede-eroe button { flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px 6px; font-size: min(12.5px, 3.2vw); min-width: 0; }
+.schede-eroe button .i { width: 18px; height: 18px; }
+@media (min-width: 600px) { .schede-eroe button { flex-direction: row; gap: 6px; font-size: 14.5px; padding: 8px 6px; } }
+/* sotto il nome, in corsivo, i tratti e i difetti (questi nel colore dell'Ombra) */
+.tratti-eroe { font: italic 400 17px/1.35 var(--f-corsivo); color: var(--avorio-2); margin: 6px 0 0; }
+.tratti-eroe .difetti { color: #CBBFD8; }
 .testa-commercio { margin-bottom: 14px; }
 
 /* cruscotto della serata: tutto in un solo schermo del telefono, quindi riquadri stretti e righe basse */
@@ -1220,6 +1264,27 @@ ul.gesta li::before { content: ''; position: absolute; left: 4px; top: 5px; widt
 .tab-regia .tb-titolo .fioco { font-family: var(--f-testo); margin-left: 4px; }
 .tab-regia .azioni--strette { margin-top: 4px; }
 .tab-regia .btn--testo { padding-left: 0; }
+/* le tabelle della Regia (1.2): i gruppi come pillole, le tabelle del gruppo come schede sottolineate, una tabella
+   sola con le righe compatte (numero e titolo su una riga; aperta: testo, spunti, conseguenze, "Scegli questa") */
+.regia-gruppi { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+.regia-gruppi .chip--tasto { min-height: 36px; }
+.regia-gruppi .fioco { margin-left: 3px; font-size: 12.5px; }
+.regia-schede { display: flex; flex-wrap: wrap; gap: 0 18px; border-bottom: 1px solid rgba(var(--avorio-rgb), .1); }
+.regia-schede button { min-height: 42px; padding: 8px 0 6px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--brina); font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; }
+.regia-schede button.attivo { color: var(--lanterna-2); border-bottom-color: var(--lanterna); }
+.righe-tabella { list-style: none; padding: 0; margin: 10px 0 0; }
+.righe-tabella li { border-bottom: 1px solid rgba(var(--avorio-rgb), .07); }
+.righe-tabella li.uscito { background: rgba(var(--lanterna-rgb), .13); border-radius: 10px; }
+.riga-tab { display: grid; grid-template-columns: 56px minmax(0, 1fr) 16px; gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 8px 6px; background: none; border: 0; color: var(--avorio-2); font: inherit; font-size: 14.5px; line-height: 1.4; text-align: left; cursor: pointer; }
+.riga-tab b { color: var(--lanterna-2); font-variant-numeric: tabular-nums; font-weight: 700; }
+.riga-tab .rt-titolo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.riga-tab .i { width: 16px; height: 16px; color: var(--brina); transform: rotate(90deg); transition: transform .15s; }
+.righe-tabella li.aperta .rt-titolo { white-space: normal; color: var(--avorio); }
+.righe-tabella li.aperta .riga-tab .i { transform: rotate(-90deg); }
+.rt-det { display: none; padding: 0 8px 10px 70px; font-size: 14px; line-height: 1.45; color: var(--avorio-2); }
+.righe-tabella li.aperta .rt-det { display: block; }
+.rt-det p { margin: 0 0 4px; }
+.rt-det .btn { margin-top: 4px; }
 .tabelle-vuote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; }
 .tabelle-vuote > .fioco { margin-right: 2px; }
 .tabelle-vuote .chip { min-height: 32px; border-style: dashed; color: var(--avorio-2); }
@@ -1282,7 +1347,7 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .cr-orologio.altri { color: var(--brina); padding-left: 10px; }
 /* sulla mappa: il cerchio in alto a destra del segnaposto, la campanella in basso a destra */
 .pin-orologio { position: absolute; left: 9px; top: -27px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: rgba(var(--notte-rgb), .92); box-shadow: 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
-.pin-evento { position: absolute; left: 10px; top: 6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--lanterna); color: var(--su-lanterna); box-shadow: 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
+.pin-evento { position: absolute; left: 10px; top: 6px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--segno); color: var(--su-segno); box-shadow: 0 2px 6px rgba(0, 0, 0, .5); pointer-events: none; }
 .pin-evento .i { width: 13px; height: 13px; }
 .pin-evento .i path { stroke-width: 2.2; }
 .pin-evento.segreto { background: #A98BFF; }
@@ -1342,8 +1407,6 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 /* le tabelle della Regia con il dado impresa e quelle "a scelta" */
 .tab-uso { margin: 4px 0 0; }
 .tasti-impresa { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.elenco-tabella small.spunti { display: block; margin-top: 2px; }
-.riga-scelta { display: contents; color: inherit; font: inherit; text-align: left; cursor: pointer; background: none; border: 0; }
 .esito-dado .n.occhio { color: var(--cera); }
 
 /* la copertina della campagna in cima alla Home (pacchetto del Master): l'illustrazione sfuma nel buio della
@@ -1354,8 +1417,8 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .copertina-home::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(var(--notte-rgb), .1) 0%, rgba(var(--notte-rgb), .3) 55%, var(--notte) 100%); }
 @media (min-width: 700px) { #vista > .copertina-home { height: 320px; background-position: center 55%; } }
 /* la mappa: righello e livelli di Moria */
-.tracce .righello { fill: none; stroke: var(--lanterna-2); stroke-width: 3; stroke-dasharray: 10 7; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
-.tracce .righello-punti circle { fill: var(--notte); stroke: var(--lanterna-2); stroke-width: 2.5; }
+.tracce .righello { fill: none; stroke: var(--segno-2); stroke-width: 3; stroke-dasharray: 10 7; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.tracce .righello-punti circle { fill: var(--notte); stroke: var(--segno-2); stroke-width: 2.5; }
 .banner-righello { top: 64px; flex-wrap: wrap; }
 /* il testo del righello prende tutta la riga, i tasti vanno sotto a destra */
 .banner-righello p { flex: 1 1 100%; }
@@ -1364,10 +1427,10 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .mappa.con-righello .palco { cursor: crosshair; }
 /* il filtro dei livelli sta in basso a sinistra, sopra la bussola: in alto si scontrava con la pillola dell'ora
    (con la stagione è più larga) e con i banner del cartografo e del righello; lì sotto è anche più comodo per il pollice */
-.filtro-livello { position: absolute; left: 10px; bottom: 96px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 14px; pointer-events: auto; transition: opacity .2s; }
-.mappa.scheda-aperta .filtro-livello { opacity: 0; pointer-events: none; }
-.filtro-livello select { background: transparent; color: var(--avorio); border: 0; font: inherit; font-size: 15px; max-width: 46vw; }
-.filtro-livello select option { background: var(--ardesia); }
+.filtro-zona { position: absolute; left: 10px; bottom: 96px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 14px; pointer-events: auto; transition: opacity .2s; }
+.mappa.scheda-aperta .filtro-zona { opacity: 0; pointer-events: none; }
+.filtro-zona select { background: transparent; color: var(--avorio); border: 0; font: inherit; font-size: 15px; max-width: 46vw; }
+.filtro-zona select option { background: var(--ardesia); }
 
 
 /* =====================================================================
@@ -1435,8 +1498,8 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .inviti-occhio .riga { align-items: center; }
 .inviti-occhio .riga > .i { width: 18px; height: 18px; color: var(--cera); flex: none; }
 /* il viaggio sulla mappa: fatto pieno, da fare tratteggiato, gli eventi come rombi */
-.tracce path.viaggio-fatto { fill: none; stroke: var(--lanterna-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
-.tracce path.viaggio-resto { fill: none; stroke: var(--lanterna-2); stroke-width: 2.4; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .85; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.tracce path.viaggio-fatto { fill: none; stroke: var(--segno-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.tracce path.viaggio-resto { fill: none; stroke: var(--segno-2); stroke-width: 2.4; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .85; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
 .tracce .viaggio-eventi rect { fill: var(--notte); stroke: var(--cera); stroke-width: 2.2; }
 
 /* =====================================================================
@@ -1545,7 +1608,7 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 <div class="velo" data-a="chiudi"></div>
 <div class="foglio" role="dialog" aria-modal="true"></div>
 <div id="suggerimenti" hidden></div>
-<div class="toast" role="status" aria-live="polite"></div>
+<div class="avvisi" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 /* =====================================================================
@@ -1575,7 +1638,7 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.1';
+const VERSIONE = '1.2';
 // Code.gs: Unico Anello vuole la 4, quella che non manda ai giocatori nemmeno l'id delle righe nate segrete
 // (il pacchetto del Master ha luoghi e scene segreti con id parlanti). Con uno script più vecchio l'app avvisa
 // "Lo script del foglio è vecchio" e tiene in coda le modifiche della tabella commercio (il tesoro)
@@ -1593,9 +1656,11 @@ const MEM = 'unicoanello.';
 const LIMITE_CAMPO = 45000;
 
 // Nel foglio Google tutto è salvato come testo: questi campi tornano numeri.
-// "livello" non c'è: nei luoghi di Moria è un testo ("Quinto Livello", "Terzo Abisso"), vedi livelloMoria().
+// "livello" non c'è: nei luoghi di Moria è un testo ("Quinto Livello", "Terzo Abisso"), vedi nomiLivelli().
+// 1.2: anche 'previsto' (il "Stasera" delle voci segrete): dal foglio tornava "1" e il telefono, che aveva 1, vedeva
+// un conflitto con un altro telefono (D1)
 const CAMPI_NUMERICI = ['numero', 'x', 'y', 'w', 'h', 'cx', 'cy', 'nomiStampati', 'valore', 'atteggiamento', 'eliminato', 'segreto', 'demo', '_ts', 'ordine', 'guida',
-  'giorni', 'quantita', 'ore', 'tesoro'];
+  'giorni', 'quantita', 'ore', 'tesoro', 'previsto'];
 // Campi che devono essere elenchi o oggetti. Se dal foglio arrivano come testo (cella rovinata o scritta a mano)
 // li riporto alla forma giusta: una sola cella sbagliata non deve bloccare l'app su tutti i telefoni.
 const CAMPI_ELENCO = ['alias', 'storia', 'eventi', 'citazioni', 'presenti', 'segnalibri', 'favori', 'extra', 'etichette', 'sospesi', 'condizioni', 'gesta', 'riquadri', 'segnalazioni'];
@@ -1865,7 +1930,16 @@ function canonico(v) {
   if (v && typeof v === 'object') return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonico(v[k])).join(',') + '}';
   return JSON.stringify(v === undefined ? '' : v);
 }
-function uguali(a, b) { return canonico(a === undefined ? '' : a) === canonico(b === undefined ? '' : b); }
+// Due valori semplici uguali come testo sono uguali anche se uno è un numero: Code.gs scrive ogni cella come testo
+// (formato '@'), quindi un 1 scritto da qui torna dal foglio come "1". Prima il confronto a tre vie della
+// sincronizzazione (confrontaConCoda) li vedeva diversi e segnalava un conflitto con "un altro telefono" anche a chi
+// aveva cambiato il campo da solo (D1, 1.2: "Stasera" acceso e spento su una voce segreta). Elenchi e oggetti no:
+// lì i numeri tornano numeri (JSON).
+function uguali(a, b) {
+  a = a === undefined ? '' : a; b = b === undefined ? '' : b;
+  if (a !== null && b !== null && typeof a !== 'object' && typeof b !== 'object') return String(a) === String(b);
+  return canonico(a) === canonico(b);
+}
 // Quanti caratteri occupa un valore nella cella del foglio
 function lunghezzaCella(v) { return typeof v === 'string' ? v.length : v && typeof v === 'object' ? JSON.stringify(v).length : String(v === undefined ? '' : v).length; }
 
@@ -2557,18 +2631,9 @@ function sigillo(v, classe) {
 }
 // I livelli di Moria (Moria p.7 e p.71): il Primo Livello è quello del Cancello Orientale; sopra ci sono i Livelli
 // (fino al Dodicesimo), sotto gli Abissi (fino al Nono). Le Aule sono numerate per ordine di costruzione.
-// Nei luoghi il livello è un testo libero ("Quinto Livello, nella Ventunesima Aula"): qui ne ricavo il numero
-// per filtrare e ordinare. Livelli 1..12 restano positivi, gli Abissi diventano negativi (Terzo Abisso = -3).
+// Nei luoghi il livello è un testo libero ("Quinto Livello, nella Ventunesima Aula"), che il modulo propone qui sotto.
+// Dalla 1.2 la mappa non filtra più per livello (il manuale lo dà a pochi luoghi) ma per zona: zoneSuMappa in 4-mappa.js.
 const ORDINALI = ['primo', 'secondo', 'terzo', 'quarto', 'quinto', 'sesto', 'settimo', 'ottavo', 'nono', 'decimo', 'undicesimo', 'dodicesimo'];
-function livelloMoria(testo) {
-  const t = norm(testo);
-  if (!t) return null;
-  const m = t.match(/\b(primo|secondo|terzo|quarto|quinto|sesto|settimo|ottavo|nono|decimo|undicesimo|dodicesimo)\s+(livello|abisso)\b/);
-  if (!m) return null;
-  const n = ORDINALI.indexOf(m[1]) + 1;
-  const nome = m[1][0].toUpperCase() + m[1].slice(1) + (m[2] === 'livello' ? ' Livello' : ' Abisso');
-  return { n: m[2] === 'livello' ? n : -n, nome };
-}
 // Tutti i livelli che si possono scegliere nel modulo di un luogo, dall'alto in basso
 function nomiLivelli() {
   const out = [];
@@ -2610,14 +2675,32 @@ function scala(valore, max) {
 // ---------------------------------------------------------------------
 // PICCOLI ELEMENTI DI INTERFACCIA: avviso, foglio modale, domanda
 // ---------------------------------------------------------------------
-let timerAvviso = 0;
+// Le notifiche (N1, 1.2): restano finché non le tocchi. Un tocco sulla notifica chiude lei; un tocco in un altro punto
+// le chiude tutte e intanto fa il suo lavoro (il tasto toccato funziona come sempre). Nella 1.1 sparivano da sole dopo
+// 2,8 secondi e non si potevano toccare: una ferita o l'esito di un evento non si faceva in tempo a leggerli.
+// Ne restano al massimo tre: la più nuova è la prima nell'HTML (chi cerca .toast trova l'ultima) e sta in basso,
+// vicino al pollice (column-reverse nello stile). Uno stesso testo non si ripete: torna in fondo alla pila.
+const MAX_AVVISI = 3;
 function avviso(testo) {
-  const t = document.querySelector('.toast');
+  const box = document.querySelector('.avvisi');
+  if (!box) return;
+  [...box.children].forEach(x => { if (x.textContent === String(testo)) x.remove(); });
+  const t = document.createElement('div');
+  t.className = 'toast';
   t.textContent = testo;
-  t.classList.add('vis');
-  clearTimeout(timerAvviso);
-  timerAvviso = setTimeout(() => t.classList.remove('vis'), 2800);
+  box.prepend(t);
+  [...box.children].slice(MAX_AVVISI).forEach(x => x.remove());
+  // la classe vis al giro dopo: messa subito, il riquadro comparirebbe senza la piccola salita
+  requestAnimationFrame(() => t.classList.add('vis'));
 }
+// In fase di cattura, prima di qualunque altro gestore: così il tocco che chiude le notifiche arriva comunque al
+// tasto sotto, e una notifica nata da quel tocco (il click viene dopo) resta
+document.addEventListener('pointerdown', e => {
+  const box = document.querySelector('.avvisi');
+  if (!box || !box.firstChild) return;
+  const su = e.target && e.target.closest ? e.target.closest('.avvisi .toast') : null;
+  if (su) su.remove(); else box.replaceChildren();
+}, true);
 
 let FOGLIO_APERTO_AL = 0;
 function apriFoglio(html) {
@@ -2754,7 +2837,7 @@ function rotta() {
   return { vista: parti[0] || 'home', a: parti[1], b: parti[2], q: new URLSearchParams(query || '') };
 }
 // ---------------------------------------------------------------------
-// LA BARRA IN BASSO: cinque voci, come in Taverna 1.8
+// LA BARRA IN BASSO: cinque voci, come in Taverna 1.8 (dalla 1.2 sei per i giocatori: in fondo c'è Eroe, la scheda del proprio eroe)
 //   Stasera    Serata, Tempo, Viaggio, Scena, Dadi, Regia (le schede stanno in SEZIONI_TAVOLO, 8-tavolo.js)
 //   Storia     Diario, Missioni, Gesta, Dicerie, Prima campagna
 //   Mappa e Wiki
@@ -2770,7 +2853,9 @@ const SEZIONI = {
   storia: { nome: 'Storia', ico: 'diario', href: '#/diario', motto: 'Dal Libro Rosso' },
   mappa: { nome: 'Mappa', ico: 'mappa', href: '#/mappa' },
   wiki: { nome: 'Wiki', ico: 'wiki', href: '#/wiki', motto: 'Genti, luoghi e cose' },
-  compagnia: { nome: 'Compagnia', ico: 'compagnia', href: '#/compagnia', motto: 'Compagni di viaggio' }
+  compagnia: { nome: 'Compagnia', ico: 'compagnia', href: '#/compagnia', motto: 'Compagni di viaggio' },
+  // 1.2: la scheda del proprio eroe, solo per i giocatori (render nasconde la voce al Master; l'icona è il suo sigillo)
+  eroe: { nome: 'Eroe', ico: 'pg', href: '#/eroe', soloGiocatori: true }
 };
 // la voce della barra accesa per ogni vista (la Home e le impostazioni non ne accendono nessuna)
 function sezioneDi(vista) {
@@ -2778,7 +2863,7 @@ function sezioneDi(vista) {
     stasera: 'stasera', tavolo: 'stasera', riepilogo: 'stasera',
     storia: 'storia', diario: 'storia', sessione: 'storia', importa: 'storia', gesta: 'storia', missioni: 'storia', missione: 'storia', dicerie: 'storia', prima: 'storia',
     mappa: 'mappa', wiki: 'wiki', voce: 'wiki',
-    compagnia: 'compagnia', gruppo: 'compagnia', commercio: 'compagnia', scheda: 'compagnia'
+    compagnia: 'compagnia', gruppo: 'compagnia', commercio: 'compagnia', scheda: 'compagnia', eroe: 'eroe'
   }[vista] || '';
 }
 // Le schede di una sezione: { k, nome, ico, href, minore }. Quelle di Stasera vengono da SEZIONI_TAVOLO
@@ -2828,10 +2913,18 @@ function render() {
   if (navStasera) navStasera.classList.toggle('con-avviso', !!IMPOST.master && avvisiMaster() !== '');
   // la freccia indietro solo nelle pagine di dettaglio: le sezioni della barra sono già a un tocco
   document.querySelector('.barra-top .indietro').hidden = !['sessione', 'voce', 'missione', 'importa', 'impostazioni', 'scheda', 'riepilogo'].includes(r.vista);
-  // in alto a destra il sigillo del mio personaggio porta alla sua scheda
+  // in alto a destra il sigillo del mio personaggio porta alla sua scheda. Dalla 1.2 ai giocatori la scheda la dà la voce
+  // Eroe della barra, con il sigillo come icona: il sigillo in alto resta solo al Master che ha scelto un eroe
   const mio = IMPOST.pg && DB.voci[IMPOST.pg] && visibile(DB.voci[IMPOST.pg]) ? DB.voci[IMPOST.pg] : null;
+  const navEroe = document.querySelector('.nav a[data-sez="eroe"]');
+  if (navEroe) {
+    navEroe.hidden = !!IMPOST.master;
+    // il sigillo è solo un disegno (iniziali o ritratto): per chi legge con lo screen reader la voce resta "Eroe"
+    const segno = mio && mio.tipo === 'pg' && mio.stato !== 'morto' ? sigillo(mio, 'sigillo--nav').replace('<span class="sigillo', '<span aria-hidden="true" class="sigillo') : ico('pg');
+    if (navEroe.dataset.segno !== segno) { navEroe.dataset.segno = segno; navEroe.innerHTML = segno + '<span>Eroe</span>'; }
+  }
   const linkScheda = document.getElementById('link-scheda');
-  linkScheda.hidden = !mio;
+  linkScheda.hidden = !mio || !IMPOST.master;
   if (mio) { linkScheda.href = '#/scheda/' + encodeURIComponent(mio.id); linkScheda.innerHTML = sigillo(mio, 'sigillo--mini'); linkScheda.setAttribute('aria-label', 'Scheda di ' + mio.nome); }
   // il nome in alto porta alla Home (non è nella barra in basso): l'anello lo ricorda
   document.querySelector('.barra-top .marchio').innerHTML = ico('anello') + '<span>' + esc(cfg('campagna', 'Unico Anello')) + '</span>';
@@ -2856,11 +2949,12 @@ function render() {
     case 'voce': html = vistaVoce(r.a); break;
     case 'importa': html = vistaImporta(); break;
     case 'impostazioni': html = vistaImpostazioni(); break;
-    case 'scheda': html = vistaScheda(r.a); break;
+    case 'scheda': html = vistaScheda(r.a, r.q.get('sez')); break;
+    case 'eroe': html = vistaEroe(r.q.get('sez')); break;
     // #/commercio era il commercio di Taverna: ora la tabella tiene i tesori
     case 'commercio': html = vistaCompagnia('tesoro'); break;
     // #/tavolo è l'indirizzo di prima di Stasera: i link salvati e quelli nei testi continuano a funzionare
-    case 'stasera': case 'tavolo': html = vistaTavolo(r.q.get('sez') || 'serata'); break;
+    case 'stasera': case 'tavolo': html = vistaTavolo(r.q.get('sez') || 'serata', r.q.get('tab')); break;
     case 'compagnia': case 'gruppo': html = vistaCompagnia(r.q.get('sez') || 'compagni'); break;
     case 'riepilogo': html = vistaRiepilogo(); break;
     case 'proiezione': html = vistaProiezione(); break;
@@ -3847,7 +3941,9 @@ const SCHEMI = {
     { k: 'icona', t: 'scelta', l: 'Simbolo sulla mappa', opz: ICONE_LUOGO, per: ['luogo'] },
     // i livelli di Moria (Moria p.71): si sceglie dall'elenco o si scrive, anche con l'aula ("Quinto Livello, Ventunesima Aula")
     { k: 'livello', t: 'testo', l: 'Livello di Moria', ph: 'Es. Quinto Livello, Ventunesima Aula', datalist: 'nomiLivelli', per: ['luogo'] },
-    { k: 'giocatore', t: 'testo', l: 'Chi lo gioca', per: ['pg'] },
+    // 1.2: il Master che prepara l'eroe per un giocatore scrive qui il suo nome (lo stesso che il giocatore ha in
+    // Impostazioni → Il tuo nome): la voce Eroe del suo telefono glielo propone per primo
+    { k: 'giocatore', t: 'testo', l: 'Chi lo gioca', ph: 'Il nome del giocatore', datalist: 'nomiGiocatori', per: ['pg'] },
     { k: 'cultura', t: 'scelta', l: 'Cultura', opzFn: () => opzioniCulture(), per: ['pg'] },
     { k: 'vocazione', t: 'scelta', l: 'Vocazione', opzFn: () => opzioniVocazioni(), per: ['pg'] },
     { k: 'fonte', t: 'testo', l: 'Nel manuale', ph: 'Es. Moria p.104', per: ['luogo', 'png', 'creatura', 'oggetto', 'fazione'] },
@@ -3933,9 +4029,9 @@ function apriEditor(tab, id, preset) {
     let gruppo = false;   // i gruppi di pillole non stanno dentro <label>
     switch (c.t) {
       case 'testo':
-        // datalist: proposte da un elenco (i livelli di Moria), si può sempre scrivere altro
+        // datalist: proposte da un elenco (i livelli di Moria, i nomi dei giocatori), si può sempre scrivere altro
         campo = `<input type="text" name="${c.k}" value="${esc(v || '')}"${ph}${c.obblig ? ' required' : ''}${c.datalist ? ` list="dl-${c.k}" autocomplete="off"` : ''}>` +
-          (c.datalist === 'nomiLivelli' ? `<datalist id="dl-${c.k}">${nomiLivelli().map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : '');
+          (c.datalist ? `<datalist id="dl-${c.k}">${({ nomiLivelli, nomiGiocatori })[c.datalist]().map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : '');
         break;
       case 'numero':
         // dec: anche mezze ore (7,5), con la tastiera che ha la virgola
@@ -4118,7 +4214,9 @@ async function salvaEditor(form) {
   const salvato = salva(tab, rec);
   chiudiFoglio();
   avviso(citati.length ? `Salvato. Attenzione: citi ${citati.join(', ')}, che ${citati.length === 1 ? 'è segreta' : 'sono segrete'}: i giocatori ne vedranno il nome` : 'Salvato');
-  const dest = { voci: '#/voce/', missioni: '#/missione/', sessioni: '#/sessione/' }[tab] + encodeURIComponent(salvato.id);
+  // un eroe della compagnia torna alla sua scheda (1.2): un eroe nuovo è lì che si crea, passo per passo o a mano
+  const eroe = tab === 'voci' && salvato.tipo === 'pg' && !notaPrimaCampagna(salvato);
+  const dest = (eroe ? '#/scheda/' : { voci: '#/voce/', missioni: '#/missione/', sessioni: '#/sessione/' }[tab]) + encodeURIComponent(salvato.id);
   if (location.hash !== dest) location.hash = dest; else render();
   if (MAPPA.montata) MAPPA.sporca = true;
 }
@@ -4249,7 +4347,7 @@ const MAPPA = {
   puntatori: new Map(), gesto: null, ultimoTocco: null,
   anim: 0, raf: 0,
   pins: [], gruppoEl: null, gruppoPin: null, traccia: [],
-  livello: null   // il livello di Moria mostrato (numero di livelloMoria), null = tutti
+  zona: null   // la zona accesa sulle mappe a zone, come Moria (id del luogo della zona), null = tutte (1.2)
 };
 const URL_MAPPE = {};
 
@@ -4275,7 +4373,7 @@ function mappaMonta() {
       <div class="menu-mappa vetro" id="menu-mappa" hidden></div>
       <div class="banner-carto vetro" id="banner-carto" hidden></div>
       <div class="banner-carto banner-righello vetro" id="banner-righello" hidden></div>
-      <div class="filtro-livello vetro" id="filtro-livello" hidden></div>
+      <div class="filtro-zona vetro" id="filtro-zona" hidden></div>
       <div class="mappa-vuota" id="mappa-vuota" hidden></div>
       <button class="btn btn--primario mappa-aggiungi" data-a="carto-uno">${ico('segnaposto')}Aggiungi un luogo</button>
       <div class="mappa-lato">
@@ -4575,6 +4673,13 @@ async function mappaApri(mapId, luogoFocus) {
       if (MAPPA.pins.some(p => p.v.id === MAPPA.sel)) document.getElementById('scheda-mappa').innerHTML = mappaSchedaHTML(MAPPA.sel);
       else mappaSeleziona(null);
     }
+  } else if (MAPPA.gruppoEl) {
+    // Il viaggio in corso si ricalcola a ogni apertura, anche con la mappa già pronta (V1, 1.2): i passi scritti su
+    // questo telefono non "sporcano" la mappa (le proprie righe che tornano dal foglio non sono novità), e restava
+    // disegnato il viaggio della prima apertura: la prima tratta e il primo evento, poi più niente. Costa poco:
+    // sono le righe del viaggio, non i segnaposto né l'immagine
+    MAPPA.viaggio = viaggioSuMappa(MAPPA.id);
+    MAPPA.gruppoEl.hidden = !MAPPA.gruppoPin && !MAPPA.viaggio;
   }
   mappaDisegna();
 
@@ -4653,12 +4758,15 @@ function mappaCostruisciPin() {
     let v = DB.voci[p.id];
     for (let g = 0; v && g < 12; g++) { visitati.add(v.id); const su = risolvi(v.luogo, 'luogo'); if (!su || su === v.id) break; v = DB.voci[su]; }
   });
-  // con un livello di Moria scelto restano i luoghi di quel livello e quelli senza livello (le valli, le cime)
-  const livelli = livelliSuMappa(mappaBase(MAPPA.id));
-  if (MAPPA.livello !== null && !livelli.some(l => l.n === MAPPA.livello)) MAPPA.livello = null;
+  // le mappe a zone, come Moria (M1, 1.2): con una zona scelta i luoghi delle altre zone si attenuano. Restano dove sono
+  // e si toccano lo stesso, ma senza nome: così si vede subito dove sta la zona e che cosa c'è intorno. Nella 1.1 il
+  // menù filtrava per livello di Moria e nascondeva: il manuale dà il livello a pochissimi luoghi, quindi scegliendo
+  // un livello restavano quasi tutti i segnaposto e sembrava che non facesse niente
   const base = mappaBase(MAPPA.id);
-  const luoghi = elenco('voci', v => v.tipo === 'luogo' && v.mappa === base && v.x !== undefined && v.x !== '' &&
-    (MAPPA.livello === null || !v.livello || (livelloMoria(v.livello) || {}).n === MAPPA.livello));
+  const zone = zoneSuMappa(base);
+  if (MAPPA.zona && !zone.some(z => z.id === MAPPA.zona)) MAPPA.zona = null;
+  const radice = zone.length ? risolvi(DB.mappe[base].luogo, 'luogo') : null;
+  const luoghi = elenco('voci', v => v.tipo === 'luogo' && v.mappa === base && v.x !== undefined && v.x !== '');
   // Sulle mappe del manuale (nomiStampati) i luoghi del pacchetto sono già disegnati e scritti sull'immagine:
   // il loro segnaposto diventa un anello attorno al punto stampato e il nome compare solo se lo tocchi.
   // I luoghi aggiunti da voi restano medaglioni con il nome, come sulle altre mappe.
@@ -4672,17 +4780,18 @@ function mappaCostruisciPin() {
     const nMissioni = missioniQui(v.id).length;
     const visitato = visitati.has(v.id) || v.scoperta === 'visitato';
     const dentro = tuttiOro.length || tuttiEvt.length ? [v.id].concat(discendenti(v.id)) : [];
+    const attenuato = !!MAPPA.zona && zonaDi(v.id, radice) !== MAPPA.zona;
     const oroQui = tuttiOro.filter(o => dentro.includes(o.luogo)).sort((a, b) => b.pieni / b.spicchi - a.pieni / a.spicchi);
     const evtQui = tuttiEvt.filter(e => dentro.includes(e.luogo));
     const el = document.createElement('button');
     el.type = 'button';
-    el.className = ['pin', imp === 3 ? 'pin--minore' : '', stampato ? 'pin--stampato' : '', visitato ? '' : 'pin--noto', v.segreto ? 'pin--segreto' : '', MAPPA.sel === v.id ? 'sel' : ''].join(' ').replace(/\s+/g, ' ').trim();
+    el.className = ['pin', imp === 3 ? 'pin--minore' : '', stampato ? 'pin--stampato' : '', visitato ? '' : 'pin--noto', v.segreto ? 'pin--segreto' : '', attenuato ? 'pin--attenuato' : '', MAPPA.sel === v.id ? 'sel' : ''].join(' ').replace(/\s+/g, ' ').trim();
     el.dataset.id = v.id;
     el.setAttribute('aria-label', v.nome + (nMissioni ? ', ' + nMissioni + ' missioni in corso' : '') + (oroQui.length ? ', ' + (oroQui.length === 1 ? 'un orologio' : oroQui.length + ' orologi') : '') + (evtQui.length ? ', ' + (evtQui.length === 1 ? 'un evento' : evtQui.length + ' eventi') : ''));
     el.innerHTML = `<span class="pin-med">${ico(iconaVoce(v))}</span><span class="pin-nome">${esc(v.nome)}</span>${nMissioni ? `<span class="badge">${nMissioni}</span>` : ''}` +
       (oroQui.length ? `<span class="pin-orologio${oroQui.every(o => o.segreto) ? ' segreto' : ''}">${cerchioOrologio(oroQui[0], 18)}</span>` : '') +
       (evtQui.length ? `<span class="pin-evento${evtQui.every(e => e.segreto) ? ' segreto' : ''}">${ico('evento')}</span>` : '');
-    return { v, el, x: Number(v.x), y: Number(v.y), imp, stampato, lw: 0, ordine: (MAPPA.sel === v.id ? 0 : imp) * 10 - Math.min(9, (I.sessioniDi[v.id] || []).length) };
+    return { v, el, x: Number(v.x), y: Number(v.y), imp, stampato, attenuato, lw: 0, ordine: (MAPPA.sel === v.id ? 0 : imp) * 10 - Math.min(9, (I.sessioniDi[v.id] || []).length) };
   });
   // il gruppo: segnalino a forma di lanterna sopra il segnaposto del luogo in cui si trova
   const pos = posizioneGruppo();
@@ -4714,11 +4823,12 @@ function mappaCostruisciPin() {
       if (!visti.has(k)) { visti.add(k); MAPPA.tratti.push([a, b]); }
     }
   }
-  // il filtro dei livelli, solo dove ci sono luoghi con un livello
-  const filtro = document.getElementById('filtro-livello');
+  // il menù delle zone, solo sulle mappe a zone; il numero dice quanti luoghi ci sono (quelli che vede chi guarda:
+  // i segreti li conta solo il Master)
+  const filtro = document.getElementById('filtro-zona');
   if (filtro) {
-    filtro.hidden = !livelli.length;
-    filtro.innerHTML = livelli.length ? `${ico('livelli')}<select data-a="mappa-livello" aria-label="Livello di Moria"><option value="">Tutti i livelli</option>${livelli.map(l => `<option value="${l.n}" ${MAPPA.livello === l.n ? 'selected' : ''}>${esc(l.nome)}</option>`).join('')}</select>` : '';
+    filtro.hidden = !zone.length;
+    filtro.innerHTML = zone.length ? `${ico('livelli')}<select data-a="mappa-zona" aria-label="Zone della mappa"><option value="">Tutte le zone</option>${zone.map(z => `<option value="${esc(z.id)}" ${MAPPA.zona === z.id ? 'selected' : ''}>${esc(z.nome)} (${z.n})</option>`).join('')}</select>` : '';
   }
   MAPPA.sporca = false;
 }
@@ -4772,7 +4882,7 @@ function mappaDisegna() {
   document.getElementById('palco').classList.toggle('lontano', rel < .75);
   // posizioni a schermo
   MAPPA.pins.forEach(p => {
-    p.el.hidden = p.imp === 3 && rel < .6 && p.v.id !== MAPPA.sel;
+    p.el.hidden = p.imp === 3 && rel < .6 && p.v.id !== MAPPA.sel && !(MAPPA.zona && !p.attenuato);
     p.px = tx + p.x * w * s;
     p.py = ty + p.y * h * s;
     p.el.style.transform = `translate(${p.px.toFixed(1)}px,${p.py.toFixed(1)}px)`;
@@ -4782,7 +4892,8 @@ function mappaDisegna() {
   (MAPPA.ordinati || []).forEach(p => {
     const sel = p.v.id === MAPPA.sel;
     // il nome di un luogo già scritto sull'immagine compare solo quando lo tocchi
-    let mostra = sel || (!p.stampato && (p.imp === 1 || (p.imp === 2 && rel >= .9) || (p.imp === 3 && rel >= 1.7)));
+    // con una zona scelta i suoi luoghi scrivono il nome a ogni distanza (sono quelli che si stanno guardando)
+    let mostra = sel || (!p.attenuato && !p.stampato && (!!MAPPA.zona || p.imp === 1 || (p.imp === 2 && rel >= .9) || (p.imp === 3 && rel >= 1.7)));
     if (mostra) {
       const x0 = p.px - p.lw / 2 - 3, y0 = p.py + (p.imp === 3 ? 14 : 19), box = [x0, y0, x0 + p.lw + 6, y0 + 17];
       if (!sel && occupati.some(b => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) mostra = false;
@@ -5081,6 +5192,7 @@ function apriLegendaMappa() {
     ['<span class="leg-segno"><span class="leg-badge">2</span></span>', 'Missioni in corso', 'Il numero conta le missioni ancora aperte in quel luogo.'],
     [`<span class="leg-segno leg-lanterna">${ico('lanterna')}</span>`, 'La compagnia', 'Dove vi trovate adesso. Si sposta con l\'import della sessione o con "La compagnia è qui".'],
     ['<span class="leg-segno"><svg class="leg-via" viewBox="0 0 40 10" aria-hidden="true"><path d="M2 7 C 12 1, 26 1, 38 6"/></svg></span>', 'Il vostro percorso', 'Il tratteggio ambra è il percorso della sessione: riparte da capo a ogni serata, e una strada fatta due volte si disegna una volta sola.'],
+    ['<span class="leg-segno"><svg class="leg-viaggio" viewBox="0 0 40 12" aria-hidden="true"><path class="fatto" d="M2 6 H20"/><path class="resto" d="M20 6 H38"/><rect x="16" y="2" width="8" height="8" transform="rotate(45 20 6)"/></svg></span>', 'In viaggio', 'Durante un viaggio (Stasera → Viaggio): la linea piena è il tratto fatto, il puntinato quello che manca, i rombi sono gli eventi; la lanterna è dove siete arrivati.'],
     [med('punto', 'segreto'), 'Segreto', 'Visibile solo al Master finché non lo rivela.'],
   ];
   const simboli = Object.entries(ICONE_LUOGO).map(([k, l]) => `<div><span class="leg-med leg-med--piccolo">${ico(k)}</span>${esc(l)}</div>`).join('');
@@ -5088,7 +5200,8 @@ function apriLegendaMappa() {
     <section class="legenda-sez"><h3 class="t3">I segnaposto</h3><ul class="legenda">${righe.map(([segno, t, d]) => `<li>${segno}<div><strong>${t}</strong><span class="fioco">${d}</span></div></li>`).join('')}</ul>
       <p class="fioco piccolo">I nomi compaiono da soli avvicinandosi; toccate un segnaposto per vedere chi c'è e cosa avete fatto lì.</p></section>
     <section class="legenda-sez"><h3 class="t3">I simboli dei luoghi</h3><div class="griglia-simboli">${simboli}</div></section>
-    <section class="legenda-sez"><h3 class="t3">Distanze e livelli</h3><p class="fioco" style="margin:6px 0 0">Con il righello misurate le distanze: sulla mappa dell'Eriador in esagoni (si conta l'esagono di arrivo, non quello di partenza), a Moria in chilometri, con le vie tortuose che allungano il cammino (Moria p.36). A Moria si può guardare un livello alla volta: i Livelli stanno sopra il Cancello Orientale, gli Abissi sotto (Moria p.71).</p></section>`);
+    <section class="legenda-sez"><h3 class="t3">Distanze, zone e livelli</h3><p class="fioco" style="margin:6px 0 0">Con il righello misurate le distanze: sulla mappa dell'Eriador in esagoni (si conta l'esagono di arrivo, non quello di partenza), a Moria in chilometri, con le vie tortuose che allungano il cammino (Moria p.36).</p>
+      <p class="fioco" style="margin:6px 0 0">Sulle mappe divise in zone, come Moria, il menù <strong>Zone</strong> in basso a sinistra accende una zona alla volta, con i nomi della legenda della mappa: i suoi luoghi restano accesi, gli altri si attenuano, e il numero dice quanti luoghi ci sono. Il livello di un luogo sta nella sua scheda, quando il manuale lo dice: i Livelli sopra il Cancello Orientale, gli Abissi sotto (Moria p.71).</p></section>`);
 }
 
 function mappaSchedaHTML(id) {
@@ -5107,7 +5220,7 @@ function mappaSchedaHTML(id) {
   let h = `<div class="testa">${sigillo(v)}<div class="corpo"><h2>${esc(v.nome)}</h2>
     <p class="ruolo">${esc(v.ruolo || ICONE_LUOGO[v.icona] || 'Luogo')}${v.segreto ? ', segreto' : ''}</p></div>
     <button class="btn-icona" data-a="mappa-chiudi-scheda" aria-label="Chiudi">${ico('chiudi')}</button></div>`;
-  if (gruppoQui) h += `<p style="display:flex;align-items:center;gap:8px;color:var(--lanterna-2);margin:12px 0 0;font-weight:700">${ico('lanterna')}La compagnia è qui</p>`;
+  if (gruppoQui) h += `<p style="display:flex;align-items:center;gap:8px;color:var(--segno-2);margin:12px 0 0;font-weight:700">${ico('lanterna')}La compagnia è qui</p>`;
   // quanto dista dalla compagnia, se sono sulla stessa mappa e la mappa ha una scala
   const daQui = !gruppoQui && qui ? antenatoSuMappa(qui, MAPPA.id) : null;
   const pinQui = daQui ? MAPPA.pins.find(x => x.v.id === daQui.id) : null, pinLa = MAPPA.pins.find(x => x.v.id === id);
@@ -5425,10 +5538,35 @@ function disegnaRighello(svg) {
   punti.innerHTML = xy.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5"/>`).join('');
 }
 // I livelli di Moria presenti sui segnaposto di questa mappa, dall'alto in basso: [{ n, nome }]
-function livelliSuMappa(id) {
-  const visti = {};
-  elenco('voci', v => v.tipo === 'luogo' && v.mappa === id && v.livello).forEach(v => { const l = livelloMoria(v.livello); if (l) visti[l.n] = l; });
-  return Object.values(visti).sort((a, b) => b.n - a.n);
+// Le zone di una mappa divisa in zone, come Moria (M1, 1.2). La zona di un luogo è il suo antenato che sta direttamente
+// nel luogo della mappa: per Moria la Valle dei Riombrosi, Moria Antica, il Nanosterro, i Livelli Superiori, gli Abissi…,
+// cioè la legenda della mappa del manuale, e i luoghi del pacchetto ce l'hanno già nel campo luogo. Una mappa è a zone
+// se ha almeno due zone e se due luoghi su tre ne hanno una: l'Eriador, dove quasi tutto sta direttamente nella
+// regione, non ha il menù. Restituisce [{ id, nome, n }] in ordine di nome (senza l'articolo); [] se non è a zone
+function zoneSuMappa(id) {
+  const m = DB.mappe[id];
+  const radice = m && m.luogo ? risolvi(m.luogo, 'luogo') : null;
+  if (!radice) return [];
+  const luoghi = elenco('voci', v => v.tipo === 'luogo' && v.mappa === id && v.x !== undefined && v.x !== '');
+  const conta = {};
+  luoghi.forEach(v => { const z = zonaDi(v.id, radice); if (z) conta[z] = (conta[z] || 0) + 1; });
+  const zone = Object.keys(conta).map(z => ({ id: z, nome: DB.voci[z].nome, n: conta[z] }));
+  const conZona = zone.reduce((t, z) => t + z.n, 0);
+  if (zone.length < 2 || conZona * 3 < luoghi.length * 2) return [];
+  const chiave = t => norm(t).replace(/^(il|lo|la|i|gli|le|l) /, '');
+  return zone.sort((a, b) => chiave(a.nome).localeCompare(chiave(b.nome), 'it'));
+}
+// La zona di un luogo: l'antenato che sta direttamente nel luogo della mappa (radice); null se la catena non ci arriva
+// (o passa da un luogo che chi guarda non vede: per un giocatore un luogo dentro una zona segreta non ha zona)
+function zonaDi(id, radice) {
+  let v = DB.voci[id];
+  for (let g = 0; v && visibile(v) && g < 12; g++) {
+    const su = risolvi(v.luogo, 'luogo');
+    if (!su || su === v.id) return null;
+    if (su === radice) return v.id;
+    v = DB.voci[su];
+  }
+  return null;
 }
 // Porta la vista su un riquadro della mappa (frazioni dell'immagine), lasciandolo tutto a schermo
 function mappaVaiRiquadro(r) {
@@ -6885,13 +7023,16 @@ async function importaPacchetto(form) {
   Object.entries(pac).forEach(([k, val]) => { if (val) salva('config', { id: 'pac-' + k, valore: val, segreto: 0, eliminato: 0 }); });
   if (p.occhio) salva('config', { id: 'pac-occhio', valore: p.occhio, segreto: 1, eliminato: 0 });
   let nTabelle = 0, nScene = 0;
-  (p.tabelle || []).forEach(t => {
+  (p.tabelle || []).forEach((t, i) => {
     if (!t || !/^tab-/.test(t.id)) return;
     const es = DB.config[t.id];
     if (es && es.eliminato) return;   // tabella cancellata dal Master: resta cancellata
     const prima = es && es.valore && typeof es.valore === 'object' ? es.valore : {};
     // il testo scritto a mano dal Master resta: prende il posto delle righe del pacchetto finché non lo toglie
-    salva('config', { id: t.id, valore: { nome: t.nome, dado: t.dado, uso: t.uso || '', fonte: t.fonte || '', righe: t.righe || [], pacchetto: 1, testo: prima.testo || '' }, segreto: 1, eliminato: 0 });
+    // ordine (dalla 1.2): la posizione nel pacchetto, che mette in fila le tabelle di un gruppo della Regia; gruppo,
+    // se il pacchetto lo scrive, sceglie il gruppo della Regia (vedi gruppiRegia in 8-tavolo.js)
+    salva('config', { id: t.id, valore: Object.assign({ nome: t.nome, dado: t.dado, uso: t.uso || '', fonte: t.fonte || '', righe: t.righe || [], pacchetto: 1, testo: prima.testo || '', ordine: i },
+      t.gruppo ? { gruppo: String(t.gruppo) } : {}), segreto: 1, eliminato: 0 });
     nTabelle++;
   });
   (p.scene || []).forEach((s, i) => {
@@ -7012,7 +7153,7 @@ function notaMasterVoce(id) {
 // sulle mappe del manuale), così i dati di esempio si possono far vedere a chiunque.
 // Due mappe, disegnate qui in SVG come una pergamena:
 //   - le Terre del Guado, con la griglia a esagoni (la scala del righello, come la mappa dell'Eriador);
-//   - la Miniera dei Padri, una sezione con tre livelli e un abisso (il filtro dei livelli, come Moria).
+//   - la Miniera dei Padri, una sezione con tre livelli e un abisso in tre zone (il menù Zone, come Moria).
 // =====================================================================
 const DEMO_MAPPE = {
   'demo-mappa': { W: 2400, H: 1600 },
@@ -7150,15 +7291,20 @@ function caricaDemo() {
   luogo('demo-passo', 'Passo del Corvo', 'passo', P.passo, 'L\'unico valico dei Monti Ferrosi');
   luogo('demo-miniera', 'Miniera dei Padri', 'miniera', P.miniera, 'Una vecchia miniera dei Nani', { mappaInterna: 'demo-miniera', descrizione: 'Scavata dai Nani molto tempo fa e poi abbandonata. Tre livelli e un abisso.' });
   salva('voci', d({ id: 'demo-lanterna', tipo: 'luogo', nome: 'La Lanterna Verde', icona: 'locanda', ruolo: 'La locanda del Borgo del Guado', luogo: 'demo-borgo', descrizione: 'Un fuoco sempre acceso e birra scura. La compagnia ci dorme quando è al guado.' }), L);
-  // la miniera ha la sua mappa, in sezione: i luoghi hanno un livello, come a Moria
+  // la miniera ha la sua mappa, in sezione: i luoghi hanno un livello e stanno in tre zone, come a Moria (1.2: il menù
+  // Zone della mappa; le zone sono luoghi senza segnaposto, dentro la miniera)
   salva('mappe', d({ id: 'demo-miniera', nome: 'Miniera dei Padri', luogo: 'demo-miniera', w: DEMO_MAPPE['demo-miniera'].W, h: DEMO_MAPPE['demo-miniera'].H, scala: { unita: 'km', perLarghezza: 2 } }), L);
   const MW = DEMO_MAPPE['demo-miniera'].W, MH = DEMO_MAPPE['demo-miniera'].H;
-  const sala = (id, nome, icona, x, y, livello, ruolo) => salva('voci', d({ id, tipo: 'luogo', nome, icona, mappa: 'demo-miniera', luogo: 'demo-miniera', livello, ruolo,
+  const zona = (id, nome, ruolo) => salva('voci', d({ id, tipo: 'luogo', nome, icona: 'regione', luogo: 'demo-miniera', ruolo }), L);
+  zona('demo-zona-alta', 'Le Gallerie Alte', 'I piani sopra la porta');
+  zona('demo-zona-porta', 'Il Livello della Porta', 'Il piano da cui si entra');
+  zona('demo-zona-fonda', 'Le Profondità', 'Sotto la porta, verso l\'acqua');
+  const sala = (id, nome, icona, x, y, livello, zona, ruolo) => salva('voci', d({ id, tipo: 'luogo', nome, icona, mappa: 'demo-miniera', luogo: zona, livello, ruolo,
     x: Math.round(x / MW * 10000) / 10000, y: Math.round(y / MH * 10000) / 10000 }), L);
-  sala('demo-ingresso', "Sala dell'Ingresso", 'porta', 220, 520, 'Primo Livello', 'Dove la galleria entra nella montagna');
-  sala('demo-forgia', 'Forgia Spenta', 'armeria', 1100, 520, 'Primo Livello', 'Le incudini dei Padri, fredde da secoli');
-  sala('demo-colonne', 'Galleria delle Colonne', 'aula', 800, 260, 'Secondo Livello', 'Una lunga sala con le colonne scolpite');
-  sala('demo-pozzo', 'Pozzo Profondo', 'baratro', 900, 860, 'Primo Abisso', "L'acqua nera in fondo alle scale");
+  sala('demo-ingresso', "Sala dell'Ingresso", 'porta', 220, 520, 'Primo Livello', 'demo-zona-porta', 'Dove la galleria entra nella montagna');
+  sala('demo-forgia', 'Forgia Spenta', 'armeria', 1100, 520, 'Primo Livello', 'demo-zona-porta', 'Le incudini dei Padri, fredde da secoli');
+  sala('demo-colonne', 'Galleria delle Colonne', 'aula', 800, 260, 'Secondo Livello', 'demo-zona-alta', 'Una lunga sala con le colonne scolpite');
+  sala('demo-pozzo', 'Pozzo Profondo', 'baratro', 900, 860, 'Primo Abisso', 'demo-zona-fonda', "L'acqua nera in fondo alle scale");
 
   // Gli eroi (nomi inventati per la prova)
   // Le loro schede: numeri inventati per la prova (attributi, punteggi della cultura, armi), non le tabelle del manuale
@@ -7502,12 +7648,15 @@ function ombraDalFocus(pg, perche) {
 // dove = 'scheda' (tutto) oppure 'cruscotto' (solo i contatori, per stare in uno schermo).
 // ---------------------------------------------------------------------
 function bloccoRisorseEroe(pg, S, dove) {
+  // dove: 'cruscotto' = quattro riquadri con − e + (il cruscotto della serata e la testa della scheda, 1.2);
+  // 'combattimento' = la Resistenza per intero, le ferite e i riposi; 'carattere' = Speranza e Ombra con i rombi
+  // (sono le due schede della scheda dell'eroe che li mostrano per intero, 1.2)
   const id = esc(pg.id), corto = dove === 'cruscotto';
   const passo = (k, d, etich) => `<button type="button" class="btn-icona btn-icona--piccolo" data-a="sch-cambia" data-id="${id}" data-k="${k}" data-d="${d}" aria-label="${esc(etich)}">${ico(d < 0 ? 'meno' : 'piu')}</button>`;
   const pct = x => S.resistenzaMax ? Math.round(clamp(x / S.resistenzaMax, 0, 1) * 100) : 0;
   const soglia = S.ingombro + S.fatica;
   // nel cruscotto la riga delle condizioni c'è solo quando ce n'è una: lo schermo del telefono è poco
-  let h = S.condizioni.length || !corto ? `<div class="condizioni">${S.condizioni.length ? S.condizioni.map(c => `<span class="chip chip--${c.cl}">${esc(c.nome)}</span>`).join('') : '<span class="fioco piccolo">Nessuna condizione</span>'}</div>` : '';
+  let h = S.condizioni.length && corto ? `<div class="condizioni">${S.condizioni.map(c => `<span class="chip chip--${c.cl}">${esc(c.nome)}</span>`).join('')}</div>` : '';
   // il cruscotto della serata sta in uno schermo: quattro riquadri con il numero e − +, senza barra né rombi
   // (la scheda intera è a un tocco). Solo l'attacco di pazzia, quando serve, resta qui sotto.
   if (corto) {
@@ -7516,24 +7665,23 @@ function bloccoRisorseEroe(pg, S, dove) {
       `${cella('ombra', 'Ombra', `<strong>${S.ombra}</strong>${S.cicatrici ? ' <small>con ' + S.cicatrici + (S.cicatrici === 1 ? ' Cicatrice' : ' Cicatrici') + '</small>' : ''}`, 'Toglie 1 punto Ombra', 'Prende 1 punto Ombra')}${cella('fatica', 'Fatica', `<strong>${S.fatica}</strong>`, 'Toglie 1 Fatica', 'Prende 1 Fatica')}</div>` +
       (S.ombraAlMassimo ? `<div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="sch-pazzia" data-id="${id}">${ico('ombra')}Attacco di pazzia</button></div>` : '');
   }
-  h += `<div class="risorsa"><div class="ris-testa"><span class="ris-nome">Resistenza</span><span class="ris-val"><strong>${S.resistenza}</strong> su ${S.resistenzaMax}</span><span class="ris-passi">${passo('resistenza', -1, 'Perde 1 Resistenza')}${passo('resistenza', 1, 'Recupera 1 Resistenza')}</span></div>
+  if (dove === 'combattimento') h += `<div class="risorsa"><div class="ris-testa"><span class="ris-nome">Resistenza</span><span class="ris-val"><strong>${S.resistenza}</strong> su ${S.resistenzaMax}</span><span class="ris-passi">${passo('resistenza', -1, 'Perde 1 Resistenza')}${passo('resistenza', 1, 'Recupera 1 Resistenza')}</span></div>
     <div class="barra-ris${S.affaticato ? ' sotto' : ''}" style="--pieno:${pct(S.resistenza)}%;--soglia:${pct(soglia)}%" aria-hidden="true"><span class="pieno"></span><span class="soglia"></span></div>
-    ${corto ? '' : `<p class="fioco piccolo ris-nota">Ingombro ${S.ingombro}${S.fatica ? ' + Fatica ' + S.fatica : ''}: affaticato con ${soglia} o meno${S.ingombro > S.resistenzaMax ? ' · porta più di quanto può (Base p.49)' : ''}</p>`}
-    ${corto ? '' : `<form class="riga-perdi" data-a="sch-perdi" data-id="${id}"><input type="number" name="n" min="1" max="99" inputmode="numeric" placeholder="Quanta" aria-label="Resistenza da togliere"><button class="btn btn--piccolo" type="submit">${ico('meno')}Togli</button></form>`}</div>`;
+    <p class="fioco piccolo ris-nota">Ingombro ${S.ingombro}${S.fatica ? ' + Fatica ' + S.fatica : ''}: affaticato con ${soglia} o meno${S.ingombro > S.resistenzaMax ? ' · porta più di quanto può (Base p.49)' : ''}</p>
+    <form class="riga-perdi" data-a="sch-perdi" data-id="${id}"><input type="number" name="n" min="1" max="99" inputmode="numeric" placeholder="Quanta" aria-label="Resistenza da togliere"><button class="btn btn--piccolo" type="submit">${ico('meno')}Togli</button></form></div>`;
   // i rombi: pieno = c'è; si tocca un rombo pieno per spenderlo (o toglierlo), uno vuoto per riaverlo
   const rombo = (cl, k, d, etich) => `<button type="button" class="rombo${cl ? ' ' + cl : ''}" data-a="sch-cambia" data-id="${id}" data-k="${k}" data-d="${d}" aria-label="${esc(etich)}"></button>`;
   let rs = '', ro = '';
   for (let i = 0; i < S.speranzaMax; i++) rs += i < S.speranza ? rombo('pieno', 'speranza', -1, 'Spende 1 Speranza') : rombo('', 'speranza', 1, 'Recupera 1 Speranza');
   for (let i = 0; i < S.speranzaMax; i++) ro += i < S.cicatrici ? '<span class="rombo cicatrice" title="Cicatrice dell\'Ombra"></span>' : i < S.ombra ? rombo('pieno', 'ombra', -1, 'Toglie 1 punto Ombra') : rombo('', 'ombra', 1, 'Prende 1 punto Ombra');
   let extra = '';
-  if (!corto && S.puntiOmbra && !S.ombraAlMassimo) extra += `<button class="btn btn--testo btn--piccolo" data-a="sch-cicatrice" data-id="${id}">Cambia i punti Ombra in una Cicatrice</button>`;
+  if (S.puntiOmbra && !S.ombraAlMassimo) extra += `<button class="btn btn--testo btn--piccolo" data-a="sch-cicatrice" data-id="${id}">Cambia i punti Ombra in una Cicatrice</button>`;
   if (S.ombraAlMassimo) extra += `<button class="btn btn--piccolo" data-a="sch-pazzia" data-id="${id}">${ico('ombra')}Attacco di pazzia</button>`;
-  h += `<div class="risorsa"><div class="ris-testa"><span class="ris-nome">Speranza</span><span class="ris-val"><strong>${S.speranza}</strong> su ${S.speranzaMax}</span><span class="ris-passi">${passo('speranza', -1, 'Spende 1 Speranza')}${passo('speranza', 1, 'Recupera 1 Speranza')}</span></div>
+  if (dove === 'carattere') return h + `<div class="risorsa"><div class="ris-testa"><span class="ris-nome">Speranza</span><span class="ris-val"><strong>${S.speranza}</strong> su ${S.speranzaMax}</span><span class="ris-passi">${passo('speranza', -1, 'Spende 1 Speranza')}${passo('speranza', 1, 'Recupera 1 Speranza')}</span></div>
     <div class="rombi">${rs}</div>
     <div class="ris-testa"><span class="ris-nome">Ombra</span><span class="ris-val"><strong>${S.ombra}</strong>${S.cicatrici ? ` · ${S.cicatrici} ${S.cicatrici === 1 ? 'Cicatrice' : 'Cicatrici'}` : ''}</span><span class="ris-passi">${passo('ombra', -1, 'Toglie 1 punto Ombra')}${passo('ombra', 1, 'Prende 1 punto Ombra')}</span></div>
-    <div class="rombi rombi--ombra">${ro}</div>${extra ? `<div class="azioni azioni--strette">${extra}</div>` : ''}</div>`;
-  h += `<div class="risorsa risorsa--riga"><span class="ris-nome">Fatica</span><span class="ris-val"><strong>${S.fatica}</strong></span><span class="ris-passi">${passo('fatica', -1, 'Toglie 1 Fatica')}${passo('fatica', 1, 'Prende 1 Fatica')}</span></div>`;
-  if (corto) return h;
+    <div class="rombi rombi--ombra">${ro}</div>${extra ? `<div class="azioni azioni--strette">${extra}</div>` : ''}</div>
+    <p class="fioco piccolo ris-nota">Tocca un rombo pieno della Speranza per spenderla, uno vuoto per riaverla; nella fila dell'Ombra un rombo vuoto è un punto Ombra in più (Base p.136-137).</p>`;
   // ferite (Base p.101): la prima si segna con la sua gravità, la seconda rende morenti
   const stato = S.morente ? "Morente: serve un tiro di GUARIGIONE riuscito entro un'ora" : S.ferito ? (S.lesione ? `Ferito: guarisce in ${S.lesione} ${S.lesione === 1 ? 'giorno' : 'giorni'}` : 'Ferito: lesione moderata, passa in qualche ora dopo lo scontro') : 'Nessuna ferita';
   let bt = S.morente ? '' : `<button class="btn btn--piccolo" data-a="sch-ferita" data-id="${id}">${ico('teschio')}${S.ferito ? 'Seconda ferita' : 'Ferita'}</button>`;
@@ -7555,14 +7703,59 @@ function rigaStatoEroe(pg) {
 // ---------------------------------------------------------------------
 // LA PAGINA DELLA SCHEDA
 // ---------------------------------------------------------------------
-function vistaScheda(id) {
+// La voce "Eroe" della barra in basso (1.2, solo per i giocatori: il Master va alle schede da Compagnia, come tutti):
+// la scheda del proprio eroe. Il telefono sa qual è da Impostazioni → Il tuo eroe (IMPOST.pg); se non lo sa ancora, o
+// se quell'eroe è caduto, qui lo si sceglie con un tocco. In cima quelli che in "Chi lo gioca" hanno il nome scritto
+// in Impostazioni → Il tuo nome (maiuscole e spazi non contano): così l'eroe creato dal Master per un giocatore lo
+// trova lui, senza cercarlo
+function vistaEroe(sez) {
+  const mio = IMPOST.pg && DB.voci[IMPOST.pg] && visibile(DB.voci[IMPOST.pg]) && DB.voci[IMPOST.pg].tipo === 'pg' ? DB.voci[IMPOST.pg] : null;
+  if (mio && mio.stato !== 'morto') return vistaScheda(mio.id, sez);
+  const io = norm(IMPOST.io || '');
+  const suo = p => !!io && norm(p.giocatore || '') === io;
+  const vivi = personaggi().filter(p => p.stato !== 'morto').sort((a, b) => (suo(b) ? 1 : 0) - (suo(a) ? 1 : 0));
+  let h = `<div class="testa-vista testa-sezione"><div class="titolo-sezione"><h1 class="t1">Il tuo eroe</h1><p class="motto">Quale porti al tavolo</p></div></div>`;
+  if (mio) h += `<p class="prima-campagna">${ico('teschio')}${esc(mio.nome)} è caduto. Scegli il tuo nuovo eroe.</p>`;
+  h += `<p class="fioco">Scegli l'eroe che giochi da questo telefono: da qui la voce <strong>Eroe</strong> porta alla sua scheda. Si cambia anche in Impostazioni → Il tuo eroe.${io ? '' : ' Se in Impostazioni scrivi il tuo nome, l\'eroe che il Master ha preparato per te compare per primo.'}</p>`;
+  h += vivi.length ? '<ul class="lista compagni">' + vivi.map(p => `<li class="compagno"><button type="button" class="riga riga--tasto" data-a="sch-mio" data-id="${esc(p.id)}">${sigillo(p)}<div class="corpo">
+      <div class="tit">${esc(p.nome)}${suo(p) ? ' <span class="chip chip--mini chip--oro">il tuo nome</span>' : ''}</div>
+      <div class="sub">${esc([p.giocatore ? 'giocato da ' + p.giocatore : 'nessun giocatore scritto', descrizioneEroe(p) || 'scheda da creare'].join(' · '))}</div></div><span class="fioco piccolo">È il mio</span></button></li>`).join('') + '</ul>'
+    : '<p class="vuoto">Nessun eroe ancora. Si crea in Compagnia → Compagni → Nuovo eroe, oppure lo prepara il Master e scrive il tuo nome in "Chi lo gioca".</p>';
+  h += `<div class="azioni"><button class="btn btn--piccolo" data-a="nuovo" data-tab="voci" data-tipo="pg">${ico('piu')}Nuovo eroe</button></div>`;
+  return h;
+}
+// I nomi dei giocatori già scritti negli eroi (anche quelli della prima campagna): le proposte del campo "Chi lo gioca"
+// e dell'erede nelle Regole della casa. Uno solo per nome, senza badare a maiuscole e spazi
+function nomiGiocatori() {
+  const visti = {};
+  elenco('voci', v => v.tipo === 'pg' && v.giocatore).forEach(v => { const n = String(v.giocatore).trim(); if (n && !visti[norm(n)]) visti[norm(n)] = n; });
+  return Object.values(visti).sort((a, b) => a.localeCompare(b, 'it'));
+}
+
+// La pagina della scheda (1.2, decisione del Master del 4 dicembre 2026): in cima, sempre, il sigillo, chi lo gioca, il
+// nome con sotto in corsivo i tratti e i difetti, cultura e vocazione, e i quattro contatori del tavolo (Resistenza,
+// Speranza, Ombra, Fatica, con − e +) con le condizioni e la ferita: al tavolo cambiano di continuo e devono stare a
+// un tocco da qualunque scheda. Sotto, quattro schede veloci da cambiare (SCHEDE_EROE): Abilità, Combattimento,
+// Carattere, Inventario. Si vede solo quella scelta: la pagina resta corta anche su un telefono piccolo. La scelta
+// resta su questo telefono (IMPOST.schedaEroe); sez (?sez=… nell'indirizzo) la impone da un link.
+const SCHEDE_EROE = {
+  abilita: { nome: 'Abilità', ico: 'dado' },
+  combattimento: { nome: 'Combattimento', ico: 'arma' },
+  carattere: { nome: 'Carattere', ico: 'ombra' },
+  inventario: { nome: 'Inventario', ico: 'tesoro' }
+};
+function vistaScheda(id, sez) {
   const pg = DB.voci[id];
   if (!visibile(pg) || pg.tipo !== 'pg') return nonTrovato('Questa scheda non esiste più.');
   const S = datiScheda(pg), P = datiPacchetto(), idE = esc(id), s = S.s;
   const nota = notaPrimaCampagna(pg);
+  // sotto il nome, in corsivo, i tratti (i due della cultura e quello della vocazione) e i difetti presi scendendo
+  // nell'Ombra, questi nel colore dell'Ombra e con la parola "difetti" (il colore da solo non basta a distinguerli)
+  const tratti = S.tratti.concat(s.trattoVocazione ? [s.trattoVocazione] : []);
+  const trattiDifetti = tratti.length || S.difetti.length ? `<p class="tratti-eroe">${tratti.length ? `<span>${esc(tratti.join(', '))}</span>` : ''}${tratti.length && S.difetti.length ? ' · ' : ''}${S.difetti.length ? `<span class="difetti">difetti: ${esc(S.difetti.join(', '))}</span>` : ''}</p>` : '';
   let h = `<header class="intestazione">${sigillo(pg, 'sigillo--grande')}<div class="corpo">
     <p class="sopra">${pg.giocatore ? 'Giocato da ' + esc(pg.giocatore) : 'Della compagnia'}</p>
-    <h1 class="t1">${esc(pg.nome)}</h1><p class="sotto">${esc(descrizioneEroe(pg) || 'Cultura e vocazione non ancora scelte')}</p></div></header>
+    <h1 class="t1">${esc(pg.nome)}</h1>${trattiDifetti}<p class="sotto">${esc(descrizioneEroe(pg) || 'Cultura e vocazione non ancora scelte')}</p></div></header>
     <div class="azioni"><button class="btn btn--piccolo" data-a="modifica" data-tab="voci" data-id="${idE}">${ico('modifica')}Modifica</button>
     <a class="btn btn--testo btn--piccolo" href="#/voce/${encodeURIComponent(id)}">Rapporti e cronologia</a></div>`;
   if (nota) h += `<p class="prima-campagna">${ico('teschio')}${esc(nota)}</p>`;
@@ -7589,86 +7782,100 @@ function vistaScheda(id) {
   const nomeRic = nomeRicompensa;
   const ferireTesto = f => Array.isArray(f) ? f.join('/') : f === null ? '—' : String(f);
 
-  h += `<section class="sezione scheda-tavolo"><h2>Al tavolo</h2>${bloccoRisorseEroe(pg, S, 'scheda')}</section>`;
+  // la testa fissa: le condizioni (anche "Ferito · 3 giorni" e "Morente": i tasti delle ferite stanno in Combattimento),
+  // i quattro contatori con − e + (gli stessi del cruscotto della serata) e, nella Fase della Compagnia, i punti da spendere
+  h += `<section class="sezione scheda-testa">${bloccoRisorseEroe(pg, S, 'cruscotto')}`;
+  if (fase) h += `<p class="avviso-piccolo">${ico('fuoco')}<span>Fase della Compagnia: punti Abilità ${S.puntiAbilita}, Avventura ${S.puntiAvventura}. Tocca il + accanto a un grado per comprare il successivo (Base p.119).</span></p>`;
+  h += '</section>';
+  const tab = SCHEDE_EROE[sez] ? sez : SCHEDE_EROE[IMPOST.schedaEroe] ? IMPOST.schedaEroe : 'abilita';
+  h += `<nav class="schede-hub schede-eroe" aria-label="Parti della scheda">${Object.entries(SCHEDE_EROE).map(([k, x]) => `<button type="button" class="${k === tab ? 'attivo' : ''}" data-a="sch-tab" data-k="${k}"${k === tab ? ' aria-current="true"' : ''}>${ico(x.ico)}${esc(x.nome)}</button>`).join('')}</nav>`;
 
-  // attributi e punteggi derivati
-  const viaDurin = S.virtu.includes('via-di-durin');
-  h += `<section class="sezione"><div class="sez-testa"><h2>Attributi</h2>${modifica('attributi')}</div><div class="attributi">` +
-    ATTRIBUTI.map(a => `<div class="attributo"><span class="att-nome">${a}</span><span class="att-val">${S.attr[a]}</span><span class="att-tn">TN <strong>${S.tn[a]}</strong></span>
-      <span class="att-der">${a === 'FORZA' ? 'Resistenza ' + S.resistenzaMax : a === 'CUORE' ? 'Speranza ' + S.speranzaMax : 'Difesa ' + S.difesa}</span></div>`).join('') +
-    `</div><p class="fioco piccolo">TN: 20 meno l'attributo (Base p.28)${S.virtu.includes('prodezza') && S.sceltaVirtu.prodezza ? '; Prodezza su ' + esc(S.sceltaVirtu.prodezza) : ''}. Difesa ${S.difesa}${S.scudo ? ', con lo scudo ' + (S.difesa + S.scudoBonus) : ''}${viaDurin ? '; +2 sotto terra o al chiuso (Via di Durin)' : ''}.</p></section>`;
+  if (tab === 'abilita') {
+    // attributi e punteggi derivati
+    const viaDurin = S.virtu.includes('via-di-durin');
+    h += `<section class="sezione"><div class="sez-testa"><h2>Attributi</h2>${modifica('attributi')}</div><div class="attributi">` +
+      ATTRIBUTI.map(a => `<div class="attributo"><span class="att-nome">${a}</span><span class="att-val">${S.attr[a]}</span><span class="att-tn">TN <strong>${S.tn[a]}</strong></span>
+        <span class="att-der">${a === 'FORZA' ? 'Resistenza ' + S.resistenzaMax : a === 'CUORE' ? 'Speranza ' + S.speranzaMax : 'Difesa ' + S.difesa}</span></div>`).join('') +
+      `</div><p class="fioco piccolo">TN: 20 meno l'attributo (Base p.28)${S.virtu.includes('prodezza') && S.sceltaVirtu.prodezza ? '; Prodezza su ' + esc(S.sceltaVirtu.prodezza) : ''}. Difesa ${S.difesa}${S.scudo ? ', con lo scudo ' + (S.difesa + S.scudoBonus) : ''}${viaDurin ? '; +2 sotto terra o al chiuso (Via di Durin)' : ''}.</p></section>`;
 
-  // abilità: si toccano per tirarle
-  h += `<section class="sezione"><div class="sez-testa"><h2>Abilità</h2>${modifica('abilita')}</div>
-    <p class="fioco piccolo">Tocca un'abilità per tirarla: dadi, TN e favorito sono già pronti. Il rombo davanti al nome segna le favorite (Base p.20).</p><div class="abilita-griglia">` +
-    ATTRIBUTI.map(a => `<div class="ab-colonna"><h3>${a} <span class="fioco">TN ${S.tn[a]}</span></h3>` +
-      ABILITA_ATTR[a].map(k => `<div class="ab-riga${S.favorite.has(k) ? ' favorita' : ''}"><button type="button" class="ab-tira" data-a="sch-tira" data-id="${idE}" data-k="${k}"><span class="ab-nome">${k}</span>${gradi(S.abilita[k])}</button>${piu(k, S.abilita[k], S.puntiAbilita)}</div>`).join('') + '</div>').join('') +
-    '</div></section>';
+    // abilità: si toccano per tirarle
+    h += `<section class="sezione"><div class="sez-testa"><h2>Abilità</h2>${modifica('abilita')}</div>
+      <p class="fioco piccolo">Tocca un'abilità per tirarla: dadi, TN e favorito sono già pronti. Il rombo davanti al nome segna le favorite (Base p.20).</p><div class="abilita-griglia">` +
+      ATTRIBUTI.map(a => `<div class="ab-colonna"><h3>${a} <span class="fioco">TN ${S.tn[a]}</span></h3>` +
+        ABILITA_ATTR[a].map(k => `<div class="ab-riga${S.favorite.has(k) ? ' favorita' : ''}"><button type="button" class="ab-tira" data-a="sch-tira" data-id="${idE}" data-k="${k}"><span class="ab-nome">${k}</span>${gradi(S.abilita[k])}</button>${piu(k, S.abilita[k], S.puntiAbilita)}</div>`).join('') + '</div>').join('') +
+      '</div></section>';
 
-  // combattimento: competenze, armi (si toccano per attaccare), armatura, elmo e scudo, tiro di Protezione
-  let cb = '<div class="competenze">' + COMPETENZE.map(c => `<div class="ab-riga"><span class="ab-tira ab-tira--fermo"><span class="ab-nome">${c}</span>${gradi(S.competenze[c])}</span>${piu(c, S.competenze[c], S.puntiAvventura)}</div>`).join('') + '</div>';
-  cb += S.armi.length ? '<ul class="lista armi">' + S.armi.map((a, i) => `<li><button class="riga riga--tasto" data-a="sch-tira" data-id="${idE}" data-k="arma:${i}">${ico('arma')}<div class="corpo"><div class="tit">${esc(a.nome)}${a.prestito ? ` <span class="chip chip--mini">in prestito da ${esc(a.prestito.daNome)}</span>` : ''}</div>
-      <div class="sub">Danno ${a.danno} · Ferire ${esc(ferireTesto(a.ferire))} · Ingombro ${a.ingombro} · ${a.lotta ? 'lotta, ' + a.grado + 'd − 1d' : esc(a.competenza) + ' ' + a.grado + 'd'}</div>
-      ${a.ricompense.length ? `<div class="sub">${a.ricompense.map(r => esc(nomeRic(r))).join(', ')}</div>` : ''}</div><span class="fioco piccolo">Attacca</span></button></li>`).join('') + '</ul>' : '<p class="vuoto">Nessuna arma.</p>';
-  const pezzi = [];
-  if (S.armatura) pezzi.push(`<li class="riga"><div class="corpo"><div class="tit">${esc(S.armatura.nome)}</div><div class="sub">Protezione ${Number(S.armatura.protezione) || 0} · Ingombro ${S.ingombroParti.armatura}${(S.armatura.ricompense || []).length ? ' · ' + S.armatura.ricompense.map(r => esc(nomeRic(r))).join(', ') : ''}</div></div></li>`);
-  if (S.elmo) pezzi.push(`<li class="riga"><div class="corpo"><div class="tit">${esc(S.elmo.nome)}${S.elmoIndossato ? '' : ' <span class="chip chip--mini">tolto</span>'}</div><div class="sub">Protezione +${Number(S.elmo.protezione) || 0} · Ingombro ${S.elmoIndossato ? S.ingombroParti.elmo : 0}${(S.elmo.ricompense || []).length ? ' · ' + S.elmo.ricompense.map(r => esc(nomeRic(r))).join(', ') : ''}</div></div>
-    <button class="btn btn--testo btn--piccolo" data-a="sch-elmo" data-id="${idE}">${S.elmoIndossato ? 'Toglilo' : 'Rimettilo'}</button></li>`);
-  if (S.scudo) pezzi.push(`<li class="riga"><div class="corpo"><div class="tit">${esc(S.scudo.nome)}</div><div class="sub">Difesa +${S.scudoBonus} · Ingombro ${S.ingombroParti.scudo}${(S.scudo.ricompense || []).length ? ' · ' + S.scudo.ricompense.map(r => esc(nomeRic(r))).join(', ') : ''}</div></div></li>`);
-  if (pezzi.length) cb += '<ul class="lista">' + pezzi.join('') + '</ul>';
-  cb += `<div class="azioni"><button class="btn btn--piccolo" data-a="sch-tira" data-id="${idE}" data-k="protezione">${ico('d12')}Tiro di Protezione · ${S.protezione}d${S.benModellata ? ' +2' : ''}</button></div>
-    <p class="fioco piccolo">Ingombro ${S.ingombro}: armi ${S.ingombroParti.armi}, armatura ${S.ingombroParti.armatura}, elmo ${S.ingombroParti.elmo}, scudo ${S.ingombroParti.scudo}${S.ingombroParti.tesoro ? ', tesoro ' + S.ingombroParti.tesoro : ''}${S.ingombroParti.scorte ? ', scorte del viaggio ' + S.ingombroParti.scorte : ''}${S.ingombroParti.altro ? ', altro ' + S.ingombroParti.altro : ''}${S.formidabile ? '. Formidabile: armatura ed elmo pesano la metà' : ''} (Base p.49).</p>`;
-  h += `<section class="sezione"><div class="sez-testa"><h2>Combattimento</h2>${modifica('combattimento')}</div>${cb}</section>`;
+    // esperienza: i punti da spendere nella Fase della Compagnia
+    h += `<section class="sezione"><h2>Esperienza</h2>
+      <div class="risorsa risorsa--riga"><span class="ris-nome">Punti Abilità</span><span class="ris-val"><strong>${S.puntiAbilita}</strong></span><span class="ris-passi">${passo('abilita', -1, 'Un punto Abilità in meno')}${passo('abilita', 1, 'Un punto Abilità in più')}</span></div>
+      <div class="risorsa risorsa--riga"><span class="ris-nome">Punti Avventura</span><span class="ris-val"><strong>${S.puntiAvventura}</strong></span><span class="ris-passi">${passo('avventura', -1, 'Un punto Avventura in meno')}${passo('avventura', 1, 'Un punto Avventura in più')}</span></div>
+      <p class="fioco piccolo">${fase ? 'Fase della Compagnia in corso: tocca il + accanto a un grado per comprare il successivo. Punti Abilità per le abilità; punti Avventura per competenze, VALORE e SAGGEZZA (Base p.119).' : `Arrivano ${C.perSessione.abilita} e ${C.perSessione.avventura} a ogni sessione giocata (Base p.55-56) e si spendono nella <a href="#/compagnia?sez=fase">Fase della Compagnia</a> (Base p.119).`}</p></section>`;
+  } else if (tab === 'combattimento') {
+    // la Resistenza per intero (barra con il segno dell'Ingombro, "Togli"), le ferite e i riposi, poi armi e armature
+    h += `<section class="sezione scheda-tavolo"><h2>Resistenza e ferite</h2>${bloccoRisorseEroe(pg, S, 'combattimento')}</section>`;
+    // combattimento: competenze, armi (si toccano per attaccare), armatura, elmo e scudo, tiro di Protezione
+    let cb = '<div class="competenze">' + COMPETENZE.map(c => `<div class="ab-riga"><span class="ab-tira ab-tira--fermo"><span class="ab-nome">${c}</span>${gradi(S.competenze[c])}</span>${piu(c, S.competenze[c], S.puntiAvventura)}</div>`).join('') + '</div>';
+    cb += S.armi.length ? '<ul class="lista armi">' + S.armi.map((a, i) => `<li><button class="riga riga--tasto" data-a="sch-tira" data-id="${idE}" data-k="arma:${i}">${ico('arma')}<div class="corpo"><div class="tit">${esc(a.nome)}${a.prestito ? ` <span class="chip chip--mini">in prestito da ${esc(a.prestito.daNome)}</span>` : ''}</div>
+        <div class="sub">Danno ${a.danno} · Ferire ${esc(ferireTesto(a.ferire))} · Ingombro ${a.ingombro} · ${a.lotta ? 'lotta, ' + a.grado + 'd − 1d' : esc(a.competenza) + ' ' + a.grado + 'd'}</div>
+        ${a.ricompense.length ? `<div class="sub">${a.ricompense.map(r => esc(nomeRic(r))).join(', ')}</div>` : ''}</div><span class="fioco piccolo">Attacca</span></button>${a.prestito ? `<div class="azioni azioni--strette"><button class="btn btn--testo btn--piccolo" data-a="sch-prestito-rendi" data-id="${esc(a.prestito.id)}">Restituisci a ${esc(a.prestito.daNome)}</button></div>` : ''}</li>`).join('') + '</ul>' : '<p class="vuoto">Nessuna arma.</p>';
+    const pezzi = [];
+    if (S.armatura) pezzi.push(`<li class="riga"><div class="corpo"><div class="tit">${esc(S.armatura.nome)}</div><div class="sub">Protezione ${Number(S.armatura.protezione) || 0} · Ingombro ${S.ingombroParti.armatura}${(S.armatura.ricompense || []).length ? ' · ' + S.armatura.ricompense.map(r => esc(nomeRic(r))).join(', ') : ''}</div></div></li>`);
+    if (S.elmo) pezzi.push(`<li class="riga"><div class="corpo"><div class="tit">${esc(S.elmo.nome)}${S.elmoIndossato ? '' : ' <span class="chip chip--mini">tolto</span>'}</div><div class="sub">Protezione +${Number(S.elmo.protezione) || 0} · Ingombro ${S.elmoIndossato ? S.ingombroParti.elmo : 0}${(S.elmo.ricompense || []).length ? ' · ' + S.elmo.ricompense.map(r => esc(nomeRic(r))).join(', ') : ''}</div></div>
+      <button class="btn btn--testo btn--piccolo" data-a="sch-elmo" data-id="${idE}">${S.elmoIndossato ? 'Toglilo' : 'Rimettilo'}</button></li>`);
+    if (S.scudo) pezzi.push(`<li class="riga"><div class="corpo"><div class="tit">${esc(S.scudo.nome)}</div><div class="sub">Difesa +${S.scudoBonus} · Ingombro ${S.ingombroParti.scudo}${(S.scudo.ricompense || []).length ? ' · ' + S.scudo.ricompense.map(r => esc(nomeRic(r))).join(', ') : ''}</div></div></li>`);
+    if (pezzi.length) cb += '<ul class="lista">' + pezzi.join('') + '</ul>';
+    cb += `<div class="azioni"><button class="btn btn--piccolo" data-a="sch-tira" data-id="${idE}" data-k="protezione">${ico('d12')}Tiro di Protezione · ${S.protezione}d${S.benModellata ? ' +2' : ''}</button></div>
+      <p class="fioco piccolo">Ingombro ${S.ingombro}: armi ${S.ingombroParti.armi}, armatura ${S.ingombroParti.armatura}, elmo ${S.ingombroParti.elmo}, scudo ${S.ingombroParti.scudo}${S.ingombroParti.tesoro ? ', tesoro ' + S.ingombroParti.tesoro : ''}${S.ingombroParti.scorte ? ', scorte del viaggio ' + S.ingombroParti.scorte : ''}${S.ingombroParti.altro ? ', altro ' + S.ingombroParti.altro : ''}${S.formidabile ? '. Formidabile: armatura ed elmo pesano la metà' : ''} (Base p.49).</p>`;
+    h += `<section class="sezione"><div class="sez-testa"><h2>Combattimento</h2>${modifica('combattimento')}</div>${cb}</section>`;
+  } else if (tab === 'carattere') {
+    // Speranza e Ombra con i rombi (e le Cicatrici, l'attacco di pazzia), VALORE e SAGGEZZA, tratti e sentiero, focus
+    h += `<section class="sezione scheda-tavolo"><h2>Speranza e Ombra</h2>${bloccoRisorseEroe(pg, S, 'carattere')}</section>`;
+    // VALORE e SAGGEZZA con ricompense e virtù
+    const ricompense = [];
+    S.armi.forEach(a => a.ricompense.forEach(r => ricompense.push({ r, su: a.nome })));
+    [S.armatura, S.elmo, S.scudo].forEach(o => { if (o) (o.ricompense || []).forEach(r => ricompense.push({ r, su: o.nome })); });
+    const effetto = (lista, id) => (lista.find(x => x.id === id) || {}).effetto || '';
+    const scelteVirtu = id => {
+      const v = S.sceltaVirtu[id];
+      return Array.isArray(v) ? v.filter(Boolean).join(', ') : v || '';
+    };
+    h += `<section class="sezione"><div class="sez-testa"><h2>Valore e Saggezza</h2>${modifica('valore')}</div><div class="due-colonne">
+      <div><div class="ab-riga"><button type="button" class="ab-tira" data-a="sch-tira" data-id="${idE}" data-k="VALORE"><span class="ab-nome">VALORE</span>${gradi(S.valore)}</button>${piu('VALORE', S.valore, S.puntiAvventura)}</div>
+        <p class="fioco piccolo">Tiro di VALORE: TN di CUORE ${S.tn.CUORE}${S.cuoreIntrepido ? ', favorito (Cuore intrepido)' : ''}.</p>
+        <h3>Ricompense</h3>${ricompense.length ? '<ul class="elenco-breve">' + ricompense.map(x => `<li><strong>${esc(nomeRic(x.r))}</strong> <span class="fioco">${esc(x.su)}</span>${effetto(P.ricompense, x.r) ? ` <span class="fioco piccolo">${esc(effetto(P.ricompense, x.r))}</span>` : ''}</li>`).join('') + '</ul>' : '<p class="vuoto">Nessuna.</p>'}</div>
+      <div><div class="ab-riga"><button type="button" class="ab-tira" data-a="sch-tira" data-id="${idE}" data-k="SAGGEZZA"><span class="ab-nome">SAGGEZZA</span>${gradi(S.saggezza)}</button>${piu('SAGGEZZA', S.saggezza, S.puntiAvventura)}</div>
+        <p class="fioco piccolo">Tiro di SAGGEZZA: TN di INGEGNO ${S.tn.INGEGNO}.</p>
+        <h3>Virtù</h3>${S.virtu.length ? '<ul class="elenco-breve">' + S.virtu.map(v => { const x = P.virtu.find(y => y.id === v); const sc = scelteVirtu(v); return `<li><strong>${esc(x ? x.nome : v)}</strong>${sc ? ` <span class="fioco">${esc(sc)}</span>` : ''}${x && x.effetto ? ` <span class="fioco piccolo">${esc(x.effetto)}</span>` : ''}</li>`; }).join('') + '</ul>' : '<p class="vuoto">Nessuna.</p>'}</div>
+      </div></section>`;
 
-  // VALORE e SAGGEZZA con ricompense e virtù
-  const ricompense = [];
-  S.armi.forEach(a => a.ricompense.forEach(r => ricompense.push({ r, su: a.nome })));
-  [S.armatura, S.elmo, S.scudo].forEach(o => { if (o) (o.ricompense || []).forEach(r => ricompense.push({ r, su: o.nome })); });
-  const effetto = (lista, id) => (lista.find(x => x.id === id) || {}).effetto || '';
-  const scelteVirtu = id => {
-    const v = S.sceltaVirtu[id];
-    return Array.isArray(v) ? v.filter(Boolean).join(', ') : v || '';
-  };
-  h += `<section class="sezione"><div class="sez-testa"><h2>Valore e Saggezza</h2>${modifica('valore')}</div><div class="due-colonne">
-    <div><div class="ab-riga"><button type="button" class="ab-tira" data-a="sch-tira" data-id="${idE}" data-k="VALORE"><span class="ab-nome">VALORE</span>${gradi(S.valore)}</button>${piu('VALORE', S.valore, S.puntiAvventura)}</div>
-      <p class="fioco piccolo">Tiro di VALORE: TN di CUORE ${S.tn.CUORE}${S.cuoreIntrepido ? ', favorito (Cuore intrepido)' : ''}.</p>
-      <h3>Ricompense</h3>${ricompense.length ? '<ul class="elenco-breve">' + ricompense.map(x => `<li><strong>${esc(nomeRic(x.r))}</strong> <span class="fioco">${esc(x.su)}</span>${effetto(P.ricompense, x.r) ? ` <span class="fioco piccolo">${esc(effetto(P.ricompense, x.r))}</span>` : ''}</li>`).join('') + '</ul>' : '<p class="vuoto">Nessuna.</p>'}</div>
-    <div><div class="ab-riga"><button type="button" class="ab-tira" data-a="sch-tira" data-id="${idE}" data-k="SAGGEZZA"><span class="ab-nome">SAGGEZZA</span>${gradi(S.saggezza)}</button>${piu('SAGGEZZA', S.saggezza, S.puntiAvventura)}</div>
-      <p class="fioco piccolo">Tiro di SAGGEZZA: TN di INGEGNO ${S.tn.INGEGNO}.</p>
-      <h3>Virtù</h3>${S.virtu.length ? '<ul class="elenco-breve">' + S.virtu.map(v => { const x = P.virtu.find(y => y.id === v); const sc = scelteVirtu(v); return `<li><strong>${esc(x ? x.nome : v)}</strong>${sc ? ` <span class="fioco">${esc(sc)}</span>` : ''}${x && x.effetto ? ` <span class="fioco piccolo">${esc(x.effetto)}</span>` : ''}</li>`; }).join('') + '</ul>' : '<p class="vuoto">Nessuna.</p>'}</div>
-    </div></section>`;
-
-  // tratti, vantaggio culturale e discesa nell'Ombra
-  const altriDifetti = S.difetti.filter(d => !(S.sentiero && S.sentiero.difetti.some(x => x.nome === d)));
-  h += `<section class="sezione"><div class="sez-testa"><h2>Tratti e Ombra</h2>${modifica('tratti')}</div>
-    ${S.vantaggio ? `<p><strong>${esc(S.vantaggio)}</strong>${S.cult && S.cult.vantaggio && S.cult.vantaggio.effetto ? ` <span class="fioco">${esc(S.cult.vantaggio.effetto)}</span>` : ''}</p>` : ''}
-    <div class="chips">${S.tratti.map(t => `<span class="chip">${esc(t)}</span>`).join('')}${s.trattoVocazione ? `<span class="chip chip--oro">${esc(s.trattoVocazione)}</span>` : ''}${!S.tratti.length && !s.trattoVocazione ? '<span class="fioco piccolo">Nessun tratto distintivo</span>' : ''}</div>
-    ${S.sentiero ? `<p class="sotto-titolo">Discesa nell'Ombra: <strong>${esc(S.sentiero.nome)}</strong></p><div class="chips">${S.sentiero.difetti.map(d => `<span class="chip${S.difetti.includes(d.nome) ? ' chip--ombra' : ' chip--spento'}" title="${esc(d.effetto || '')}">${esc(d.nome)}</span>`).join('')}</div>` : ''}
-    ${altriDifetti.length ? `<p class="sotto-titolo">Altri difetti</p><div class="chips">${altriDifetti.map(d => `<span class="chip chip--ombra">${esc(d)}</span>`).join('')}</div>` : ''}
-    <p class="fioco piccolo">Un difetto rende sfavoriti i tiri in cui conta (Base p.141).</p></section>`;
-
-  // esperienza: i punti da spendere nella Fase della Compagnia
-  h += `<section class="sezione"><h2>Esperienza</h2>
-    <div class="risorsa risorsa--riga"><span class="ris-nome">Punti Abilità</span><span class="ris-val"><strong>${S.puntiAbilita}</strong></span><span class="ris-passi">${passo('abilita', -1, 'Un punto Abilità in meno')}${passo('abilita', 1, 'Un punto Abilità in più')}</span></div>
-    <div class="risorsa risorsa--riga"><span class="ris-nome">Punti Avventura</span><span class="ris-val"><strong>${S.puntiAvventura}</strong></span><span class="ris-passi">${passo('avventura', -1, 'Un punto Avventura in meno')}${passo('avventura', 1, 'Un punto Avventura in più')}</span></div>
-    <p class="fioco piccolo">${fase ? 'Fase della Compagnia in corso: tocca il + accanto a un grado per comprare il successivo. Punti Abilità per le abilità; punti Avventura per competenze, VALORE e SAGGEZZA (Base p.119).' : `Arrivano ${C.perSessione.abilita} e ${C.perSessione.avventura} a ogni sessione giocata (Base p.55-56) e si spendono nella <a href="#/compagnia?sez=fase">Fase della Compagnia</a> (Base p.119).`}</p></section>`;
-
-  // tenore, tesoro, oggetti utili, equipaggiamento da viaggio
-  const focus = s.focus && DB.voci[s.focus] && visibile(DB.voci[s.focus]) ? DB.voci[s.focus] : null;
-  const utili = Array.isArray(s.oggettiUtili) ? s.oggettiUtili : [];
-  h += `<section class="sezione"><div class="sez-testa"><h2>Tenore, tesoro e viaggio</h2>${modifica('ricchezza')}</div><dl class="dati-scheda">
-    <dt>Tenore di vita</dt><dd>${esc(S.tenore || '—')}${S.tenoreAMano ? ' <span class="fioco piccolo">(scelto a mano)</span>' : ''}</dd>
-    <dt>Tesoro</dt><dd>${S.tesoro}${S.tesoroTrovato ? ` <span class="fioco piccolo">(${S.tesoroBase} + ${S.tesoroTrovato} del tesoro trovato)</span>` : ''}</dd>
-    ${S.pesoTesoro ? `<dt>Tesoro addosso</dt><dd>${S.pesoTesoro} di Ingombro · <a href="#/compagnia?sez=tesoro">Tesoro</a></dd>` : ''}
-    ${s.eta ? `<dt>Età</dt><dd>${esc(s.eta)} anni</dd>` : ''}
-    <dt>Focus</dt><dd>${focus ? `<a href="#/scheda/${encodeURIComponent(focus.id)}">${esc(focus.nome)}</a>` : '<span class="fioco">nessuno</span> · <a href="#/compagnia?sez=compagnia">sceglilo</a>'}</dd>
-    <dt>Oggetti utili</dt><dd>${utili.length ? utili.map(u => `${esc(u.nome)}${u.abilita ? ' <span class="fioco">(' + esc(u.abilita) + ')</span>' : ''}`).join('<br>') : '<span class="fioco">nessuno</span>'}</dd>
-    ${S.prestiti.length ? `<dt>In prestito</dt><dd>${S.prestiti.map(x => `${esc(x.nome)} <span class="fioco">da ${esc(x.daNome)}, per una scena</span> <button class="btn btn--testo btn--piccolo" data-a="sch-prestito-rendi" data-id="${esc(x.id)}">Restituisci</button>`).join('<br>')}</dd>` : ''}
-    <dt>Da viaggio</dt><dd>${s.viaggio ? esc(s.viaggio) : '<span class="fioco">non scritto</span>'}</dd></dl>
-    <p class="fioco piccolo">Un oggetto utile dà (1d) all'abilità collegata, uno per tiro; il tenore dice quanti se ne hanno (Base p.49-50).</p></section>`;
-
-  if (pg.background) h += `<section class="sezione"><h2>Background</h2><div class="lettura">${testoRicco(pg.background)}</div></section>`;
-  return h + sezioneNotePrivate(pg);
+    // tratti, vantaggio culturale e discesa nell'Ombra
+    const altriDifetti = S.difetti.filter(d => !(S.sentiero && S.sentiero.difetti.some(x => x.nome === d)));
+    h += `<section class="sezione"><div class="sez-testa"><h2>Tratti e Ombra</h2>${modifica('tratti')}</div>
+      ${S.vantaggio ? `<p><strong>${esc(S.vantaggio)}</strong>${S.cult && S.cult.vantaggio && S.cult.vantaggio.effetto ? ` <span class="fioco">${esc(S.cult.vantaggio.effetto)}</span>` : ''}</p>` : ''}
+      <div class="chips">${S.tratti.map(t => `<span class="chip">${esc(t)}</span>`).join('')}${s.trattoVocazione ? `<span class="chip chip--oro">${esc(s.trattoVocazione)}</span>` : ''}${!S.tratti.length && !s.trattoVocazione ? '<span class="fioco piccolo">Nessun tratto distintivo</span>' : ''}</div>
+      ${S.sentiero ? `<p class="sotto-titolo">Discesa nell'Ombra: <strong>${esc(S.sentiero.nome)}</strong></p><div class="chips">${S.sentiero.difetti.map(d => `<span class="chip${S.difetti.includes(d.nome) ? ' chip--ombra' : ' chip--spento'}" title="${esc(d.effetto || '')}">${esc(d.nome)}</span>`).join('')}</div>` : ''}
+      ${altriDifetti.length ? `<p class="sotto-titolo">Altri difetti</p><div class="chips">${altriDifetti.map(d => `<span class="chip chip--ombra">${esc(d)}</span>`).join('')}</div>` : ''}
+      <p class="fioco piccolo">Un difetto rende sfavoriti i tiri in cui conta (Base p.141).</p></section>`;
+    const focus = s.focus && DB.voci[s.focus] && visibile(DB.voci[s.focus]) ? DB.voci[s.focus] : null;
+    h += `<section class="sezione"><dl class="dati-scheda">
+      <dt>Focus</dt><dd>${focus ? `<a href="#/scheda/${encodeURIComponent(focus.id)}">${esc(focus.nome)}</a>` : '<span class="fioco">nessuno</span> · <a href="#/compagnia?sez=compagnia">sceglilo</a>'}</dd>
+      ${s.eta ? `<dt>Età</dt><dd>${esc(s.eta)} anni</dd>` : ''}</dl>
+      <p class="fioco piccolo">Se il compagno focus è ferito, cade o impazzisce, l'eroe prende 1 punto Ombra (Base p.55).</p></section>`;
+  } else {
+    // tenore, tesoro, oggetti utili, equipaggiamento da viaggio
+    const utili = Array.isArray(s.oggettiUtili) ? s.oggettiUtili : [];
+    h += `<section class="sezione"><div class="sez-testa"><h2>Tenore, tesoro e viaggio</h2>${modifica('ricchezza')}</div><dl class="dati-scheda">
+      <dt>Tenore di vita</dt><dd>${esc(S.tenore || '—')}${S.tenoreAMano ? ' <span class="fioco piccolo">(scelto a mano)</span>' : ''}</dd>
+      <dt>Tesoro</dt><dd>${S.tesoro}${S.tesoroTrovato ? ` <span class="fioco piccolo">(${S.tesoroBase} + ${S.tesoroTrovato} del tesoro trovato)</span>` : ''}</dd>
+      ${S.pesoTesoro ? `<dt>Tesoro addosso</dt><dd>${S.pesoTesoro} di Ingombro · <a href="#/compagnia?sez=tesoro">Tesoro</a></dd>` : ''}
+      <dt>Oggetti utili</dt><dd>${utili.length ? utili.map(u => `${esc(u.nome)}${u.abilita ? ' <span class="fioco">(' + esc(u.abilita) + ')</span>' : ''}`).join('<br>') : '<span class="fioco">nessuno</span>'}</dd>
+      ${S.prestiti.length ? `<dt>In prestito</dt><dd>${S.prestiti.map(x => `${esc(x.nome)} <span class="fioco">da ${esc(x.daNome)}, per una scena</span> <button class="btn btn--testo btn--piccolo" data-a="sch-prestito-rendi" data-id="${esc(x.id)}">Restituisci</button>`).join('<br>')}</dd>` : ''}
+      <dt>Da viaggio</dt><dd>${s.viaggio ? esc(s.viaggio) : '<span class="fioco">non scritto</span>'}</dd></dl>
+      <p class="fioco piccolo">Un oggetto utile dà (1d) all'abilità collegata, uno per tiro; il tenore dice quanti se ne hanno (Base p.49-50).</p></section>`;
+    if (pg.background) h += `<section class="sezione"><h2>Background</h2><div class="lettura">${testoRicco(pg.background)}</div></section>`;
+    h += sezioneNotePrivate(pg);
+  }
+  return h;
 }
 
 // ---------------------------------------------------------------------
@@ -8177,7 +8384,7 @@ function sezioneCompagnia() {
   if (master) {
     // l'esperienza precedente per tutti e i punti in più per l'erede di un eroe della prima campagna (un giocatore)
     const K = costiScheda(), casa = cfg('regole-casa', {}) || {}, erede = casa.erede && typeof casa.erede === 'object' ? casa.erede : {};
-    const giocatori = [...new Set(elenco('voci', v => v.tipo === 'pg' && v.giocatore).map(v => String(v.giocatore).trim()).filter(Boolean))].sort();
+    const giocatori = nomiGiocatori();
     h += `<section class="sezione"><h2>Regole della casa</h2><form class="regole-casa" data-a="sch-casa">
       <div class="riga-campi"><label class="campo campo--num"><span>Esperienza precedente</span><input type="number" name="esperienza" min="0" max="60" inputmode="numeric" value="${K.esperienzaBase}"></label>
         <label class="campo"><span>Erede: il giocatore</span><input type="text" name="erede" list="giocatori-casa" value="${esc(erede.giocatore || '')}" placeholder="nessuno" autocomplete="off"></label>
@@ -8273,6 +8480,27 @@ async function azioneScheda(a, el, form) {
   // scrive chiavi nuove della scheda di pg, lasciando le altre come sono
   const scrivi = patch => salva('voci', { id: pg.id, scheda: Object.assign({}, pg.scheda && typeof pg.scheda === 'object' ? pg.scheda : {}, patch) }, opz);
   switch (a) {
+    // --- la scheda a schede (1.2): la scelta resta su questo telefono; tolgo ?sez dall'indirizzo, altrimenti vincerebbe
+    // lui. Se la pagina era scesa sotto le schede, torno alle schede: il contenuto nuovo comincia lì ---
+    case 'sch-tab': {
+      if (!SCHEDE_EROE[el.dataset.k]) return;
+      IMPOST.schedaEroe = el.dataset.k;
+      salvaLocale('impost');
+      if (location.hash.indexOf('?') >= 0) history.replaceState(null, '', location.hash.split('?')[0]);
+      render();
+      const nav = document.querySelector('.schede-eroe');
+      if (nav) { const y = nav.getBoundingClientRect().top + window.scrollY - (document.querySelector('.barra-top') || { offsetHeight: 56 }).offsetHeight - 8; if (window.scrollY > y) window.scrollTo(0, y); }
+      return;
+    }
+    // --- la voce Eroe: "È il mio" lega l'eroe a questo telefono (come Impostazioni → Il tuo eroe) ---
+    case 'sch-mio': {
+      if (!pg) return;
+      IMPOST.pg = pg.id;
+      salvaLocale('impost');
+      avviso(pg.nome + ' è il tuo eroe: la voce Eroe porta alla sua scheda');
+      render();
+      return;
+    }
     // --- la scheda al tavolo ---
     case 'sch-cambia': {
       if (!pg) return;
@@ -10641,7 +10869,7 @@ function bloccoAlTavolo() {
     <nav class="tasti-tavolo">${Object.entries(SEZIONI_TAVOLO).filter(([k, s]) => !s.minore && !s.master).map(([k, s]) => `<a href="#/stasera?sez=${k}">${ico(s.ico)}<span>${esc(s.nome)}</span></a>`).join('')}</nav></section>`;
 }
 
-function vistaTavolo(sez) {
+function vistaTavolo(sez, tab) {
   // la Regia solo con la chiave del Master: a chi non ce l'ha (anche senza foglio) l'indirizzo apre la serata.
   // I nomi delle schede di Taverna (valle, turni, bottino...) portano alla scheda più vicina
   sez = { valle: 'tempo', turni: 'dadi', bottino: 'serata' }[sez] || sez;
@@ -10655,7 +10883,7 @@ function vistaTavolo(sez) {
     case 'occhio': h += sezioneOcchio(); break;
     case 'scena': h += sezioneScena(); break;
     case 'dadi': h += sezioneDadi(); break;
-    case 'regia': h += sezioneRegia(); break;
+    case 'regia': h += sezioneRegia(tab); break;
   }
   return h;
 }
@@ -11064,6 +11292,7 @@ function sezioneDicerie(soloPreparate) {
 // lo vedono tutti e finisce nel diario con l'import.
 // ---------------------------------------------------------------------
 let TIRO_REGIA = null;   // l'ultimo tiro su una tabella della Regia, solo su questo telefono: { id, n, riga, testo, dettaglio, rivelato }
+const REGIA_APERTE = new Set();   // le righe aperte delle tabelle della Regia ("id:riga"), solo finché l'app è aperta
 const DADI_TABELLA = ['impresa', 'successo', 'scelta'];
 // Le abilità che una riga può chiamare in causa (per ritrovarle nel testo scritto a mano, tra parentesi quadre)
 const ABILITA_RIGA = 'ATLETICA|ALLERTA|CACCIA|CANZONI|CORTESIA|ESPLORAZIONE|FURTIVITÀ|GUARIGIONE|INCORAGGIARE|INDOVINELLI|INTIMORIRE|MANUALITÀ|PERSPICACIA|SAPIENZA|SCRUTARE|VIAGGIO|CONVINCERE|BATTAGLIA';
@@ -11171,15 +11400,73 @@ function esitoTabella(t) {
     <div class="azioni azioni--strette">${rivela}<button class="btn btn--testo btn--piccolo" data-a="tav-reg-chiudi">Chiudi</button></div></div></div>`;
 }
 
-function sezioneRegia() {
+// I gruppi delle tabelle della Regia (1.2, proposta A scelta dal Master): si vede una tabella alla volta, scelta
+// prima per gruppo e poi per scheda. Il gruppo lo dice il pacchetto quando lo sa: le tabelle che le regole del
+// viaggio (Eriador e Moria) e quelle dell'Occhio nominano vanno in Viaggio, Moria e Rivelazione, nell'ordine in cui le
+// nominano, che è quello del gioco (bersaglio, poi eventi). Le altre del pacchetto vanno per parola del nome o
+// dell'id (dicerie, luoghi, viaggio, Moria), poi "Altre"; quelle scritte dal Master stanno in "Le mie". Un campo
+// 'gruppo' nella tabella (un pacchetto futuro) vince su tutto. Così il pacchetto che il Master ha già importato
+// si ordina da solo, senza rifarlo.
+const GRUPPI_REGIA = { viaggio: 'Viaggio', moria: 'Moria', rivelazione: 'Rivelazione', dicerie: 'Dicerie', luoghi: 'Luoghi', altre: 'Altre', mie: 'Le mie' };
+function gruppiRegia() {
+  const nominate = {};   // id → posizione in cui le regole la nominano
+  const nomina = (ids, g) => ids.forEach(id => { if (id && typeof id === 'string' && !nominate[id]) nominate[id] = { g, i: Object.keys(nominate).length }; });
+  nomina(Object.values(regoleViaggio('eriador').tabelle || {}), 'viaggio');
+  nomina(Object.values(regoleViaggio('moria').tabelle || {}), 'moria');
+  const occ = cfg('pac-occhio', null), ot = occ && occ.tabelle && typeof occ.tabelle === 'object' ? occ.tabelle : {};
+  nomina([].concat(Array.isArray(ot.base) ? ot.base : [], Array.isArray(ot.moria) ? ot.moria : []), 'rivelazione');
+  const gruppi = {};
+  tabelleRegia().forEach(t => {
+    let k;
+    if (t.gruppo && String(t.gruppo).trim()) k = 'p:' + String(t.gruppo).trim();
+    else if (!t.pacchetto) k = 'mie';
+    else if (nominate[t.id]) k = nominate[t.id].g;
+    else {
+      const parole = norm(t.id + ' ' + t.nome);
+      k = /rivelazion/.test(parole) ? 'rivelazione' : /dicer/.test(parole) ? 'dicerie' : /luogh/.test(parole) ? 'luoghi' : /viaggi/.test(parole) ? 'viaggio' : /moria/.test(parole) ? 'moria' : 'altre';
+    }
+    // sulla scheda basta quello che viene dopo i due punti ("Moria, rivelazione: Ghâsh!" → "Ghâsh!"): il gruppo dice il resto
+    const nome = String(t.nome);
+    const dopo = nome.lastIndexOf(': ') > 0 ? nome.slice(nome.lastIndexOf(': ') + 2).trim() : nome;
+    t.etichetta = dopo ? dopo.charAt(0).toUpperCase() + dopo.slice(1) : nome;
+    (gruppi[k] = gruppi[k] || []).push(t);
+  });
+  // dentro un gruppo: prima quelle nominate dalle regole, nel loro ordine; poi l'ordine del pacchetto; poi il nome
+  const chiave = t => nominate[t.id] ? [0, nominate[t.id].i] : [1, Number.isFinite(t.ordine) ? t.ordine : 1e6];
+  const ordine = Object.keys(GRUPPI_REGIA).slice(0, 5).concat(Object.keys(gruppi).filter(k => k.indexOf('p:') === 0), ['altre', 'mie']);
+  return ordine.filter(k => gruppi[k]).map(k => {
+    // due schede con la stessa scritta nello stesso gruppo ("Prova: rivelazione" e "Prova sotto: rivelazione"):
+    // per quelle torna il nome intero, se no non si distinguono
+    const conta = {};
+    gruppi[k].forEach(t => { conta[norm(t.etichetta)] = (conta[norm(t.etichetta)] || 0) + 1; });
+    gruppi[k].forEach(t => { if (conta[norm(t.etichetta)] > 1) t.etichetta = String(t.nome); });
+    return { k, nome: GRUPPI_REGIA[k] || k.slice(2), tabelle: gruppi[k].sort((a, b) => {
+      const x = chiave(a), y = chiave(b);
+      return x[0] - y[0] || x[1] - y[1] || String(a.nome).localeCompare(String(b.nome), 'it');
+    }) };
+  });
+}
+
+function sezioneRegia(tab) {
   if (!IMPOST.master) return '';
-  const tabelle = tabelleRegia();
+  const gruppi = gruppiRegia();
+  const tabelle = [].concat(...gruppi.map(g => g.tabelle));
   let h = `<p class="fioco piccolo regia-nota">${ico('nascosto')}Questa scheda la vedi solo tu. Tabelle, dicerie preparate e voci segrete non arrivano ai giocatori finché non le riveli.</p>`;
   // gli avvisi (eventi scaduti, orologi pieni) in cima, poi orologi ed eventi programmati
   h += avvisiMaster() + bloccoOrologiEventi('regia');
 
-  // le tabelle, ognuna nel suo riquadro con i tasti per tirare (o, se si sceglie, le righe da toccare)
-  h += `<section class="sezione"><h2>Tabelle <span class="conta">${tabelle.length}</span></h2>` + tabelle.map(t => {
+  // le tabelle: i gruppi (pillole), le tabelle del gruppo (schede) e una tabella sola, quella aperta. Il riquadro
+  // della tabella è quello di prima (tiro, esito, avvisi, Modifica), ma le righe sono compatte: il numero e il titolo
+  // su una riga; un tocco apre il testo, gli spunti, le conseguenze e, se la tabella è a scelta, "Scegli questa".
+  // Quale tabella: quella dell'indirizzo (?tab=, da un link: la impone senza cambiare la scelta del telefono),
+  // altrimenti l'ultima aperta su questo telefono (IMPOST.regiaTabella), altrimenti la prima del primo gruppo
+  const sel = tabelle.find(t => t.id === tab) || tabelle.find(t => t.id === IMPOST.regiaTabella) || tabelle[0] || null;
+  const gSel = sel ? gruppi.find(g => g.tabelle.includes(sel)) : null;
+  h += `<section class="sezione regia-tabelle"><h2>Tabelle <span class="conta">${tabelle.length}</span></h2>`;
+  if (sel) {
+    const t = sel;
+    h += `<div class="regia-gruppi" role="group" aria-label="Gruppi di tabelle">${gruppi.map(g => `<button type="button" class="chip chip--tasto${g === gSel ? ' on' : ''}" data-a="tav-reg-gruppo" data-k="${esc(g.k)}" aria-pressed="${g === gSel ? 'true' : 'false'}">${esc(g.nome)} <span class="fioco">${g.tabelle.length}</span></button>`).join('')}</div>
+      <nav class="regia-schede" aria-label="Tabelle di ${esc(gSel.nome)}">${gSel.tabelle.map(x => `<button type="button" class="${x === t ? 'attivo' : ''}" data-a="tav-reg-scheda" data-id="${esc(x.id)}"${x === t ? ' aria-current="true"' : ''}>${esc(x.etichetta)}</button>`).join('')}</nav>`;
     const avviso = t.daPacchetto ? null : anteprimaTabella(t.dado, t.testo).match(/<p class="avviso-tabella">[\s\S]*<\/p>/);
     const uscita = TIRO_REGIA && TIRO_REGIA.id === t.id ? TIRO_REGIA.riga : -1;
     const tasti = !t.righe.length ? '' : t.dado === 'scelta' ? '<span class="fioco piccolo">si sceglie</span>'
@@ -11187,20 +11474,21 @@ function sezioneRegia() {
       : `<button class="btn btn--piccolo" data-a="tav-reg-tira" data-id="${esc(t.id)}">${ico('dado')}Tira ${esc(nomeDado(t.dado))}</button>`;
     const riga = (r, j) => {
       const e = r[3] || {};
+      // le righe del pacchetto hanno titolo e testo; quelle scritte a mano sono una frase sola, che da chiusa si
+      // tronca e da aperta si legge intera
+      const titolo = e.titolo || r[2], testo = e.titolo ? e.testo || '' : '';
       const info = [e.abilita, e.fatica ? 'Fatica ' + e.fatica : '', e.occhio ? 'Occhio +' + e.occhio : ''].filter(Boolean).join(' · ');
-      const dentro = `<b>${esc(intervalloRiga(r, t.dado))}</b><span>${esc(r[2])}${info ? ` <small class="fioco">${esc(info)}</small>` : ''}${e.spunti ? `<small class="fioco spunti">${esc(e.spunti)}</small>` : ''}</span>`;
-      return `<li class="${j === uscita ? 'uscito' : ''}">${t.dado === 'scelta' ? `<button class="riga-scelta" data-a="tav-reg-scegli" data-id="${esc(t.id)}" data-j="${j}">${dentro}</button>` : dentro}</li>`;
+      const aperta = REGIA_APERTE.has(t.id + ':' + j);
+      return `<li class="${j === uscita ? 'uscito' : ''}${aperta ? ' aperta' : ''}"><button type="button" class="riga-tab" data-a="tav-reg-riga" data-id="${esc(t.id)}" data-j="${j}" aria-expanded="${aperta ? 'true' : 'false'}"><b>${esc(intervalloRiga(r, t.dado))}</b><span class="rt-titolo">${esc(titolo)}</span>${ico('avanti')}</button>
+        <div class="rt-det">${testo ? `<p>${esc(testo)}</p>` : ''}${info ? `<p class="fioco piccolo">${esc(info)}</p>` : ''}${e.spunti ? `<p class="fioco piccolo">${esc(e.spunti)}</p>` : ''}${t.dado === 'scelta' ? `<button type="button" class="btn btn--piccolo" data-a="tav-reg-scegli" data-id="${esc(t.id)}" data-j="${j}">${ico('check')}Scegli questa</button>` : ''}</div></li>`;
     };
-    return `<div class="tab-bottino tab-regia" id="${esc(t.id)}"><div class="tb-testa"><span class="tb-titolo">${esc(t.nome)} <span class="fioco piccolo">${esc(nomeDado(t.dado))}, ${t.righe.length} ${t.righe.length === 1 ? 'riga' : 'righe'}${t.fonte ? ', ' + esc(t.fonte) : ''}</span></span>${tasti}</div>
+    h += `<div class="tab-bottino tab-regia" id="${esc(t.id)}"><div class="tb-testa"><span class="tb-titolo">${esc(t.nome)} <span class="fioco piccolo">${esc(nomeDado(t.dado))}, ${t.righe.length} ${t.righe.length === 1 ? 'riga' : 'righe'}${t.fonte ? ', ' + esc(t.fonte) : ''}</span></span>${tasti}</div>
       ${t.uso ? `<p class="fioco piccolo tab-uso">${esc(t.uso)}</p>` : ''}
       ${esitoTabella(t)}${avviso ? avviso[0] : ''}
-      <details${t.dado === 'scelta' && uscita < 0 ? '' : ''}><summary>${t.dado === 'scelta' ? 'Scegli una riga' : 'Vedi la tabella'} (${t.righe.length} ${t.righe.length === 1 ? 'riga' : 'righe'})</summary><ol class="elenco-impulsi elenco-tabella">` +
-      t.righe.map(riga).join('') +
-      `</ol>${t.senza.length ? `<p class="fioco piccolo">${esc(t.senza.join(' · '))}</p>` : ''}</details>
+      <ol class="righe-tabella">${t.righe.map(riga).join('')}</ol>${t.senza.length ? `<p class="fioco piccolo">${esc(t.senza.join(' · '))}</p>` : ''}
       <div class="azioni azioni--strette"><button class="btn btn--testo btn--piccolo" data-a="tav-reg-tabella" data-id="${esc(t.id)}">${ico('modifica')}Modifica</button>${t.pacchetto && t.testo.trim() ? `<button class="btn btn--testo btn--piccolo" data-a="tav-reg-pacchetto" data-id="${esc(t.id)}">Torna al pacchetto</button>` : ''}</div></div>`;
-  }).join('') +
-    (tabelle.length ? '' : '<p class="vuoto">Nessuna tabella. Le tabelle de L\'Unico Anello (eventi del viaggio, Moria, rivelazione, dicerie) arrivano con il pacchetto privato; le altre le scrivi tu.</p>') +
-    `<div class="azioni"><button class="btn btn--piccolo" data-a="tav-reg-tabella">${ico('piu')}Nuova tabella</button></div>
+  } else h += '<p class="vuoto">Nessuna tabella. Le tabelle de L\'Unico Anello (eventi del viaggio, Moria, rivelazione, dicerie) arrivano con il pacchetto privato; le altre le scrivi tu.</p>';
+  h += `<div class="azioni"><button class="btn btn--piccolo" data-a="tav-reg-tabella">${ico('piu')}Nuova tabella</button></div>
     <p class="fioco piccolo">Le righe le scrivi tu, una per risultato con i numeri davanti (<b>1-4 testo</b>), anche incollate; con il dado impresa <b>Occhio testo</b> e <b>Runa testo</b>. Il tiro lo vedi solo tu; a serata aperta "Rivela al tavolo" lo mette tra i segnalibri di tutti.</p></section>`;
 
   // le dicerie preparate, come in Dicerie
@@ -11746,6 +12034,32 @@ async function azioneTavolo(a, el, form) {
       break;
     }
     // --- regia: le tabelle casuali del Master ---
+    // un gruppo o una scheda: la tabella scelta resta su questo telefono (IMPOST.regiaTabella), e per ogni gruppo
+    // l'ultima aperta (IMPOST.regiaGruppi: tornando al gruppo si ritrova quella). Un ?tab= arrivato da un link se ne va
+    // dall'indirizzo, se no continuerebbe a imporre la sua tabella
+    case 'tav-reg-gruppo': case 'tav-reg-scheda': {
+      const gruppi = gruppiRegia();
+      const g = a === 'tav-reg-gruppo' ? gruppi.find(x => x.k === el.dataset.k) : gruppi.find(x => x.tabelle.some(t => t.id === el.dataset.id));
+      if (!g) return;
+      const ricordata = IMPOST.regiaGruppi && typeof IMPOST.regiaGruppi === 'object' ? IMPOST.regiaGruppi[g.k] : '';
+      const t = a === 'tav-reg-scheda' ? g.tabelle.find(x => x.id === el.dataset.id) : g.tabelle.find(x => x.id === ricordata) || g.tabelle[0];
+      IMPOST.regiaTabella = t.id;
+      IMPOST.regiaGruppi = Object.assign({}, IMPOST.regiaGruppi, { [g.k]: t.id });
+      salvaLocale('impost');
+      const [base, q] = location.hash.split('?'), par = new URLSearchParams(q || '');
+      if (par.has('tab')) { par.delete('tab'); history.replaceState(null, '', base + (par.toString() ? '?' + par.toString() : '')); }
+      break;
+    }
+    // aprire o chiudere una riga non ridisegna la pagina (sarebbe un salto sul telefono): cambio la classe della riga
+    // e la ricordo, così resta aperta anche quando la pagina si ridisegna per una sincronizzazione
+    case 'tav-reg-riga': {
+      const k = el.dataset.id + ':' + el.dataset.j;
+      if (REGIA_APERTE.has(k)) REGIA_APERTE.delete(k); else REGIA_APERTE.add(k);
+      const li = el.closest('li');
+      if (li) li.classList.toggle('aperta', REGIA_APERTE.has(k));
+      el.setAttribute('aria-expanded', REGIA_APERTE.has(k) ? 'true' : 'false');
+      return;
+    }
     case 'tav-reg-tira': {
       // il tiro resta su questo telefono; la riga uscita la tengo come testo, se la tabella cambia dopo il tiro
       const t = tabelleRegia().find(x => x.id === el.dataset.id);
@@ -11753,6 +12067,9 @@ async function azioneTavolo(a, el, form) {
       const r = tiraTabella(t, el.dataset.modo || '');
       if (!r) { avviso('Il dado della tabella non si capisce: correggilo con Modifica'); return; }
       TIRO_REGIA = { id: t.id, n: r.n, riga: r.riga, testo: r.riga >= 0 ? t.righe[r.riga][2] : '', dettaglio: r.dettaglio };
+      // la riga uscita si apre da sola e le altre della tabella si chiudono: si legge subito, senza cercarla
+      [...REGIA_APERTE].forEach(k => { if (k.indexOf(t.id + ':') === 0) REGIA_APERTE.delete(k); });
+      if (r.riga >= 0) REGIA_APERTE.add(t.id + ':' + r.riga);
       break;
     }
     case 'tav-reg-scegli': {
@@ -11796,6 +12113,11 @@ async function azioneTavolo(a, el, form) {
       // le nuove prendono un id; quelle del pacchetto tengono il loro e le righe originali (per "Torna al pacchetto").
       // Sempre segrete
       const id = form.dataset.id || nuovoIdConfig('tab-');
+      // la tabella appena scritta o cambiata è quella che si vede: il Master controlla subito come è venuta
+      IMPOST.regiaTabella = id;
+      salvaLocale('impost');
+      const [base, q] = location.hash.split('?'), par = new URLSearchParams(q || '');
+      if (par.has('tab')) { par.delete('tab'); history.replaceState(null, '', base + (par.toString() ? '?' + par.toString() : '')); }
       const area = form.querySelector('[name="testo"]');
       const prima = DB.config[id] && DB.config[id].valore && typeof DB.config[id].valore === 'object' ? DB.config[id].valore : {};
       const testo = area ? area.value.replace(/\s+$/, '') : '';
@@ -11820,7 +12142,7 @@ async function azioneTavolo(a, el, form) {
     case 'tav-reg-togli': {
       const r = DB.config[el.dataset.id];
       if (!r) return;
-      if (!await chiedi('Eliminare "' + ((r.valore || {}).nome || 'la tabella') + '"?', r.valore && r.valore.pacchetto ? 'La tabella sparisce dalla Regia; torna se reimporti il pacchetto.' : 'La tabella e le sue righe spariscono dalla Regia.', 'Elimina', true)) return;
+      if (!await chiedi('Eliminare "' + ((r.valore || {}).nome || 'la tabella') + '"?', r.valore && r.valore.pacchetto ? 'La tabella sparisce dalla Regia, e reimportando il pacchetto non torna: l\'import non rimette le tabelle che hai eliminato. Per togliere solo le righe scritte da te c\'è "Torna al pacchetto".' : 'La tabella e le sue righe spariscono dalla Regia.', 'Elimina', true)) return;
       elimina('config', r.id);
       if (TIRO_REGIA && TIRO_REGIA.id === r.id) TIRO_REGIA = null;
       chiudiFoglio();
@@ -12999,7 +13321,8 @@ function aggiungiOcchio(d, motivo, da) {
   const id = nuovoIdConfig('occ-');
   const dd = O.doppio && d > 0 ? d * 2 : d;
   salva('config', { id, valore: { quando: Date.now(), tipo: 'aumento', d: dd, motivo: motivo || '', da: da || '' }, segreto: 1 });
-  if (!O.rivelata && datiOcchio().rivelata) setTimeout(() => avviso('La compagnia è rivelata: tocca a un episodio di rivelazione'), 2900);
+  // dopo l'avviso di chi chiama ("Percezione dell'Occhio +1"): le notifiche restano in pila, questa va in fondo (1.2)
+  if (!O.rivelata && datiOcchio().rivelata) setTimeout(() => avviso('La compagnia è rivelata: tocca a un episodio di rivelazione'), 300);
   return id;
 }
 // I segnali per gli inviti del Master: un Occhio uscito nei tiri dell'app fuori dal combattimento, punti Ombra presi.
@@ -13411,7 +13734,20 @@ document.addEventListener('change', async e => {
   switch (el.dataset.a) {
     case 'ed-tipo': editorCambiaTipo(el.form, el.value); break;
     // un livello di Moria alla volta sulla mappa
-    case 'mappa-livello': MAPPA.livello = el.value === '' ? null : Number(el.value); MAPPA.sporca = true; mappaCostruisciPin(); mappaDisegna(); break;
+    case 'mappa-zona': {
+      // M1 (1.2): la zona scelta resta accesa, le altre si attenuano, e la vista va sui suoi luoghi (stessa inquadratura
+      // della prima apertura della mappa: tutti i segnaposti dentro, senza avvicinarsi troppo)
+      MAPPA.zona = el.value || null;
+      MAPPA.sporca = true; mappaCostruisciPin(); mappaDisegna();
+      const qui = MAPPA.zona ? MAPPA.pins.filter(p => !p.attenuato) : [];
+      if (qui.length && MAPPA.w) {
+        const xs = qui.map(p => p.x), ys = qui.map(p => p.y);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        const sz = clamp(Math.min(MAPPA.W * .78 / Math.max(1, (x1 - x0) * MAPPA.w), MAPPA.H * .66 / Math.max(1, (y1 - y0) * MAPPA.h)), MAPPA.sMin, MAPPA.sCopri * 1.35);
+        mappaAnima(sz, MAPPA.W / 2 - (x0 + x1) / 2 * MAPPA.w * sz, MAPPA.H / 2 - (y0 + y1) / 2 * MAPPA.h * sz, 650);
+      }
+      break;
+    }
     case 'imp-file': {
       // una risposta salvata in un file: va nel riquadro come se l'avessi incollata (anche più file, uno dopo l'altro)
       const file = el.files[0];
