@@ -242,11 +242,13 @@ h1, h2, h3 { font-family: var(--f-titolo); font-weight: 500; margin: 0; letter-s
 .campo { display: block; margin: 0 0 18px; }
 .campo > span, .etichetta { display: block; font-size: 14.5px; color: var(--brina); margin: 0 0 7px; }
 .campo small { display: block; color: var(--brina); font-size: 13.5px; margin-top: 6px; }
-input[type=text], input[type=url], input[type=password], input[type=number], input[type=date], input[type=search], select, textarea {
+/* input:not([type]) dalla 1.3: alcuni campi delle scene e della battaglia non scrivevano type="text" e restavano bianchi */
+input[type=text], input:not([type]), input[type=url], input[type=password], input[type=number], input[type=date], input[type=search], select, textarea {
   width: 100%; font: 16px/1.4 var(--f-testo); color: var(--avorio);
   background: var(--ardesia-2); border: 1px solid var(--brina-2); border-radius: 12px; padding: 11px 13px; outline: none;
 }
 textarea { min-height: 110px; resize: vertical; line-height: 1.5; }
+textarea.corta { min-height: 64px; }
 textarea.alto { min-height: 220px; }
 input:focus, select:focus, textarea:focus { border-color: var(--lanterna); box-shadow: 0 0 0 3px var(--lanterna-ombra); }
 input::placeholder, textarea::placeholder { color: #6E8090; }
@@ -786,6 +788,8 @@ button.ab-tira:hover { background: rgba(var(--avorio-rgb), .05); }
 .campo-abilita .fav input { width: auto; accent-color: var(--lanterna); }
 .campo--num input { text-align: center; }
 fieldset.pezzo { border: 1px solid rgba(var(--avorio-rgb), .1); border-radius: 14px; padding: 10px 12px 4px; margin: 0 0 10px; }
+/* le prove e le decisioni di una scena preparata a mano (1.3): il titolo piccolo sul bordo */
+fieldset.pezzo > legend { padding: 0 6px; font-size: 13px; color: var(--brina); }
 .pillole--colonna { flex-direction: column; }
 .pillole--colonna span { display: block; text-align: left; }
 .pillole--dado { gap: 6px; }
@@ -798,6 +802,14 @@ fieldset.pezzo { border: 1px solid rgba(var(--avorio-rgb), .1); border-radius: 1
 .grado-num { min-width: 26px; text-align: center; font: 400 20px var(--f-titolo); color: var(--lanterna-2); }
 /* Compagnia e Fase della Compagnia */
 .punti-compagnia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+/* 1.3: la carta del patrono in Compagnia: il ritratto (se la sua voce c'è), nome e punti, occupazione e tratti; sotto Scopo e
+   Vantaggio con l'etichetta in maiuscoletto, come le voci della scheda */
+.carta-patrono { display: flex; align-items: center; gap: 14px; margin: 4px 0 10px; }
+.carta-patrono .cp-ritratto { flex: none; text-decoration: none; }
+.carta-patrono .cp-testa { min-width: 0; }
+.carta-patrono .cp-testa strong { font-size: 17px; }
+.cp-voce { margin: 0 0 8px; line-height: 1.45; color: var(--avorio-2); }
+.cp-etichetta { display: block; font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--oro); margin-bottom: 2px; }
 .cr-compagnia { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(var(--avorio-rgb), .07); font-size: 15px; }
 .cr-compagnia > .i { width: 17px; height: 17px; color: var(--brina); }
 .cr-compagnia .ris-val { margin-left: auto; }
@@ -1480,6 +1492,10 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .tf-tiro .btn-icona { width: 34px; height: 34px; }
 .tf-tiro .btn-icona .i { width: 17px; height: 17px; }
 .avviso-piccolo { display: flex; gap: 8px; align-items: flex-start; color: var(--lanterna-2); font-size: 14.5px; margin: 10px 0; }
+/* l'avvertimento grande prima di un'azione che non si annulla (Azzera i dati di prova, 1.3): bordo e fondo color cera */
+.avviso-forte { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; padding: 12px 14px; border: 1.5px solid rgba(var(--cera-rgb), .7); border-radius: 14px; background: rgba(var(--cera-rgb), .12); color: var(--avorio); font-size: 15px; line-height: 1.4; }
+.avviso-forte strong { color: var(--cera-2); }
+.avviso-forte .i { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--cera-2); }
 .avviso-piccolo .i { flex: none; width: 17px; height: 17px; margin-top: 2px; }
 .per-viaggio { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--lanterna-ombra); color: var(--lanterna-2); font-size: 14.5px; }
 .per-viaggio .i { width: 17px; height: 17px; }
@@ -1497,6 +1513,16 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .occhio-valore.rivelata .num-grande { color: var(--avorio); background: rgba(var(--cera-rgb), .35); }
 .inviti-occhio .riga { align-items: center; }
 .inviti-occhio .riga > .i { width: 18px; height: 18px; color: var(--cera); flex: none; }
+/* 1.3: inviti e cronologia dell'Occhio chiusi all'inizio. Il titolo è il tasto (con il numero e la freccia che gira);
+   "Lascia cadere tutti" sta accanto, visibile anche a lista chiusa */
+.sez-chiudibile .sc-testa { display: flex; align-items: center; gap: 10px; }
+.sez-chiudibile .sc-testa h2 { flex: 1; min-width: 0; margin: 0; }
+.sc-tasto { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.sc-tasto .conta { font: 500 14px var(--f-testo); color: var(--brina); }
+.sc-tasto .i { width: 18px; height: 18px; margin-left: auto; color: var(--brina); transition: transform .15s; }
+.sez-chiudibile.aperta .sc-tasto .i { transform: rotate(90deg); color: var(--lanterna); }
+.sez-chiudibile .sc-corpo { margin-top: 8px; }
+.sez-chiudibile:not(.aperta) .sc-corpo { display: none; }
 /* il viaggio sulla mappa: fatto pieno, da fare tratteggiato, gli eventi come rombi */
 .tracce path.viaggio-fatto { fill: none; stroke: var(--segno-2); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
 .tracce path.viaggio-resto { fill: none; stroke: var(--segno-2); stroke-width: 2.4; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .85; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
@@ -1638,7 +1664,7 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.2';
+const VERSIONE = '1.3';
 // Code.gs: Unico Anello vuole la 4, quella che non manda ai giocatori nemmeno l'id delle righe nate segrete
 // (il pacchetto del Master ha luoghi e scene segreti con id parlanti). Con uno script più vecchio l'app avvisa
 // "Lo script del foglio è vecchio" e tiene in coda le modifiche della tabella commercio (il tesoro)
@@ -3855,6 +3881,9 @@ function vistaImpostazioni() {
     <div class="azioni">${haDemo ? `<button class="btn" data-a="demo-rimuovi">Rimuovi i dati di esempio</button>` : `<button class="btn" data-a="demo-carica">Carica i dati di esempio</button>`}
       <button class="btn btn--pericolo" data-a="svuota">Svuota questo dispositivo</button></div>
   </section>
+  ${IMPOST.master || !IMPOST.url ? `<section class="sezione"><h2>Dati di prova</h2>
+    <p class="fioco piccolo">Quando avete finito di provare l'app su questo foglio: toglie quello che avete giocato per prova (diario, serate, viaggi, scene, tesoro, missioni, rapporti) e rimette a nuovo gli eroi. Il pacchetto, le schede e le tue scelte restano. Non sono i dati di esempio, che stanno solo su questo telefono.</p>
+    <div class="azioni"><button class="btn btn--pericolo" data-a="prova-azzera">${ico('elimina')}Azzera i dati di prova</button></div></section>` : ''}
   <section class="sezione"><h2>Come funziona</h2>
     <details class="aiuto"><summary>Citare personaggi e luoghi</summary><div class="lettura"><p>Nei testi scrivi <b>@</b> per citare una persona e <b>#</b> per un luogo: compare l'elenco delle voci già note. Con i nomi composti usa le parentesi quadre, per esempio @[Omorzo Cactaceo] o #[Colle Vento]. Anche gli altri nomi di una voce (gli alias) portano alla stessa voce.</p><p>Una menzione a qualcosa che non è ancora nel wiki appare tratteggiata: toccala per creare la voce. Ogni voce raccoglie da sola le sessioni in cui compare.</p></div></details>
     <details class="aiuto"><summary>Importare una sessione registrata</summary><div class="lettura"><p>Dal diario apri "Importa", copia il prompt e incollalo in Google AI Studio insieme al file audio. Copia la risposta e incollala nel secondo passaggio. Controlli le proposte una per una (crea, unisci a una voce esistente, scarta) e salvi.</p><p>Se qualcosa non torna, dalla pagina della sessione puoi annullare l'import: torna tutto come prima.</p></div></details>
@@ -6887,7 +6916,9 @@ function migraTaccuino() {
 //   parte A  { formato, versione, parte: 'A', nome, descrizione, mappe: [...], voci: [...] }
 //            mappe con l'immagine come data URL, segreto, facciaDi (la mappa a esagoni è la seconda faccia della
 //            mappa dell'Eriador), scala e riquadri (vedi 4-mappa.js); voci con fonte, noteMaster, primaCampagna,
-//            livello, alias, ritratti, segreto, caduto (l'oggetto di un eroe della prima campagna).
+//            livello, alias, ritratti, segreto, caduto (l'oggetto di un eroe della prima campagna); dalla 1.3 anche
+//            conosciuto (un PNG che gli eroi conoscono già: niente "da incontrare") e sostituisci (i campi da
+//            cambiare anche sulla voce che c'è già, una volta sola).
 //   parte B  { formato, versione, parte: 'B', nome, descrizione, regole, occhio, culture, vocazioni, catalogo, tabelle, scene }
 //            regole, culture, vocazioni e catalogo sono pubblici; occhio, tabelle e scene sono segreti.
 // Dove finisce ogni cosa:
@@ -6986,12 +7017,20 @@ async function importaPacchetto(form) {
   // 2) voci: nuove intere, esistenti solo nei campi vuoti (quello che avete scritto voi resta com'è).
   //    I PNG e le creature del pacchetto sono "da incontrare" (guida) finché non compaiono in una sessione
   let nuove = 0, completate = 0, note = 0;
+  // 'sostituisci' (dalla 1.3): i campi che il pacchetto vuole cambiare anche dove la voce c'è già, una volta sola per
+  // voce e campo. La riga segreta 'pac-sostituzioni' ricorda quelli già fatti (anche quelli di una voce nata con il
+  // pacchetto, che ha già i valori giusti), così una correzione fatta dopo dal Master non torna indietro a ogni import
+  const fatte = ((cfg('pac-sostituzioni', {}) || {}).fatte || []).slice(), fattePrima = fatte.length;
   (p.voci || []).forEach(v => {
     const id = ids[v.id];
     const rec = Object.assign({}, v, { id, pacchetto: p.id || 'unico-anello' });
     delete rec.noteMaster;
+    // né sostituisci né conosciuto vanno nel foglio: dicono all'import che cosa fare
+    const sostituisci = Array.isArray(v.sostituisci) ? v.sostituisci : [];
+    delete rec.sostituisci; delete rec.conosciuto;
     rec.segreto = vero(v.segreto) ? 1 : 0;
-    if (['png', 'creatura'].includes(v.tipo) && !v.primaCampagna) rec.guida = 1;
+    // conosciuto (1.3): un PNG che gli eroi conoscono già (i patroni Nani per una compagnia di Nani) non è "da incontrare"
+    if (['png', 'creatura'].includes(v.tipo) && !v.primaCampagna) rec.guida = vero(v.conosciuto) ? 0 : 1;
     // caduto: l'eroe della prima campagna a cui apparteneva un oggetto (Storia → Prima campagna)
     ['luogo', 'mappa', 'mappaInterna', 'caduto'].forEach(k => { if (rec[k]) rec[k] = rif(rec[k]); });
     // la mappa interna segreta di un luogo pubblico (le sale di Moria) resta legata solo dalla parte della mappa,
@@ -7002,7 +7041,11 @@ async function importaPacchetto(form) {
     const es = DB.voci[id];
     // una voce che avete cancellato resta cancellata
     if (es && es.eliminato) return;
-    if (!es) { salva('voci', Object.assign(rec, { eliminato: 0 })); nuove++; return; }
+    if (!es) {
+      salva('voci', Object.assign(rec, { eliminato: 0 })); nuove++;
+      sostituisci.forEach(k => { if (!fatte.includes(v.id + ':' + k)) fatte.push(v.id + ':' + k); });
+      return;
+    }
     const patch = { id };
     Object.keys(rec).forEach(k => {
       // la posizione si prende tutta insieme, e "da incontrare" non si mette su chi conoscete già; segreto non si
@@ -7010,12 +7053,21 @@ async function importaPacchetto(form) {
       if (['id', 'tipo', 'nome', 'guida', 'pacchetto', 'mappa', 'x', 'y', 'segreto'].includes(k)) return;
       if (vuoto(es[k]) && !vuoto(rec[k])) patch[k] = rec[k];
     });
+    // i campi da sostituire anche se pieni (per esempio una voce segreta che diventa pubblica, con la descrizione per i
+    // giocatori, o un PNG che diventa conosciuto): una volta sola, vedi 'fatte' sopra
+    sostituisci.forEach(k => {
+      const chiave = v.id + ':' + k;
+      if (fatte.includes(chiave) || !(k in rec)) return;
+      patch[k] = rec[k];
+      fatte.push(chiave);
+    });
     if (rec.mappa && (!es.mappa || es.x === undefined || es.x === '' || !DB.mappe[es.mappa] || DB.mappe[es.mappa].eliminato)) {
       // la posizione viene dal pacchetto: il luogo è già disegnato sulla mappa (vedi pin--stampato)
       patch.mappa = rec.mappa; patch.x = rec.x; patch.y = rec.y; patch.pacchetto = rec.pacchetto;
     }
     if (Object.keys(patch).length > 1) { salva('voci', patch); completate++; }
   });
+  if (fatte.length > fattePrima) salva('config', { id: 'pac-sostituzioni', valore: { fatte }, segreto: 1, eliminato: 0 });
 
   // 3) parte B: regole, culture, vocazioni e catalogo pubblici; occhio, tabelle e scene segreti.
   //    Le righe 'pac-' si riscrivono a ogni import: sono del pacchetto, non si modificano a mano
@@ -7380,8 +7432,70 @@ function rimuoviDemo() {
   IDX = null;
   MAPPA.sporca = true; MAPPA.caricata = false;
   if (MAPPA.id && MAPPA.id.indexOf('demo-') === 0) MAPPA.id = null;
-  avviso('Dati di prova rimossi');
+  avviso('Dati di esempio rimossi');
   render();
+}
+
+// ---------------------------------------------------------------------
+// AZZERARE I DATI DI PROVA (1.3, solo il Master). Diversi dai dati di esempio qui sopra: sono quelli che il gruppo ha
+// giocato sul foglio vero per provare l'app. Il foglio torna pronto per la prima sessione: via la partita, restano il
+// pacchetto, gli eroi e le scelte del Master (deciso con il Master, 4 dicembre 2026).
+// Toglie (eliminato: 1, come ogni cancellazione, così arriva anche agli altri telefoni): sessioni (diario, eventi,
+// gesta, citazioni), missioni, rapporti, tesoro, e le righe config della partita in PROVA_VIA (serata e segnalibri,
+// viaggi e passi, Percezione dell'Occhio con aumenti e inviti, scene giocate con passi e buste, punti Compagnia spesi
+// e prestiti, Fase, posizione e percorso, cambi dell'orologio). Rimette a posto: la compagnia (via Rafforzare legami e
+// "di nuovo pieni"; patrono, punti scritti a mano e rifugio restano), il calendario (giorno 1, la data di partenza
+// resta), la storia delle voci (le righe "nelle sessioni"), gli eroi (come appena creati: risorse a zero, niente
+// ferite né Alto destino usato; la scheda resta). Non tocca: pacchetto, scene preparate, voci, schede, Regole della
+// casa, Prima campagna, Regia, dicerie, date, note private, impostazioni dei telefoni.
+// solo = true: non scrive niente e dice solo quante cose toccherebbe (per l'avviso prima della conferma)
+// ---------------------------------------------------------------------
+const PROVA_VIA = ['serata', 'seg-', 'via-', 'vpa-', 'vps-', 'occhio', 'occ-', 'sgn-', 'scg-', 'scs-', 'spa-', 'sps-', 'bsc-', 'pco-', 'fase', 'posizione', 'percorso', 'ora-'];
+function azzeraDatiDiProva(solo) {
+  const C = { sessioni: 0, missioni: 0, rapporti: 0, tesori: 0, viaggi: 0, scene: 0, segnalibri: 0, occhio: 0, punti: 0, righe: 0, eroi: 0, storie: 0 };
+  const vivo = r => r && !r.eliminato;
+  const via = (tab, id) => { C.righe++; if (!solo) elimina(tab, id); };
+  ['sessioni', 'missioni', 'rapporti'].forEach(t => Object.values(DB[t]).filter(vivo).forEach(r => { C[t]++; via(t, r.id); }));
+  Object.values(DB.commercio).filter(r => vivo(r) && r.tipo === 'tesoro').forEach(r => { C.tesori++; via('commercio', r.id); });
+  Object.values(DB.config).filter(vivo).forEach(r => {
+    const id = r.id;
+    // per prefisso ('seg-') o per nome intero ('serata'): 'fase' non deve prendere altre righe che cominciano così
+    if (!PROVA_VIA.some(x => x.slice(-1) === '-' ? id.indexOf(x) === 0 : id === x)) return;
+    if (id.indexOf('via-') === 0) C.viaggi++;
+    if (id.indexOf('scg-') === 0) C.scene++;
+    if (id.indexOf('seg-') === 0) C.segnalibri++;
+    if (id.indexOf('occ-') === 0 || id.indexOf('sgn-') === 0) C.occhio++;
+    if (id.indexOf('pco-') === 0) C.punti++;
+    via('config', id);
+  });
+  const comp = cfg('compagnia', null);
+  if (comp && (comp.legami || comp.azzerato)) {
+    C.righe++;
+    if (!solo) { const x = Object.assign({}, comp); delete x.legami; delete x.azzerato; setCfg('compagnia', x); }
+  }
+  const cal = cfg('calendario', null);
+  if (cal && ((Number(cal.inizio) || 1) !== 1 || Number(cal.extra))) {
+    C.righe++;
+    if (!solo) setCfg('calendario', Object.assign({}, cal, { inizio: 1, extra: 0 }));
+  }
+  Object.values(DB.voci).filter(v => vivo(v) && Array.isArray(v.storia) && v.storia.length).forEach(v => {
+    C.storie++; C.righe++;
+    if (!solo) salva('voci', { id: v.id, storia: [] }, v.demo ? { locale: true } : {});
+  });
+  // gli eroi di adesso (non quelli della prima campagna) come appena creati: le stesse risorse di creaEroeDaCreazione
+  personaggi().forEach(p => {
+    const s = p.scheda && typeof p.scheda === 'object' ? p.scheda : null;
+    const r = p.risorse && typeof p.risorse === 'object' ? p.risorse : {};
+    const ferite = s && ['ferito', 'morente', 'lesione', 'altoDestino'].some(k => Number(s[k]));
+    if (!ferite && !Object.values(r).some(x => Number(x))) return;
+    C.eroi++; C.righe++;
+    if (solo) return;
+    const patch = { id: p.id, risorse: { resistenza: 0, speranza: 0, ombra: 0, cicatrici: 0, fatica: 0, abilita: 0, avventura: 0 } };
+    if (ferite) patch.scheda = Object.assign({}, s, { ferito: 0, morente: 0, lesione: 0, altoDestino: 0 });
+    salva('voci', patch, p.demo ? { locale: true } : {});
+  });
+  if (!solo) { MAPPA.sporca = true; IDX = null; }
+  return C;
 }
 
 // =====================================================================
@@ -7456,6 +7570,49 @@ function nomeRicompensa(id) {
   const r = datiPacchetto().ricompense.find(x => x.id === id);
   return r ? r.nome : String(id || '').replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
 }
+// Le culture che si possono scegliere nella campagna (1.3): tutte quelle del pacchetto, oppure solo quelle che il Master
+// ha lasciato in Compagnia → Regole della casa (riga 'regole-casa', campo culture). Un eroe già fatto con una cultura
+// tolta dopo resta com'è: il filtro vale solo per la creazione guidata
+function culturePermesse() {
+  const P = datiPacchetto(), casa = cfg('regole-casa', {}) || {};
+  const ok = Array.isArray(casa.culture) && casa.culture.length ? casa.culture : null;
+  // se nessuna delle culture scelte c'è più nel pacchetto (un pacchetto nuovo con altri id) valgono tutte: meglio che
+  // una creazione guidata senza culture
+  const scelte = ok ? P.culture.filter(c => ok.includes(c.id)) : [];
+  return scelte.length ? scelte : P.culture;
+}
+// Gli effetti in dati della cultura e delle virtù (dalla 1.3, campo 'effetti' nel pacchetto B): quello che l'app conta da
+// sola per le culture e le virtù nuove. Le virtù di prima (Robustezza, Fiducia, Alto destino, Duro come la pietra...)
+// restano contate per nome in datiScheda: nel pacchetto hanno effetti solo per la parte che il codice non faceva.
+// Chiavi: resistenza, speranza, difesa, compagnia e attributoPiu (numeri da sommare); favorito (abilità, VALORE o
+// SAGGEZZA); ombraFavorito (le fonti dell'Ombra con il tiro favorito); ombraDadi ({ fonte: dadi in più }); successoMagico
+// ({ abilita: 'con-grado' | 'scelte' | [abilità], nonOppresso }, Base p.21); faseOmbraMax (Ombra tolta al massimo nella
+// Fase); faseSperanzaMeta (nella Fase, Yule escluso, Speranza al massimo metà del CUORE); vigore (della cavalcatura);
+// ispiratoSe (condizioni che rendono ispirati); favoritoDistanza (attacchi a distanza favoriti)
+function effettiEroe(cult, virtu, catalogo) {
+  const E = { resistenza: 0, speranza: 0, difesa: 0, compagnia: 0, attributoPiu: 0, favorito: new Set(), ombraFavorito: new Set(), ombraDadi: {},
+    successoMagico: [], faseOmbraMax: 0, faseSperanzaMeta: false, vigore: 0, ispiratoSe: new Set(), favoritoDistanza: false };
+  const aggiungi = (eff, da) => {
+    if (!eff || typeof eff !== 'object') return;
+    ['resistenza', 'speranza', 'difesa', 'compagnia', 'attributoPiu'].forEach(k => { E[k] += Number(eff[k]) || 0; });
+    (Array.isArray(eff.favorito) ? eff.favorito : []).forEach(x => E.favorito.add(x));
+    (Array.isArray(eff.ombraFavorito) ? eff.ombraFavorito : []).forEach(x => E.ombraFavorito.add(x));
+    Object.entries(eff.ombraDadi && typeof eff.ombraDadi === 'object' ? eff.ombraDadi : {}).forEach(([f, n]) => { E.ombraDadi[f] = (E.ombraDadi[f] || 0) + (Number(n) || 0); });
+    if (eff.successoMagico && typeof eff.successoMagico === 'object') E.successoMagico.push(Object.assign({ da: da || '' }, eff.successoMagico));
+    // il limite più stretto vince, se mai ce ne fossero due
+    if (Number(eff.faseOmbraMax) > 0) E.faseOmbraMax = E.faseOmbraMax ? Math.min(E.faseOmbraMax, Number(eff.faseOmbraMax)) : Number(eff.faseOmbraMax);
+    if (eff.faseSperanzaMeta) E.faseSperanzaMeta = true;
+    E.vigore = Math.max(E.vigore, Number(eff.vigore) || 0);
+    (Array.isArray(eff.ispiratoSe) ? eff.ispiratoSe : []).forEach(x => E.ispiratoSe.add(x));
+    if (eff.favoritoDistanza) E.favoritoDistanza = true;
+  };
+  if (cult) {
+    if (cult.vantaggio) aggiungi(cult.vantaggio.effetti, cult.vantaggio.nome);
+    (Array.isArray(cult.restrizioni) ? cult.restrizioni : []).forEach(r => { if (r) aggiungi(r.effetti, r.nome); });
+  }
+  (virtu || []).forEach(id => { const v = (catalogo || []).find(x => x.id === id); if (v) aggiungi(v.effetti, v.nome); });
+  return E;
+}
 function eDiNani(pg) { return /durin|nogrod|belegost|nani/.test(norm(pg.cultura + ' ' + nomeCultura(pg.cultura))); }
 
 // I prestiti in corso di un eroe (Rovine p.118): righe 'pco-' con perche 'prestito', non ancora rese e spese dopo
@@ -7507,16 +7664,18 @@ function datiScheda(pg) {
   // il vantaggio culturale: Cuore intrepido (Bardiani) e Formidabile (Nani) cambiano i conti (Base p.32, p.38)
   const vantaggio = s.vantaggio || (cult && cult.vantaggio ? cult.vantaggio.nome : '');
   const formidabile = norm(vantaggio).includes('formidabile'), cuoreIntrepido = norm(vantaggio).includes('cuore intrepido');
+  // gli effetti in dati della cultura e delle virtù nuove (1.3, vedi effettiEroe)
+  const E = effettiEroe(cult, virtu, P.virtu);
   // TN: 20 meno l'attributo (Base p.28); Prodezza ne abbassa uno di 1 (Base p.80)
   const tn = {};
   ATTRIBUTI.forEach(a => { tn[a] = 20 - attr[a] - (ha('prodezza') && sv.prodezza === a ? 1 : 0); });
   // i massimi, con le virtù che li cambiano (Base p.80, p.82, p.85-87; Moria p.188) e la correzione a mano.
   // Robustezza: +2, oppure + SAGGEZZA se è più alta. Alto destino: +2 Speranza solo dopo il salvataggio.
   const resistenzaMax = Math.max(0, attr.FORZA + n(base.resistenza) + (ha('robustezza') ? Math.max(2, saggezza) : 0) +
-    (ha('duro-come-la-pietra') ? 1 : 0) + (ha('alto-destino') ? 1 : 0) + (ha('fuoco-antico') ? 1 : 0) + n(corr.resistenza));
+    (ha('duro-come-la-pietra') ? 1 : 0) + (ha('alto-destino') ? 1 : 0) + (ha('fuoco-antico') ? 1 : 0) + E.resistenza + n(corr.resistenza));
   const speranzaMax = Math.max(0, attr.CUORE + n(base.speranza) + (ha('fiducia') ? 2 : 0) + (ha('spirito-indomabile') ? 1 : 0) +
-    (ha('alto-destino') && Number(s.altoDestino) ? 2 : 0) + n(corr.speranza));
-  const difesa = attr.INGEGNO + n(base.difesa) + (ha('agilita') ? 1 : 0) + n(corr.difesa);
+    (ha('alto-destino') && Number(s.altoDestino) ? 2 : 0) + E.speranza + n(corr.speranza));
+  const difesa = attr.INGEGNO + n(base.difesa) + (ha('agilita') ? 1 : 0) + E.difesa + n(corr.difesa);
 
   // abilità (con le favorite e quelle della Maestria) e competenze
   const ab = s.abilita && typeof s.abilita === 'object' ? s.abilita : {};
@@ -7524,6 +7683,8 @@ function datiScheda(pg) {
   ATTRIBUTI.forEach(a => ABILITA_ATTR[a].forEach(k => { abilita[k] = clamp(n(ab[k]), 0, 6); attrDi[k] = a; }));
   const favorite = new Set(Array.isArray(s.favorite) ? s.favorite : []);
   if (ha('maestria')) (Array.isArray(sv.maestria) ? sv.maestria : []).forEach(k => { if (k) favorite.add(k); });
+  // abilità favorite per effetto della cultura o di una virtù (VALORE e SAGGEZZA non sono abilità: li guarda preparaTiro)
+  E.favorito.forEach(k => { if (abilita[k] !== undefined) favorite.add(k); });
   const cp = s.competenze && typeof s.competenze === 'object' ? s.competenze : {};
   const competenze = {};
   COMPETENZE.forEach(c => { competenze[c] = clamp(n(cp[c]), 0, 6); });
@@ -7605,7 +7766,7 @@ function datiScheda(pg) {
   if (tenoreAMano) tenore = s.tenore;
 
   const sentiero = P.sentieri.find(x => x.id === (s.sentiero || (voc && voc.sentiero))) || null;
-  return { s, pronta, cult, voc, attr, tn, base, valore, saggezza, vantaggio, formidabile, cuoreIntrepido, virtu, sceltaVirtu: sv,
+  return { s, pronta, cult, voc, attr, tn, base, valore, saggezza, vantaggio, formidabile, cuoreIntrepido, virtu, sceltaVirtu: sv, effetti: E,
     resistenzaMax, speranzaMax, difesa, abilita, attrDi, favorite, competenze, armi, armatura, elmo, scudo, elmoIndossato,
     ingombroParti, ingombro, protezione, benModellata, scudoBonus, resistenza, speranza, cicatrici, puntiOmbra, ombra, fatica,
     affaticato, oppresso, ombraAlMassimo, ferito, morente, lesione, altoDestinoUsato: !!Number(s.altoDestino), condizioni,
@@ -7852,6 +8013,7 @@ function vistaScheda(id, sez) {
     const altriDifetti = S.difetti.filter(d => !(S.sentiero && S.sentiero.difetti.some(x => x.nome === d)));
     h += `<section class="sezione"><div class="sez-testa"><h2>Tratti e Ombra</h2>${modifica('tratti')}</div>
       ${S.vantaggio ? `<p><strong>${esc(S.vantaggio)}</strong>${S.cult && S.cult.vantaggio && S.cult.vantaggio.effetto ? ` <span class="fioco">${esc(S.cult.vantaggio.effetto)}</span>` : ''}</p>` : ''}
+      ${S.cult && Array.isArray(S.cult.restrizioni) ? S.cult.restrizioni.filter(r => r && r.nome).map(r => `<p><strong>${esc(r.nome)}</strong> <span class="fioco">${esc(r.effetto || '')}</span></p>`).join('') : ''}
       <div class="chips">${S.tratti.map(t => `<span class="chip">${esc(t)}</span>`).join('')}${s.trattoVocazione ? `<span class="chip chip--oro">${esc(s.trattoVocazione)}</span>` : ''}${!S.tratti.length && !s.trattoVocazione ? '<span class="fioco piccolo">Nessun tratto distintivo</span>' : ''}</div>
       ${S.sentiero ? `<p class="sotto-titolo">Discesa nell'Ombra: <strong>${esc(S.sentiero.nome)}</strong></p><div class="chips">${S.sentiero.difetti.map(d => `<span class="chip${S.difetti.includes(d.nome) ? ' chip--ombra' : ' chip--spento'}" title="${esc(d.effetto || '')}">${esc(d.nome)}</span>`).join('')}</div>` : ''}
       ${altriDifetti.length ? `<p class="sotto-titolo">Altri difetti</p><div class="chips">${altriDifetti.map(d => `<span class="chip chip--ombra">${esc(d)}</span>`).join('')}</div>` : ''}
@@ -8074,7 +8236,8 @@ const PASSI_CREAZIONE = ['Cultura', 'Attributi', 'Abilità e tratti', 'Vocazione
 function apriCreazione(id) {
   const pg = DB.voci[id], P = datiPacchetto();
   if (!pg || !P.culture.length) return;
-  CREA = { id, passo: 0, cultura: P.culture.some(c => c.id === pg.cultura) ? pg.cultura : '', serie: -1, favCult: '', compPrinc: '', compAltra: '', tratti: [],
+  const permesse = culturePermesse();
+  CREA = { id, passo: 0, cultura: permesse.some(c => c.id === pg.cultura) ? pg.cultura : '', serie: -1, attrPiu: '', favCult: '', compPrinc: '', compAltra: '', tratti: [],
     vocazione: P.vocazioni.some(v => v.id === pg.vocazione) ? pg.vocazione : '', favVoc: [], sceltaTratto: '', extraAb: {}, extraComp: {},
     armi: {}, armatura: '', elmo: false, scudo: '', virtu: '', maestria: ['', ''], prodezza: '', ricompensa: '', ricSu: '', eta: '', utili: '', viaggio: '' };
   foglioCreazione();
@@ -8083,7 +8246,9 @@ function apriCreazione(id) {
 function abbozzoCreazione() {
   const C = CREA, P = datiPacchetto();
   const cult = P.culture.find(c => c.id === C.cultura) || null, voc = P.vocazioni.find(v => v.id === C.vocazione) || null;
-  const serie = cult && C.serie >= 0 ? cult.attributi[C.serie] : null;
+  // la serie scelta, con il +1 di Sovrani degli Uomini sull'attributo scelto (Ranger del Nord, Base p.40)
+  const piu = cult && cult.vantaggio && cult.vantaggio.effetti ? Number(cult.vantaggio.effetti.attributoPiu) || 0 : 0;
+  const serie = cult && C.serie >= 0 ? cult.attributi[C.serie].map((x, i) => x + (piu && ATTRIBUTI[i] === C.attrPiu ? piu : 0)) : null;
   const abilita = {};
   Object.values(ABILITA_ATTR).flat().forEach(k => { abilita[k] = (cult && cult.abilita ? Number(cult.abilita[k]) || 0 : 0) + (Number(C.extraAb[k]) || 0); });
   const competenze = {};
@@ -8096,7 +8261,7 @@ function abbozzoCreazione() {
   Object.keys(C.extraComp).forEach(c => { const b = competenze[c] - (Number(C.extraComp[c]) || 0); for (let g = b + 1; g <= competenze[c]; g++) spesi += Number(K.competenze[g]) || 99; });
   const tenori = P.regole.tenori && Array.isArray(P.regole.tenori.elenco) ? P.regole.tenori.elenco : [];
   const tenore = cult ? tenori.find(t => t.nome === cult.tenore) || null : null;
-  return { cult, voc, serie, abilita, competenze, spesi, punti: K.esperienza, K, tenori, tenore, iTenore: tenore ? tenori.indexOf(tenore) : -1 };
+  return { cult, voc, serie, piu, abilita, competenze, spesi, punti: K.esperienza, K, tenori, tenore, iTenore: tenore ? tenori.indexOf(tenore) : -1 };
 }
 function foglioCreazione() {
   const C = CREA, P = datiPacchetto(), pg = DB.voci[C.id];
@@ -8108,13 +8273,16 @@ function foglioCreazione() {
   switch (C.passo) {
     case 0:
       corpo = '<p class="fioco piccolo">La cultura dà attributi, abilità, competenze, tratti, tenore di vita e vantaggio culturale (Base p.29-43; Nogrod e Belegost: Moria p.186-188).</p><div class="pillole pillole--colonna">' +
-        P.culture.map(c => radio('cultura', c.id, C.cultura === c.id, `<strong>${esc(c.nome)}</strong> <small class="fioco">${esc(c.fonte || '')}</small>`, esc([c.vantaggio ? c.vantaggio.nome + ': ' + c.vantaggio.effetto : '', 'tenore ' + (c.tenore || '').toLowerCase(), c.descrizione || ''].filter(Boolean).join(' · ')))).join('') + '</div>';
+        culturePermesse().map(c => radio('cultura', c.id, C.cultura === c.id, `<strong>${esc(c.nome)}</strong> <small class="fioco">${esc(c.fonte || '')}</small>`, esc([c.vantaggio ? c.vantaggio.nome + ': ' + c.vantaggio.effetto : '', 'tenore ' + (c.tenore || '').toLowerCase(), c.descrizione || ''].filter(Boolean).join(' · ')))).join('') + '</div>';
       break;
     case 1:
       // una delle sei serie della cultura, oppure il dado successo che la sceglie (Base p.28)
       corpo = `<p class="fioco piccolo">Scegli una serie di FORZA, CUORE e INGEGNO, oppure tira un dado successo (Base p.28). TN = 20 meno l'attributo.</p><div class="pillole pillole--colonna">` +
         cult.attributi.map((x, i) => radio('serie', i, C.serie === i, `<strong>${i + 1}</strong> · FORZA ${x[0]} · CUORE ${x[1]} · INGEGNO ${x[2]}`, `TN ${20 - x[0]} / ${20 - x[1]} / ${20 - x[2]} · Resistenza ${x[0] + cult.derivati.resistenza}, Speranza ${x[1] + cult.derivati.speranza}, Difesa ${x[2] + cult.derivati.difesa}`)).join('') +
-        `</div><div class="azioni"><button type="button" class="btn btn--piccolo" data-a="sch-cr-dado">${ico('d12')}Tira un dado successo</button></div>`;
+        `</div><div class="azioni"><button type="button" class="btn btn--piccolo" data-a="sch-cr-dado">${ico('d12')}Tira un dado successo</button></div>` +
+        // la tendina ridisegna il passo, così la riga sotto mostra subito gli attributi con il +1
+        (A.piu ? `<label class="campo"><span>${esc(cult.vantaggio.nome)}: +${A.piu} a</span><select name="attrPiu" data-a="sch-cr-ridisegna"><option value="">—</option>${ATTRIBUTI.map(a => `<option value="${a}" ${C.attrPiu === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
+          ${A.serie ? `<p class="fioco piccolo">Con il +${A.piu}: FORZA ${A.serie[0]}, CUORE ${A.serie[1]}, INGEGNO ${A.serie[2]}.</p>` : ''}` : '');
       break;
     case 2: {
       const conGrado = Object.values(ABILITA_ATTR).flat().filter(k => Number(cult.abilita[k]) > 0);
@@ -8209,8 +8377,8 @@ function leggiCreazione(f) {
   const sel = n => { const x = f.querySelector(`select[name="${n}"]`); return x ? x.value : null; };
   const spunte = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
   switch (C.passo) {
-    case 0: if (v('cultura') !== null && v('cultura') !== C.cultura) { C.cultura = v('cultura'); C.serie = -1; C.favCult = ''; C.compPrinc = ''; C.compAltra = ''; C.tratti = []; C.extraAb = {}; C.extraComp = {}; C.armi = {}; } break;
-    case 1: if (v('serie') !== null) C.serie = Number(v('serie')); break;
+    case 0: if (v('cultura') !== null && v('cultura') !== C.cultura) { C.cultura = v('cultura'); C.serie = -1; C.attrPiu = ''; C.favCult = ''; C.compPrinc = ''; C.compAltra = ''; C.tratti = []; C.extraAb = {}; C.extraComp = {}; C.armi = {}; } break;
+    case 1: if (v('serie') !== null) C.serie = Number(v('serie')); if (sel('attrPiu') !== null) C.attrPiu = sel('attrPiu'); break;
     case 2: C.favCult = v('favCult') || C.favCult; C.compPrinc = v('compPrinc') || C.compPrinc; C.compAltra = v('compAltra') || ''; if (C.compAltra === C.compPrinc) C.compAltra = ''; C.tratti = spunte('tratti'); break;
     case 3: if (v('vocazione') !== null && v('vocazione') !== C.vocazione) { C.vocazione = v('vocazione'); C.favVoc = []; C.sceltaTratto = ''; } else { C.favVoc = spunte('favVoc'); C.sceltaTratto = v('sceltaTratto') || ''; } break;
     case 5: COMPETENZE.forEach(c => { if (v('arma-' + c) !== null) C.armi[c] = v('arma-' + c); }); C.armatura = v('armatura') || ''; C.elmo = !!f.querySelector('[name="elmo"]:checked'); C.scudo = v('scudo') || ''; break;
@@ -8229,7 +8397,7 @@ function mancaCreazione() {
   const C = CREA, A = abbozzoCreazione();
   switch (C.passo) {
     case 0: return A.cult ? '' : 'Scegli una cultura';
-    case 1: return A.serie ? '' : 'Scegli una serie di attributi, o tira il dado';
+    case 1: return !A.serie ? 'Scegli una serie di attributi, o tira il dado' : A.piu && !C.attrPiu ? `Scegli l'attributo di ${A.cult.vantaggio.nome}` : '';
     case 2: return !C.favCult ? "Scegli l'abilità favorita della cultura" : !C.compPrinc ? 'Scegli la competenza principale' : !C.compAltra ? "Scegli l'altra competenza" : C.tratti.length !== 2 ? 'Scegli due tratti distintivi' : '';
     case 3: return !A.voc ? 'Scegli una vocazione' : C.favVoc.length !== 2 ? 'Scegli due abilità favorite della vocazione' : A.voc.tratto && Array.isArray(A.voc.tratto.scelta) && A.voc.tratto.scelta.length && !C.sceltaTratto ? 'Scegli per ' + A.voc.tratto.nome : '';
     case 4: return A.spesi > A.punti ? 'Hai speso più punti di quelli che hai' : '';
@@ -8283,16 +8451,18 @@ function creaEroeDaCreazione() {
 function preparaTiro(pg, cosa, ctx) {
   const S = datiScheda(pg);
   const D = DADI;
-  Object.assign(D, { pg: pg.id, tipo: '', info: null, difesa: '', piu: 0, bonus: 0, speranza: false, ispirato: false, aiuto: false, aiutante: '', affaticato: S.affaticato, oppresso: S.oppresso, ctx: ctx || null, ctxFatto: '' });
+  const E = S.effetti;
+  Object.assign(D, { pg: pg.id, tipo: '', info: null, difesa: '', piu: 0, bonus: 0, speranza: false, ispirato: false, aiuto: false, aiutante: '', affaticato: S.affaticato, oppresso: S.oppresso, ctx: ctx || null, ctxFatto: '', magico: false, magicoDa: [] });
   let modo = '';
   if (S.attrDi[cosa]) {
     D.dadi = S.abilita[cosa]; D.tn = S.tn[S.attrDi[cosa]]; D.cosa = cosa; D.tipo = 'abilita';
     if (S.favorite.has(cosa)) modo = 'favorito';   // abilità favorita: tiro favorito (Base p.20)
   } else if (cosa === 'VALORE') {
     D.dadi = S.valore; D.tn = S.tn.CUORE; D.cosa = 'tiro di VALORE'; D.tipo = 'valore';
-    if (S.cuoreIntrepido) modo = 'favorito';   // Cuore intrepido dei Bardiani (Base p.32)
+    if (S.cuoreIntrepido || E.favorito.has('VALORE')) modo = 'favorito';   // Cuore intrepido dei Bardiani (Base p.32)
   } else if (cosa === 'SAGGEZZA') {
     D.dadi = S.saggezza; D.tn = S.tn.INGEGNO; D.cosa = 'tiro di SAGGEZZA'; D.tipo = 'saggezza';
+    if (E.favorito.has('SAGGEZZA')) modo = 'favorito';   // Buonsenso hobbit (Base p.36)
   } else if (cosa.indexOf('arma:') === 0) {
     // attacco: TN di FORZA più la Difesa del nemico, che si scrive nella scheda Dadi (Base p.95)
     const a = S.armi[Number(cosa.slice(5))];
@@ -8300,12 +8470,28 @@ function preparaTiro(pg, cosa, ctx) {
     D.dadi = a.grado; D.tn = S.tn.FORZA; D.cosa = 'attacco con ' + a.nome; D.tipo = 'attacco';
     if (a.lotta) D.bonus = -1;
     D.info = { danno: a.danno, ferire: a.ferire, perforante: a.perforante, forza: S.attr.FORZA };
+    // Dritto al bersaglio (Base p.85): gli attacchi a distanza sono favoriti. "A distanza" lo dice il catalogo dell'arma
+    const cat = datiPacchetto().armi.find(x => x.id === a.id);
+    if (E.favoritoDistanza && cat && cat.distanza) modo = 'favorito';
   } else if (cosa === 'protezione') {
     // tiro di Protezione: TN = Ferire dell'arma nemica, da scrivere; Duro come la pietra lo rende favorito se non
     // si è oppressi; Ben modellato +2 al risultato (Base p.79, p.85, p.99)
     D.dadi = S.protezione; D.tn = ''; D.cosa = 'tiro di Protezione'; D.tipo = 'protezione'; D.piu = S.benModellata ? 2 : 0;
     if (S.virtu.includes('duro-come-la-pietra') && !S.oppresso) modo = 'favorito';
   } else return;
+  // i tiri di Ombra (ctx.ombra = la fonte: terrore, stregoneria, cupidigia): favoriti o con dadi in più per cultura e virtù
+  // (Nemico dell'invisibile, Forza di volontà, Buonsenso hobbit, Spirito indomabile; Base p.36, p.83, p.86-87)
+  if (ctx && ctx.ombra) {
+    if (E.ombraFavorito.has(ctx.ombra)) modo = unisciModo(modo, 'favorito');
+    D.bonus += Number(E.ombraDadi[ctx.ombra]) || 0;
+  }
+  // Coraggioso all'occorrenza (Base p.85): ispirato quando è affaticato, ferito o oppresso
+  if ([...E.ispiratoSe].some(c => S[c])) D.ispirato = true;
+  // il successo magico (Base p.21): da quali vantaggi o virtù viene per questa abilità (Perizia elfica, Incantesimi spezzati,
+  // Vie selvagge). La casella in Dadi la mette chi tira: costa 1 Speranza, quella del tiro
+  if (D.tipo === 'abilita') D.magicoDa = E.successoMagico.filter(m => !(m.nonOppresso && S.oppresso) && (m.abilita === 'con-grado' ? S.abilita[cosa] > 0
+    : m.abilita === 'scelte' ? (Array.isArray(S.sceltaVirtu['incantesimi-spezzati']) ? S.sceltaVirtu['incantesimi-spezzati'] : []).includes(cosa)
+    : Array.isArray(m.abilita) && m.abilita.includes(cosa))).map(m => m.da).filter((x, i, l) => l.indexOf(x) === i);
   // Ombra al massimo: sfavorito in tutto fino all'attacco di pazzia; favorito e sfavorito insieme si annullano (Base p.20-21)
   if (S.ombraAlMassimo) modo = modo === 'favorito' ? '' : 'sfavorito';
   D.modo = modo;
@@ -8334,11 +8520,13 @@ function datiCompagnia() {
   const fase = cfg('fase', null);
   // Rafforzare legami: +1 fino alla prossima Fase della Compagnia (Base p.122)
   const legami = c.legami && fase && Number(c.legami) === Number(fase.inizio) ? 1 : 0;
-  const valore = eroi.length + puntiPatrono + (Number(c.extra) || 0) + legami;
+  // dalla 1.3 anche le culture e le virtù che alzano il valore (Sangue di Brea, In tre si è in compagnia; Base p.42, p.85)
+  const daEroi = eroi.reduce((tot, p) => tot + (datiScheda(p).effetti.compagnia || 0), 0);
+  const valore = eroi.length + puntiPatrono + (Number(c.extra) || 0) + legami + daEroi;
   const azzerato = Number(c.azzerato) || 0;
   const spese = elenco('config', r => r.id.indexOf('pco-') === 0 && r.valore && Number(r.valore.quando) > azzerato)
     .map(r => Object.assign({}, r.valore, { id: r.id })).sort((a, b) => b.quando - a.quando);
-  return { c, patrono, eroi, puntiPatrono, legami, valore, spese, disponibili: Math.max(0, valore - spese.length) };
+  return { c, patrono, eroi, puntiPatrono, legami, daEroi, valore, spese, disponibili: Math.max(0, valore - spese.length) };
 }
 function testoSpesa(x) {
   const eroe = x.eroe && DB.voci[x.eroe] ? DB.voci[x.eroe].nome : '';
@@ -8362,12 +8550,23 @@ function rigaPuntiCompagnia(forma) {
   return `<div class="cr-compagnia">${ico('compagnia')}<span>Punti Compagnia</span><span class="ris-val"><strong>${D.disponibili}</strong> su ${D.valore}</span>
     <button class="btn btn--testo btn--piccolo" data-a="sch-pco-spendi" ${D.disponibili ? '' : 'disabled'}>Spendi</button></div>`;
 }
+// La carta del patrono (1.3): il ritratto della sua voce (se c'è ed è visibile), occupazione e tratti, lo scopo e il
+// vantaggio con il suo nome, riassunti nel pacchetto (Base p.52, p.212-220; Moria p.17-21). Il ritratto porta alla voce
+function cartaPatrono(pat, punti) {
+  const v = pat.voce && DB.voci[pat.voce] && visibile(DB.voci[pat.voce]) ? DB.voci[pat.voce] : null;
+  const sotto = [pat.occupazione || '', Array.isArray(pat.tratti) && pat.tratti.length ? pat.tratti.join(', ') : ''].filter(Boolean).join(' · ');
+  return `<div class="carta-patrono">${v ? `<a class="cp-ritratto" href="#/voce/${encodeURIComponent(v.id)}" aria-label="${esc(v.nome)}">${sigillo(v, 'sigillo--grande')}</a>` : ''}
+    <div class="cp-testa"><strong>${esc(pat.nome)}</strong> <span class="chip chip--mini">${punti >= 0 ? '+' : ''}${punti} al valore</span>${sotto ? `<div class="fioco piccolo">${esc(sotto)}</div>` : ''}</div></div>
+    ${pat.scopo ? `<p class="cp-voce"><span class="cp-etichetta">Scopo</span>${esc(pat.scopo)}</p>` : ''}
+    ${pat.vantaggio ? `<p class="cp-voce"><span class="cp-etichetta">Vantaggio${pat.vantaggioNome ? ': ' + esc(pat.vantaggioNome) : ''}</span>${esc(pat.vantaggio)}</p>` : ''}
+    ${pat.fonte ? `<p class="fioco piccolo">${esc(pat.fonte)}</p>` : ''}`;
+}
 function sezioneCompagnia() {
   const D = datiCompagnia();
   const master = IMPOST.master || !IMPOST.url;
   let rombi = '';
   for (let i = 0; i < D.valore; i++) rombi += `<span class="rombo${i < D.disponibili ? ' pieno' : ''}"></span>`;
-  const parti = [D.eroi.length + (D.eroi.length === 1 ? ' eroe' : ' eroi'), D.puntiPatrono ? D.puntiPatrono + ' del patrono' : '', Number(D.c.extra) ? D.c.extra + ' scritti a mano' : '', D.legami ? '1 di Rafforzare legami' : ''].filter(Boolean);
+  const parti = [D.eroi.length + (D.eroi.length === 1 ? ' eroe' : ' eroi'), D.puntiPatrono ? D.puntiPatrono + ' del patrono' : '', D.daEroi ? D.daEroi + ' da culture e virtù' : '', Number(D.c.extra) ? D.c.extra + ' scritti a mano' : '', D.legami ? '1 di Rafforzare legami' : ''].filter(Boolean);
   let h = `<section class="sezione"><h2>Punti Compagnia</h2>
     <div class="punti-compagnia"><span class="ris-val"><strong>${D.disponibili}</strong> su ${D.valore}</span><div class="rombi rombi--compagnia" aria-hidden="true">${rombi}</div></div>
     <p class="fioco piccolo">Valore della compagnia: ${esc(parti.join(' + '))}. Si spendono con l'accordo di tutti; tornano pieni alla fine di ogni sessione (Base p.51-54).</p>
@@ -8375,7 +8574,7 @@ function sezioneCompagnia() {
     ${D.spese.length ? '<ul class="lista lista--corta">' + D.spese.map(x => `<li class="riga"><div class="corpo"><span>${esc(testoSpesa(x))}</span> <span class="fioco piccolo">${esc(x.chi || '')} · ${dataOra(x.quando)}</span></div><button class="btn btn--testo btn--piccolo" data-a="sch-pco-annulla" data-id="${esc(x.id)}">Annulla</button></li>`).join('') + '</ul>' : ''}</section>`;
   const rif = D.c.rifugio && DB.voci[D.c.rifugio] && visibile(DB.voci[D.c.rifugio]) ? DB.voci[D.c.rifugio] : null;
   h += `<section class="sezione"><div class="sez-testa"><h2>Patrono e rifugio</h2><button class="btn btn--testo btn--piccolo" data-a="sch-compagnia">${ico('modifica')}Modifica</button></div>
-    ${D.patrono ? `<p><strong>${esc(D.patrono.nome)}</strong> <span class="chip chip--mini">${D.puntiPatrono >= 0 ? '+' : ''}${D.puntiPatrono} al valore</span></p>${D.patrono.vantaggio ? `<p class="lettura">${esc(D.patrono.vantaggio)}</p>` : ''}${D.patrono.scopo ? `<p class="fioco piccolo">${esc(D.patrono.scopo)}</p>` : ''}` : '<p class="vuoto">Nessun patrono scelto (Base p.52).</p>'}
+    ${D.patrono ? cartaPatrono(D.patrono, D.puntiPatrono) : '<p class="vuoto">Nessun patrono scelto (Base p.52).</p>'}
     <p>Rifugio sicuro: ${rif ? `<a href="#/voce/${encodeURIComponent(rif.id)}">${esc(rif.nome)}</a>` : D.c.rifugio ? esc(nomeDi(D.c.rifugio)) : '<span class="fioco">non scelto</span>'}</p>
     <p class="fioco piccolo">Nel rifugio si passano le Fasi della Compagnia e la Fatica cala a ogni riposo prolungato (Base p.69, p.118).</p></section>`;
   // il focus di ogni eroe (Base p.55): si sceglie qui per tutti, tutti vedono tutto
@@ -8385,11 +8584,14 @@ function sezioneCompagnia() {
     // l'esperienza precedente per tutti e i punti in più per l'erede di un eroe della prima campagna (un giocatore)
     const K = costiScheda(), casa = cfg('regole-casa', {}) || {}, erede = casa.erede && typeof casa.erede === 'object' ? casa.erede : {};
     const giocatori = nomiGiocatori();
+    const culture = datiPacchetto().culture, filtro = Array.isArray(casa.culture) && casa.culture.length ? casa.culture : null;
     h += `<section class="sezione"><h2>Regole della casa</h2><form class="regole-casa" data-a="sch-casa">
       <div class="riga-campi"><label class="campo campo--num"><span>Esperienza precedente</span><input type="number" name="esperienza" min="0" max="60" inputmode="numeric" value="${K.esperienzaBase}"></label>
         <label class="campo"><span>Erede: il giocatore</span><input type="text" name="erede" list="giocatori-casa" value="${esc(erede.giocatore || '')}" placeholder="nessuno" autocomplete="off"></label>
         <label class="campo campo--num"><span>Punti in più</span><input type="number" name="eredePunti" min="0" max="20" inputmode="numeric" value="${esc(erede.punti || '')}"></label></div>
       <datalist id="giocatori-casa">${giocatori.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+      ${culture.length ? `<h3>Culture della campagna</h3><p class="fioco piccolo">Quelle che la creazione guidata propone. Senza segni valgono tutte; un eroe già fatto resta com'è.</p>
+        <div class="pillole pillole--colonna">${culture.map(c => `<label><input type="checkbox" name="culture" value="${esc(c.id)}" ${!filtro || filtro.includes(c.id) ? 'checked' : ''}><span>${esc(c.nome)} <small class="fioco">${esc(c.fonte || '')}</small></span></label>`).join('')}</div>` : ''}
       <button class="btn btn--piccolo" type="submit">${ico('check')}Salva</button></form>
       <p class="fioco piccolo">Il manuale dà ${K.manuale} punti (Base p.46): valgono per la creazione guidata degli eroi nuovi. L'erede di un eroe caduto parte con i punti in più che il suo predecessore aveva messo da parte con Educare un erede, 1 per ogni punto Avventura speso (Base p.56, p.121).</p></section>`;
   }
@@ -8427,7 +8629,7 @@ function sezioneFase() {
   h += passo('riposo', 'Riposo', "Nel rifugio si riposa a lungo: Resistenza tutta, Fatica smaltita, ferite guarite se la Fase dura abbastanza (Base p.69-71, p.101). L'app lo dà per fatto; si corregge sulla scheda.",
     `<div class="azioni"><button class="btn btn--piccolo" data-a="sch-fase-passo" data-k="riposo">${ico('lanterna')}Applica a tutti</button></div>`);
   // l'anteprima di quanto recupera ognuno, finché il passo non è fatto
-  const anteprima = fatto('speranza') ? '' : eroi.map(p => { const S = datiScheda(p); const piu = fase.yule ? S.speranzaMax - S.speranza : Math.min(S.attr.CUORE, S.speranzaMax - S.speranza); return `${esc(p.nome)} +${piu}`; }).join(' · ');
+  const anteprima = fatto('speranza') ? '' : eroi.map(p => { const S = datiScheda(p); const piu = fase.yule ? S.speranzaMax - S.speranza : Math.min(speranzaFase(S), S.speranzaMax - S.speranza); return `${esc(p.nome)} +${piu}`; }).join(' · ');
   h += passo('speranza', fase.yule ? 'Speranza: tutta' : 'Speranza: quanto il CUORE', `${esc(F.speranza || 'Ogni eroe recupera Speranza pari al suo CUORE; a Yule tutta (Base p.119-120).')}${anteprima ? '<br>' + anteprima : ''}`,
     `<div class="azioni"><button class="btn btn--piccolo" data-a="sch-fase-passo" data-k="speranza">${ico('piu')}Applica a tutti</button></div>`);
   if (fase.yule) h += passo('yule', 'Yule', esc(F.yule || 'Ogni eroe invecchia di un anno e riceve punti Abilità pari al suo INGEGNO (Base p.120).'),
@@ -8455,6 +8657,9 @@ function sezioneFase() {
   return h;
 }
 
+// La Speranza che un eroe recupera nella Fase della Compagnia normale: quanto il CUORE (Base p.119), oppure metà del CUORE
+// arrotondata per eccesso con Lealtà dei Dúnedain (Ranger del Nord, Base p.40). A Yule si recupera tutta, per tutti
+function speranzaFase(S) { return S.effetti.faseSperanzaMeta ? Math.ceil(S.attr.CUORE / 2) : S.attr.CUORE; }
 // Fine della sessione: i punti Compagnia tornano pieni e chi ha giocato riceve i punti Abilità e Avventura
 // (Base p.54-56). Il foglio si apre sul telefono che termina la serata; una volta sola per serata.
 function foglioFineSessione() {
@@ -8817,8 +9022,11 @@ async function azioneScheda(a, el, form) {
     case 'sch-casa': {
       const n = Math.max(0, Number(val('esperienza')) || 0);
       const chi = String(val('erede') || '').trim(), punti = clamp(Number(val('eredePunti')) || 0, 0, 20);
-      setCfg('regole-casa', Object.assign({}, cfg('regole-casa', {}) || {}, { esperienzaPrecedente: n, erede: chi && punti ? { giocatore: chi, punti } : null }));
-      avviso('Esperienza precedente: ' + n + ' punti' + (chi && punti ? `, ${n + punti} per l'eroe di ${chi}` : ''));
+      // le culture della campagna: tutte spuntate (o nessuna) = nessun filtro, così una cultura nuova del pacchetto c'è subito
+      const tutte = datiPacchetto().culture.map(c => c.id), scelte = form ? [...form.querySelectorAll('[name="culture"]:checked')].map(x => x.value) : tutte;
+      const culture = form && form.querySelector('[name="culture"]') && scelte.length && scelte.length < tutte.length ? scelte : null;
+      setCfg('regole-casa', Object.assign({}, cfg('regole-casa', {}) || {}, { esperienzaPrecedente: n, erede: chi && punti ? { giocatore: chi, punti } : null, culture }));
+      avviso('Esperienza precedente: ' + n + ' punti' + (chi && punti ? `, ${n + punti} per l'eroe di ${chi}` : '') + (culture ? `; culture: ${culture.length} su ${tutte.length}` : ''));
       break;
     }
     case 'sch-esperienza': {
@@ -8855,7 +9063,7 @@ async function azioneScheda(a, el, form) {
         const patch = { id: p.id };
         if (k === 'riposo') { r.resistenza = 0; r.fatica = 0; s.ferito = 0; s.lesione = 0; s.morente = 0; patch.scheda = s; }
         // Speranza pari al CUORE, tutta a Yule (Base p.119-120)
-        if (k === 'speranza') r.speranza = fase.yule ? 0 : Math.max(0, Math.min(Number(r.speranza) || 0, S.speranzaMax) - S.attr.CUORE);
+        if (k === 'speranza') r.speranza = fase.yule ? 0 : Math.max(0, Math.min(Number(r.speranza) || 0, S.speranzaMax) - speranzaFase(S));
         // Yule: un anno in più e punti Abilità pari all'INGEGNO (Base p.120)
         if (k === 'yule') { r.abilita = (Number(r.abilita) || 0) + S.attr.INGEGNO; if (Number(s.eta)) { s.eta = Number(s.eta) + 1; patch.scheda = s; } }
         patch.risorse = r;
@@ -8869,9 +9077,15 @@ async function azioneScheda(a, el, form) {
       const fase = faseInCorso();
       if (!fase || !(IMPOST.master || !IMPOST.url)) return;
       const n = Number((form.querySelector('[name="punti"]:checked') || {}).value) || 0;
-      if (n) personaggi().filter(p => p.stato !== 'morto' && datiScheda(p).pronta).forEach(p => cambiaRisorsa(p, 'ombra', -n));
+      // La lunga sconfitta degli Elfi (Base p.34): al massimo 1 punto, qualunque cosa decida il Master per gli altri
+      const limitati = [];
+      if (n) personaggi().filter(p => p.stato !== 'morto' && datiScheda(p).pronta).forEach(p => {
+        const max = datiScheda(p).effetti.faseOmbraMax;
+        if (max && max < n) limitati.push(p.nome);
+        cambiaRisorsa(p, 'ombra', -(max ? Math.min(n, max) : n));
+      });
       setCfg('fase', Object.assign({}, fase, { fatti: Object.assign({}, fase.fatti || {}, { ombra: 1 }) }));
-      avviso(n ? `−${n} punti Ombra a tutti (le Cicatrici restano)` : 'Nessun punto Ombra tolto');
+      avviso(n ? `−${n} punti Ombra a tutti (le Cicatrici restano)${limitati.length ? `; ${limitati.join(' e ')} al massimo 1 (La lunga sconfitta)` : ''}` : 'Nessun punto Ombra tolto');
       break;
     }
     case 'sch-fase-attivita': {
@@ -9783,9 +9997,10 @@ async function azioneBattaglia(a, el, form, g) {
 // ---------------------------------------------------------------------
 // Stasera → Scena: i consigli (Base p.104-108), le sfide di abilità (Base p.131-133), le fonti di danno (Base
 // p.133-135), le prove preparate e la battaglia campale (8-battaglia.js; Moria p.191-218).
-// Le scene preparate arrivano dal pacchetto (righe 'sce-…', segrete: sono la trama). Il Master ne apre una, oppure una
-// nuova fatta lì per lì, e la scena giocata vive in righe sue, una per cosa, come il viaggio (così due telefoni che
-// scrivono insieme non si pestano i piedi):
+// Le scene preparate arrivano dal pacchetto (righe 'sce-…', segrete: sono la trama); dalla 1.3 il Master ne scrive anche
+// di sue, nello stesso formato (mano: 1, vedi foglioPreparata). Il Master ne apre una, oppure una nuova fatta lì per lì,
+// e la scena giocata vive in righe sue, una per cosa, come il viaggio (così due telefoni che scrivono insieme non si
+// pestano i piedi):
 //   'scg-…'  la scena giocata, pubblica: tipo, nome da mostrare, interlocutore e atteggiamento del consiglio, abilità
 //            da tirare, e di sfide, pericoli e battaglia quello che il tavolo vede (i numeri della sfida solo se il
 //            Master li mostra). La scrive solo il Master
@@ -10015,19 +10230,20 @@ function sezioneScena() {
     });
     h += `<section class="sezione"><h2>Una scena nuova</h2><div class="azioni">${Object.entries(TIPI_SCENA).filter(([k]) => k !== 'battaglia').map(([k, t]) => `<button class="btn btn--piccolo" data-a="scn-nuova" data-tipo="${k}">${ico(t.ico)}${esc(t.nome)}</button>`).join('')}</div>
       <p class="fioco piccolo">Fatta lì per lì, con i numeri del manuale. Le scene della campagna sono qui sotto, già pronte.</p></section>`;
+    // le scene preparate: quelle del pacchetto e, dalla 1.3, quelle scritte dal Master (mano: 1), che si modificano qui
     const prep = scenePreparate();
-    if (prep.length) {
-      const giocate = sceneGiocate();
-      let ses = null, righe = '';
-      prep.forEach(P => {
-        if (P.sessione !== ses) { ses = P.sessione; righe += `<li class="gruppo-scene">${esc(ses || 'Altre')}</li>`; }
-        const volte = giocate.filter(g => g.scena === P.id);
-        const T = TIPI_SCENA[P.tipo] || TIPI_SCENA.prove;
-        righe += `<li class="riga riga-scena">${ico(T.ico)}<div class="corpo"><div class="tit">${esc(P.nome || P.titolo || P.id)}</div><div class="sub">${esc(T.nome)}${P.facoltativa ? ' · facoltativa' : ''}${volte.length ? ' · ' + (volte.some(g => !g.fine) ? 'in corso' : 'giocata') : ''}${Array.isArray(P.avvisi) && P.avvisi.length ? ' · ' + P.avvisi.length + (P.avvisi.length === 1 ? ' avviso' : ' avvisi') : ''}</div></div>
-          <button class="btn btn--testo btn--piccolo" data-a="scn-leggi" data-id="${esc(P.id)}">Leggi</button><button class="btn btn--piccolo" data-a="scn-avvia" data-id="${esc(P.id)}" ${volte.some(g => !g.fine) ? 'disabled' : ''}>${ico('avanti')}Gioca</button></li>`;
-      });
-      h += `<section class="sezione"><h2>Le scene preparate <span class="conta">${prep.length}</span></h2><p class="fioco piccolo" style="margin-top:0">Dal pacchetto: le vedi solo tu. "Gioca" la apre al tavolo; i giocatori vedono il nome che scegli e cosa tirare.</p><ul class="lista">${righe}</ul></section>`;
-    }
+    const giocate = sceneGiocate();
+    let ses = null, righe = '';
+    prep.forEach(P => {
+      if (P.sessione !== ses) { ses = P.sessione; righe += `<li class="gruppo-scene">${esc(ses || 'Altre')}</li>`; }
+      const volte = giocate.filter(g => g.scena === P.id);
+      const T = TIPI_SCENA[P.tipo] || TIPI_SCENA.prove;
+      righe += `<li class="riga riga-scena">${ico(T.ico)}<div class="corpo"><div class="tit">${esc(P.nome || P.titolo || P.id)}</div><div class="sub">${esc(T.nome)}${P.mano ? ' · scritta da te' : ''}${P.facoltativa ? ' · facoltativa' : ''}${volte.length ? ' · ' + (volte.some(g => !g.fine) ? 'in corso' : 'giocata') : ''}${Array.isArray(P.avvisi) && P.avvisi.length ? ' · ' + P.avvisi.length + (P.avvisi.length === 1 ? ' avviso' : ' avvisi') : ''}</div></div>
+        <button class="btn btn--testo btn--piccolo" data-a="${P.mano ? 'scn-prep-modifica' : 'scn-leggi'}" data-id="${esc(P.id)}">${P.mano ? 'Modifica' : 'Leggi'}</button><button class="btn btn--piccolo" data-a="scn-avvia" data-id="${esc(P.id)}" ${volte.some(g => !g.fine) ? 'disabled' : ''}>${ico('avanti')}Gioca</button></li>`;
+    });
+    h += `<section class="sezione"><h2>Le scene preparate${prep.length ? ` <span class="conta">${prep.length}</span>` : ''}</h2>
+      <p class="fioco piccolo" style="margin-top:0">Dal pacchetto o scritte da te: le vedi solo tu finché non le giochi. "Gioca" la apre al tavolo; i giocatori vedono il nome che scegli e cosa tirare.</p>
+      <div class="azioni"><button class="btn btn--piccolo" data-a="scn-prepara">${ico('piu')}Prepara una scena</button></div>${righe ? `<ul class="lista">${righe}</ul>` : ''}</section>`;
   }
   const finite = sceneGiocate().filter(g => g.fine).reverse();
   if (finite.length) h += `<section class="sezione"><h2>Le scene giocate <span class="conta">${finite.length}</span></h2><ul class="lista">${finite.slice(0, 15).map(g => `<li><button type="button" class="riga riga--tasto" data-a="scn-registro" data-scena="${esc(g.id)}">${ico((TIPI_SCENA[g.tipo] || TIPI_SCENA.prove).ico)}<div class="corpo"><div class="tit">${esc(titoloScena(g))}</div><div class="sub">${esc(testoEsito(g.tipo, g.esito))}${g.esitoTesto ? ' · ' + esc(g.esitoTesto) : ''}</div></div></button></li>`).join('')}</ul></section>`;
@@ -10391,6 +10607,95 @@ function foglioScena(tipo, sceId, scgId) {
 }
 
 // ---------------------------------------------------------------------
+// LE SCENE PREPARATE A MANO (1.3). Il Master scrive una scena nel formato di quelle del pacchetto: una riga 'sce-…'
+// segreta con mano: 1, così "Gioca", la carta della scena e "Leggi" funzionano come per le altre e i giocatori non
+// vedono niente finché non la gioca. Si modificano ed eliminano solo le sue: quelle del pacchetto le riscrive l'import.
+// Campi comuni: nome, sessione, luogo (id della voce), png (id), obiettivo, testo. Per tipo, come nel pacchetto:
+// consiglio richiesta, fermezza, atteggiamento, presentazione.abilita, interazione.abilita, esiti; sfida complessita,
+// limite, rischio, abilita, esiti; pericolo fonte, livello, aZero, ritmo (i momenti: quando e livello); prove prove
+// (abilita, chi, quando, successo, fallimento) e scelte (nome, opzioni: ai giocatori la parte prima dei due punti).
+// Le righe vuote in fondo alle liste servono ad aggiungerne una: salvando e riaprendo ne compare un'altra
+// ---------------------------------------------------------------------
+function foglioPreparata(id, tipo) {
+  const r = id && DB.config[id] && visibile(DB.config[id]) ? DB.config[id] : null;
+  const P = r && r.valore && typeof r.valore === 'object' ? r.valore : {};
+  if (r && !P.mano) return;
+  tipo = r ? P.tipo : tipo;
+  const T = TIPI_SCENA[tipo];
+  if (!T || tipo === 'battaglia') return;
+  const R = regoleScene();
+  const tutte = ATTRIBUTI.flatMap(a => ABILITA_ATTR[a]).sort((a, b) => a.localeCompare(b, 'it'));
+  const caselle = (nome, scelte) => `<div class="pillole pillole--abilita">${tutte.map(a => `<label><input type="checkbox" name="${nome}" value="${esc(a)}" ${(scelte || []).includes(a) ? 'checked' : ''}><span>${esc(a)}</span></label>`).join('')}</div>`;
+  const tendinaAbilita = (nome, sel) => `<select name="${nome}"><option value="">—</option>${tutte.map(a => `<option ${a === sel ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>`;
+  // le voci tra cui scegliere: anche quelle segrete (la scena è del Master); "(segreta)" ricorda che ai giocatori non arriva
+  const opzioniVoci = (tipi, sel) => elenco('voci', v => tipi.includes(v.tipo)).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'it'))
+    .map(v => `<option value="${esc(v.id)}" ${v.id === sel ? 'selected' : ''}>${esc(v.nome)}${v.segreto ? ' (segreta)' : ''}</option>`).join('');
+  const area = (nome, etichetta, valore, ph, alta) => `<label class="campo"><span>${esc(etichetta)}</span><textarea name="${nome}" rows="2"${alta ? '' : ' class="corta"'} placeholder="${esc(ph || '')}">${esc(valore || '')}</textarea></label>`;
+  const png = Array.isArray(P.png) ? P.png : [];
+  const esiti = P.esiti && typeof P.esiti === 'object' ? P.esiti : {};
+  const sessioni = [...new Set(scenePreparate().map(x => x.sessione).filter(Boolean))];
+  let corpo = `<label class="campo"><span>Nome</span><input name="nome" value="${esc(P.nome || '')}" placeholder="${esc(tipo === 'consiglio' ? 'Es. Il consiglio di Brea' : 'Es. ' + T.nome + ' al ponte')}" autocomplete="off"></label>
+    <div class="riga-campi"><label class="campo campo--stretto"><span>Sessione</span><input name="sessione" list="dl-sessioni-scene" value="${esc(P.sessione || '')}" placeholder="Es. S10" autocomplete="off"></label>
+      <label class="campo"><span>Luogo</span><select name="luogo"><option value="">Nessuno</option>${opzioniVoci(['luogo'], P.luogo)}</select></label></div>
+    <datalist id="dl-sessioni-scene">${sessioni.map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="riga-campi"><label class="campo"><span>${tipo === 'consiglio' ? 'Con chi' : 'PNG'}</span><select name="png1"><option value="">Nessuno</option>${opzioniVoci(['png', 'fazione', 'creatura'], png[0])}</select></label>
+      <label class="campo"><span>E anche</span><select name="png2"><option value="">Nessuno</option>${opzioniVoci(['png', 'fazione', 'creatura'], png[1])}</select></label></div>
+    <label class="campo"><span>Obiettivo</span><input name="obiettivo" value="${esc(P.obiettivo || '')}" placeholder="Che cosa vuole la compagnia, o che cosa deve succedere" autocomplete="off"></label>
+    ${area('testo', 'Descrizione (in "Leggi la scena")', P.testo, 'La scena come la racconti', true)}`;
+  if (tipo === 'consiglio') {
+    // Fermezza dalla richiesta (Base p.105), atteggiamento (p.106), abilità di presentazione e interazione (p.106-107)
+    const ferm = R.consiglio.fermezza || {};
+    const pres = P.presentazione && Array.isArray(P.presentazione.abilita) ? P.presentazione.abilita : (R.consiglio.presentazione || {}).abilita || [];
+    const inter = P.interazione && Array.isArray(P.interazione.abilita) ? P.interazione.abilita : R.consiglio.interazione || [];
+    corpo += `<div class="riga-campi"><label class="campo"><span>Richiesta</span><select name="richiesta"><option value="">A mano</option>${Object.entries(ferm).map(([k, n]) => `<option value="${esc(k)}" ${k === P.richiesta ? 'selected' : ''}>${esc(k)} (${n})</option>`).join('')}</select></label>
+      <label class="campo campo--num"><span>Fermezza</span><input type="number" name="fermezza" min="1" max="20" inputmode="numeric" value="${esc(P.fermezza || '')}"></label></div>
+      <p class="fioco piccolo">Ragionevole, ardita o oltraggiosa (Base p.105): con la richiesta la Fermezza si scrive da sola; un numero scritto vince. I giocatori non la vedono mai.</p>
+      <label class="campo"><span>Atteggiamento</span><select name="atteggiamento">${['Ostile', 'Restio', 'Aperto', 'Bendisposto'].map(n => `<option ${n === (P.atteggiamento || 'Aperto') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      <p class="piccolo"><strong>Presentazione</strong></p>${caselle('abilitaPres', pres)}<p class="piccolo"><strong>Interazione</strong></p>${caselle('abilitaInter', inter)}
+      <p class="piccolo"><strong>Esiti</strong> <small class="fioco">come può finire (Base p.108); li vedi solo tu</small></p>
+      ${area('esito-successo', 'Successo', esiti.successo)}${area('esito-prezzo', 'Successo a caro prezzo', esiti.prezzo)}${area('esito-fallimento', 'Fallimento', esiti.fallimento)}${area('esito-disastro', 'Disastro', esiti.disastro)}`;
+  } else if (tipo === 'sfida') {
+    // Complessità e limite di tempo (Base p.132), rischio (p.131-133)
+    const cpx = R.sfida.complessita || {}, lim = R.sfida.limite || {};
+    const rischi = (R.sfida.rischi || []).map(x => x.nome);
+    corpo += `<div class="riga-campi"><label class="campo campo--num"><span>Complessità</span><input type="number" name="complessita" min="1" max="20" inputmode="numeric" value="${esc(P.complessita || '')}"></label>
+      <label class="campo campo--num"><span>Limite di tempo</span><input type="number" name="limite" min="0" max="20" inputmode="numeric" value="${esc(P.limite || '')}" placeholder="nessuno"></label></div>
+      <p class="fioco piccolo">${Object.keys(cpx).length ? 'Complessità: ' + Object.entries(cpx).map(([k, n]) => `${esc(k)} ${n}`).join(', ') + '. ' : ''}${Object.keys(lim).length ? 'Limite: ' + Object.entries(lim).map(([k, n]) => `${esc(k)} tempo ${n}`).join(', ') + ' (Base p.132).' : ''}</p>
+      <label class="campo"><span>Rischio</span><select name="rischio">${(rischi.length ? rischi : ['normale', 'pericoloso', 'folle']).map(x => `<option ${x === (P.rischio || 'normale') ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+      <p class="piccolo"><strong>Abilità</strong></p>${caselle('abilita', P.abilita)}
+      <p class="piccolo"><strong>Esiti</strong> <small class="fioco">li vedi solo tu</small></p>
+      ${area('esito-successo', 'Riuscita', esiti.successo)}${area('esito-fallimento', 'Fallita', esiti.fallimento)}${area('esito-disastro', 'Disastro', esiti.disastro)}`;
+  } else if (tipo === 'pericolo') {
+    // fonte e livello (Base p.133-135); i momenti sono i tiri preparati, ognuno con il suo livello (vuoto: quello sopra)
+    const fonti = Array.isArray(R.danno.fonti) ? R.danno.fonti : [];
+    const momenti = (Array.isArray(P.ritmo) ? P.ritmo.filter(x => x && x.quando) : []).concat([{}, {}]);
+    corpo += `<label class="campo"><span>Fonte</span><input name="fonte" list="fonti-danno-prep" value="${esc(P.fonte || (fonti[0] ? fonti[0].nome : ''))}" autocomplete="off"><datalist id="fonti-danno-prep">${fonti.map(f => `<option value="${esc(f.nome)}">`).join('')}</datalist></label>
+      <div class="riga-campi"><label class="campo"><span>Livello</span><select name="livello">${LIVELLI_DANNO.map(l => `<option ${l === (P.livello || 'serio') ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="campo"><span>A 0 Resistenza</span><select name="aZero">${['ferito', 'morente'].map(l => `<option ${l === (P.aZero || 'ferito') ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>
+      <p class="piccolo"><strong>Momenti</strong> <small class="fioco">quando si tira (per esempio "Tiro 1: entrando nell'acqua"); senza momenti un tiro solo</small></p>
+      ${momenti.map((m, i) => `<div class="riga-campi"><label class="campo"><span>Quando</span><input name="m-quando-${i}" value="${esc(m.quando || '')}" autocomplete="off"></label>
+        <label class="campo campo--stretto"><span>Livello</span><select name="m-livello-${i}"><option value="">come sopra</option>${LIVELLI_DANNO.map(l => `<option ${l === m.livello ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div>`).join('')}`;
+  } else if (tipo === 'prove') {
+    // le prove: una o due abilità, chi e quando, cosa succede se riesce o fallisce; le decisioni del gruppo da segnare
+    const prove = (Array.isArray(P.prove) ? P.prove : []).concat([{}]);
+    const scelte = (Array.isArray(P.scelte) ? P.scelte : []).concat([{}]);
+    corpo += prove.map((x, i) => { const ab = Array.isArray(x.abilita) ? x.abilita : [];
+      return `<fieldset class="pezzo"><legend>Prova ${i + 1}${i === prove.length - 1 ? ' (nuova)' : ''}</legend>
+        <div class="riga-campi"><label class="campo"><span>Abilità</span>${tendinaAbilita('p-ab1-' + i, ab[0])}</label><label class="campo"><span>Oppure</span>${tendinaAbilita('p-ab2-' + i, ab[1])}</label></div>
+        <div class="riga-campi"><label class="campo"><span>Chi</span><input name="p-chi-${i}" value="${esc(x.chi || '')}" placeholder="Es. chi fa la guardia" autocomplete="off"></label><label class="campo"><span>Quando</span><input name="p-quando-${i}" value="${esc(x.quando || '')}" autocomplete="off"></label></div>
+        <label class="campo"><span>Se riesce</span><input name="p-ok-${i}" value="${esc(x.successo || '')}" autocomplete="off"></label>
+        <label class="campo"><span>Se fallisce</span><input name="p-no-${i}" value="${esc(x.fallimento || '')}" autocomplete="off"></label></fieldset>`; }).join('') +
+      `<p class="piccolo"><strong>Decisioni del gruppo</strong> <small class="fioco">un'opzione per riga; ai giocatori arriva solo la parte prima dei due punti</small></p>` +
+      scelte.map((x, i) => `<fieldset class="pezzo"><legend>Decisione ${i + 1}${i === scelte.length - 1 ? ' (nuova)' : ''}</legend><label class="campo"><span>Che cosa si decide</span><input name="s-nome-${i}" value="${esc(x.nome || '')}" placeholder="Es. La strada" autocomplete="off"></label>
+        <label class="campo"><span>Opzioni</span><textarea name="s-opz-${i}" rows="3" class="corta" placeholder="La via corta: arrivano prima, ma stanchi&#10;La via lunga: più sicura">${esc((Array.isArray(x.opzioni) ? x.opzioni : []).join('\n'))}</textarea></label></fieldset>`).join('');
+  }
+  apriFoglio(`<div class="foglio-testa"><h2 class="t2">${r ? 'Modifica' : 'Prepara'}: ${esc(T.nome.toLowerCase())}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
+    <p class="fioco piccolo" style="margin-top:0">La vedi solo tu. Quando la giochi i giocatori vedono il nome che scegli e cosa tirare.</p>
+    <form data-a="scn-prep-salva" data-tipo="${esc(tipo)}" data-id="${esc(r ? id : '')}" data-prove="${tipo === 'prove' ? (Array.isArray(P.prove) ? P.prove.length : 0) + 1 : 0}" data-scelte="${tipo === 'prove' ? (Array.isArray(P.scelte) ? P.scelte.length : 0) + 1 : 0}" data-momenti="${tipo === 'pericolo' ? (Array.isArray(P.ritmo) ? P.ritmo.filter(x => x && x.quando).length : 0) + 2 : 0}">${corpo}
+    <div class="foglio-piede">${r ? `<button type="button" class="btn btn--pericolo" data-a="scn-prep-elimina" data-id="${esc(id)}">${ico('elimina')}Elimina</button>` : '<button type="button" class="btn" data-a="chiudi">Annulla</button>'}<button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
+}
+
+// ---------------------------------------------------------------------
 // LE AZIONI DELLE SCENE (data-a che comincia con "scn-"; quelle della battaglia con "scn-b-", in 8-battaglia.js)
 // ---------------------------------------------------------------------
 async function azioneScena(a, el, form) {
@@ -10405,6 +10710,83 @@ async function azioneScena(a, el, form) {
     case 'scn-nuova': if (master) foglioScena(el.dataset.tipo, '', ''); return;
     case 'scn-avvia': if (master) foglioScena('', el.dataset.id, ''); return;
     case 'scn-modifica': if (master && g) foglioScena('', '', g.id); return;
+    // le scene preparate a mano (1.3): prima il tipo, poi il modulo (foglioPreparata)
+    case 'scn-prepara': {
+      if (!master) return;
+      const t = await scegli('Prepara una scena', 'Resta segreta finché non la giochi: allora i giocatori vedono il nome che scegli e cosa tirare.',
+        ['consiglio', 'sfida', 'pericolo', 'prove'].map(k => ({ k, l: TIPI_SCENA[k].nome })));
+      if (t) foglioPreparata('', t);
+      return;
+    }
+    case 'scn-prep-modifica': if (master) foglioPreparata(el.dataset.id, ''); return;
+    case 'scn-prep-salva': {
+      if (!master) return;
+      const tipo = form.dataset.tipo, vecchia = form.dataset.id && DB.config[form.dataset.id] ? DB.config[form.dataset.id].valore || {} : null;
+      if (vecchia && !vecchia.mano) return;
+      const nomeScena = val('nome');
+      if (!nomeScena) { avviso('Scrivi il nome della scena'); return; }
+      const lista = x => x.filter((y, i, l) => y && l.indexOf(y) === i);
+      // una riga nuova ogni volta: i campi tolti nel modulo spariscono anche dalla riga; restano solo la data e il segno
+      const v = { tipo, nome: nomeScena, mano: 1, creata: vecchia && vecchia.creata ? vecchia.creata : Date.now(), ordine: 100000 };
+      [['sessione', val('sessione')], ['luogo', val('luogo')], ['obiettivo', val('obiettivo')], ['testo', val('testo')]].forEach(([k, x]) => { if (x) v[k] = x; });
+      const png = lista([val('png1'), val('png2')]);
+      if (png.length) v.png = png;
+      const esiti = {};
+      ['successo', 'prezzo', 'fallimento', 'disastro'].forEach(k => { if (val('esito-' + k)) esiti[k] = val('esito-' + k); });
+      if (tipo === 'consiglio') {
+        const ferm = regoleScene().consiglio.fermezza || {};
+        v.richiesta = val('richiesta');
+        v.fermezza = Number(val('fermezza')) || Number(ferm[v.richiesta]) || 0;
+        if (!v.fermezza) { avviso('Scrivi la Fermezza, o scegli la richiesta'); return; }
+        v.atteggiamento = val('atteggiamento') || 'Aperto';
+        v.presentazione = { abilita: spunte('abilitaPres') };
+        v.interazione = { abilita: spunte('abilitaInter') };
+      } else if (tipo === 'sfida') {
+        v.complessita = Number(val('complessita')) || 0;
+        if (!v.complessita) { avviso('Scrivi la Complessità'); return; }
+        v.limite = Number(val('limite')) || null;
+        v.rischio = val('rischio') || 'normale';
+        v.abilita = spunte('abilita');
+      } else if (tipo === 'pericolo') {
+        Object.assign(v, { fonte: val('fonte'), livello: val('livello') || 'serio', aZero: val('aZero') || 'ferito' });
+        const momenti = [];
+        for (let i = 0; i < (Number(form.dataset.momenti) || 0); i++) if (val('m-quando-' + i)) momenti.push({ quando: val('m-quando-' + i), livello: val('m-livello-' + i) });
+        if (momenti.length) v.ritmo = momenti;
+      } else if (tipo === 'prove') {
+        const prove = [], scelte = [];
+        for (let i = 0; i < (Number(form.dataset.prove) || 0); i++) {
+          const x = { abilita: lista([val('p-ab1-' + i), val('p-ab2-' + i)]), chi: val('p-chi-' + i), quando: val('p-quando-' + i), successo: val('p-ok-' + i), fallimento: val('p-no-' + i) };
+          if (!x.abilita.length && !x.chi && !x.quando && !x.successo && !x.fallimento) continue;
+          // una prova senza abilità non si può chiedere al tavolo
+          if (!x.abilita.length) { avviso(`Prova ${i + 1}: scegli l'abilità`); return; }
+          Object.keys(x).forEach(k => { if (x[k] === '') delete x[k]; });
+          prove.push(x);
+        }
+        for (let i = 0; i < (Number(form.dataset.scelte) || 0); i++) {
+          const opzioni = String(val('s-opz-' + i)).split('\n').map(y => y.trim()).filter(Boolean);
+          if (!val('s-nome-' + i) && !opzioni.length) continue;
+          if (opzioni.length < 2) { avviso(`Decisione ${i + 1}: scrivi almeno due opzioni, una per riga`); return; }
+          scelte.push({ nome: val('s-nome-' + i) || 'Decisione', opzioni });
+        }
+        if (prove.length) v.prove = prove;
+        if (scelte.length) v.scelte = scelte;
+      }
+      if (Object.keys(esiti).length) v.esiti = esiti;
+      const id = form.dataset.id || nuovoIdConfig('sce-');
+      salva('config', { id, valore: v, segreto: 1, eliminato: 0 });
+      chiudiFoglio();
+      avviso(vecchia ? 'Scena salvata' : 'Scena preparata: ' + nomeScena);
+      break;
+    }
+    case 'scn-prep-elimina': {
+      const r = DB.config[el.dataset.id];
+      if (!master || !r || !r.valore || !r.valore.mano) return;
+      const giocata = sceneGiocate().some(x => x.scena === r.id);
+      if (!await chiedi('Eliminare la scena preparata?', `"${r.valore.nome || ''}" sparisce dalle scene preparate.${giocata ? ' Le volte che l\'avete giocata restano tra le scene giocate.' : ''}`, 'Elimina', true)) return;
+      elimina('config', r.id);
+      avviso('Scena preparata eliminata');
+      break;
+    }
     case 'scn-leggi': {
       // la scena preparata intera: il testo del Master e i dati (solo il Master)
       const r = DB.config[el.dataset.id];
@@ -10412,11 +10794,13 @@ async function azioneScena(a, el, form) {
       const P = r.valore;
       const testo = String(P.testo || '').split(/\n{2,}/).map(x => `<p>${esc(x).replace(/\n/g, '<br>')}</p>`).join('');
       apriFoglio(`<div class="foglio-testa"><h2 class="t2">${esc(P.nome || P.titolo || el.dataset.id)}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
-        <p class="fioco piccolo">${esc((TIPI_SCENA[P.tipo] || TIPI_SCENA.prove).nome)}${P.sessione ? ' · ' + esc(P.sessione) : ''}${P.fonte ? ' · ' + esc(P.fonte) : ''}</p>
+        <p class="fioco piccolo">${esc((TIPI_SCENA[P.tipo] || TIPI_SCENA.prove).nome)}${P.sessione ? ' · ' + esc(P.sessione) : ''}${P.fonte ? ' · ' + esc(P.fonte) : ''}${P.mano ? ' · scritta da te' : ''}</p>
+        ${P.luogo || (Array.isArray(P.png) && P.png.length) ? `<p class="piccolo">${P.luogo ? 'A ' + esc(nomeDi(P.luogo)) : ''}${P.luogo && Array.isArray(P.png) && P.png.length ? ' · ' : ''}${Array.isArray(P.png) && P.png.length ? 'con ' + esc(P.png.map(x => nomeDi(x)).filter(Boolean).join(', ')) : ''}</p>` : ''}
         ${P.obiettivo ? `<p><strong>Obiettivo:</strong> ${esc(P.obiettivo)}</p>` : ''}
         ${Array.isArray(P.avvisi) && P.avvisi.length ? `<p class="avviso-piccolo">${ico('info')}${P.avvisi.map(esc).join(' ')}</p>` : ''}
         ${Array.isArray(P.decisioni) && P.decisioni.length ? `<ul class="elenco-breve fioco piccolo">${P.decisioni.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-        <div class="lettura scena-testo">${testo || '<p class="fioco">Nessun testo.</p>'}</div>`);
+        <div class="lettura scena-testo">${testo || '<p class="fioco">Nessun testo.</p>'}</div>
+        ${P.mano ? `<div class="foglio-piede"><button type="button" class="btn btn--primario" data-a="scn-prep-modifica" data-id="${esc(el.dataset.id)}">${ico('modifica')}Modifica</button></div>` : ''}`);
       return;
     }
     case 'scn-salva': {
@@ -10584,7 +10968,7 @@ async function azioneScena(a, el, form) {
       const pg = DB.voci[el.dataset.pg], o = DB.config[el.dataset.rif];
       if (!g || !pg || !o) return;
       if (!datiScheda(pg).pronta) { avviso(pg.nome + ' non ha ancora la scheda: segna l\'esito a mano'); return; }
-      preparaTiro(pg, abilitaTiroOmbra(o.valore.fonte), { scena: g.id, passo: 'ombra', rif: o.id, nome: 'tiro di Ombra, ' + (o.valore.fonte || '') });
+      preparaTiro(pg, abilitaTiroOmbra(o.valore.fonte), { scena: g.id, passo: 'ombra', rif: o.id, nome: 'tiro di Ombra, ' + (o.valore.fonte || ''), ombra: o.valore.fonte || '' });
       return;
     }
     case 'scn-ombra-esito': if (g) avviso(risolviOmbra(g.id, el.dataset.rif, el.dataset.pg, Number(el.dataset.r) === 1, Number(el.dataset.icone) || 0, el.dataset.r === 'no')); break;
@@ -10963,6 +11347,16 @@ function nomeImpresa(v) { return v === OCCHIO ? "l'Occhio" : v === RUNA ? 'la ru
 // serve per scriverlo: { impresa, successo: [{ v, conta, icona }], totale, icone, riuscito, grado, perche }
 function tiraProva(p) {
   const caso = p.caso || Math.random;
+  // il successo magico (Base p.21, dalla 1.3): 1 Speranza spesa prima del tiro, il tiro riesce comunque. Si tirano solo i
+  // dadi successo, per sapere il grado (le icone); il totale non conta e il dado impresa non si tira
+  if (p.magico) {
+    const nm = clamp((Number(p.dadi) || 0) + (p.aiuto ? (p.aiutoFocus ? 2 : 1) : 0) + (Number(p.bonus) || 0), 0, 12);
+    const succ = Array.from({ length: nm }, () => { const v = 1 + Math.floor(caso() * 6); return { v, conta: p.affaticato && v <= 3 ? 0 : v, icona: v === 6 }; });
+    const ic = succ.filter(d => d.icona).length;
+    return { impresa: { v: null, dadi: [] }, successo: succ, totale: succ.reduce((t, d) => t + d.conta, 0), icone: ic, riuscito: true,
+      grado: ic >= 2 ? 'Successo straordinario' : ic === 1 ? 'Grande successo' : 'Successo', perche: 'Successo magico: 1 Speranza, il tiro riesce comunque (Base p.21)',
+      n: nm, extra: nm - (Number(p.dadi) || 0), tn: Number(p.tn) || 0, modo: '', affaticato: !!p.affaticato, oppresso: !!p.oppresso, magico: true };
+  }
   const extra = (p.speranza ? (p.ispirato ? 2 : 1) : 0) + (p.aiuto ? (p.aiutoFocus ? 2 : 1) : 0) + (Number(p.bonus) || 0);
   const n = clamp((Number(p.dadi) || 0) + extra, 0, 12);
   const imp = tiraImpresa(p.modo, caso);
@@ -10987,6 +11381,7 @@ function tiraProva(p) {
 function testoTiro(r, chi, cosa) {
   const pezzi = [chi, cosa].filter(Boolean).join(', ');
   const esito = r.grado ? r.grado.toLowerCase() : 'totale ' + r.totale;
+  if (r.magico) return (pezzi ? pezzi + ': ' : '') + 'successo magico, ' + r.grado.toLowerCase() + (r.icone ? ', ' + r.icone + (r.icone === 1 ? ' icona' : ' icone') : '');
   return (pezzi ? pezzi + ': ' : '') + (r.impresa.v === RUNA ? 'la runa di Gandalf' : r.totale) + (r.tn ? ' contro TN ' + r.tn : '') + ', ' + esito + (r.impresa.v === OCCHIO ? " (è uscito l'Occhio)" : '') + (r.icone ? ', ' + r.icone + (r.icone === 1 ? ' icona' : ' icone') : '');
 }
 // Lo stato della scheda Dadi, solo su questo telefono: i valori del modulo e gli ultimi tiri
@@ -11005,7 +11400,7 @@ function leggiModuloDadi() {
 // la soglia del colpo perforante per scrivere che cosa succede dopo (Base p.98-99).
 // ctx: il tiro serve al viaggio (8-viaggio.js): { viaggio, passo, evento, n, bonus, nome }; dopo il tiro registraTiroViaggio
 // scrive il passo e ctxFatto tiene la frase da mostrare sotto i dadi
-let DADI = { dadi: 2, tn: '', modo: '', affaticato: false, oppresso: false, speranza: false, ispirato: false, aiuto: false, bonus: 0, cosa: '', storia: [],
+let DADI = { dadi: 2, tn: '', modo: '', affaticato: false, oppresso: false, speranza: false, ispirato: false, aiuto: false, bonus: 0, cosa: '', storia: [], magico: false, magicoDa: [],
   pg: '', tipo: '', info: null, difesa: '', piu: 0, aiutante: '', ctx: null, ctxFatto: '', ctxDove: '' };
 function faccia(v, tipo, spento) {
   if (tipo === 'impresa') return `<span class="dado dado-impresa${v === OCCHIO ? ' occhio' : v === RUNA ? ' runa' : ''}${spento ? ' spento' : ''}" aria-label="${esc(nomeImpresa(v))}">${v === OCCHIO ? ico('occhio') : v === RUNA ? 'ᚱ' : v}</span>`;
@@ -11017,7 +11412,7 @@ function esitoTiroHTML(r) {
   return `<div class="esito-tiro${cl}" role="status">
     <div class="dadi-usciti">${r.impresa.dadi.map((v, i) => faccia(v, 'impresa', i !== scelto)).join('')}${r.successo.map(d => faccia(d, 'successo')).join('')}</div>
     <div class="esito-testo"><strong class="esito-grado">${esc(r.grado || 'Totale ' + r.totale)}</strong>
-      <span>${r.impresa.v === RUNA ? 'Runa' : 'Totale ' + esc(r.totale)}${r.tn ? ' contro TN ' + esc(r.tn) : ''}${r.icone ? ' · ' + r.icone + (r.icone === 1 ? ' icona' : ' icone') : ''}</span>
+      <span>${r.magico ? 'Successo magico' : r.impresa.v === RUNA ? 'Runa' : 'Totale ' + esc(r.totale) + (r.tn ? ' contro TN ' + esc(r.tn) : '')}${r.icone ? ' · ' + r.icone + (r.icone === 1 ? ' icona' : ' icone') : ''}</span>
       ${r.perche ? `<span class="fioco piccolo">${esc(r.perche)}</span>` : ''}
       ${r.modo ? `<span class="fioco piccolo">${r.modo === 'favorito' ? 'Favorito: vale il dado impresa migliore' : 'Sfavorito: vale il dado impresa peggiore'}</span>` : ''}
       ${r.affaticato && r.successo.some(d => d.conta === 0) ? '<span class="fioco piccolo">Affaticato: 1, 2 e 3 valgono zero</span>' : ''}
@@ -11061,6 +11456,7 @@ function sezioneDadi() {
       <div class="pillole pillole--modo" role="radiogroup" aria-label="Dado impresa">${[['', 'Normale'], ['favorito', 'Favorito'], ['sfavorito', 'Sfavorito']].map(([k, l]) => `<label><input type="radio" name="modo" value="${k}" data-a="tav-dadi-modo" ${D.modo === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
       <div class="opzioni-dadi">
         ${casella('speranza', 'Spendo 1 Speranza', '+1d, +2d se ispirato')}
+        ${D.magicoDa && D.magicoDa.length ? casella('magico', 'Successo magico', '1 Speranza, riesce comunque: ' + D.magicoDa.join(', ')) : ''}
         ${casella('ispirato', 'Ispirato')}
         ${casella('affaticato', 'Affaticato', '1-3 valgono 0')}
         ${casella('oppresso', 'Oppresso', "con l'Occhio fallisce")}
@@ -11773,15 +12169,22 @@ async function azioneTavolo(a, el, form) {
     case 'tav-dadi-n': DADI.dadi = clamp(DADI.dadi + Number(el.dataset.d), 0, 12); leggiModuloDadi(); break;
     case 'tav-dadi-bonus': DADI.bonus = clamp(DADI.bonus + Number(el.dataset.d), -6, 6); leggiModuloDadi(); break;
     case 'tav-dadi-modo': DADI.modo = el.value; return;
-    case 'tav-dadi-opz': DADI[el.dataset.k] = el.checked; return;
+    case 'tav-dadi-opz': {
+      DADI[el.dataset.k] = el.checked;
+      // un punto di Speranza per tiro: o per (1d) o per il successo magico (Base p.21), non tutti e due
+      const altra = el.dataset.k === 'magico' ? 'speranza' : el.dataset.k === 'speranza' ? 'magico' : '';
+      if (altra && el.checked && DADI[altra]) { DADI[altra] = false; const x = document.querySelector(`[data-a="tav-dadi-opz"][data-k="${altra}"]`); if (x) x.checked = false; }
+      return;
+    }
     case 'tav-dadi-aiutante': DADI.aiutante = el.value; return;
-    case 'tav-dadi-noeroe': Object.assign(DADI, { pg: '', tipo: '', info: null, difesa: '', piu: 0, aiutante: '', ctx: null, ctxFatto: '' }); break;
+    case 'tav-dadi-noeroe': Object.assign(DADI, { pg: '', tipo: '', info: null, difesa: '', piu: 0, aiutante: '', ctx: null, ctxFatto: '', magico: false, magicoDa: [] }); break;
     case 'tav-dadi-tira': {
       leggiModuloDadi();
       // la Speranza: chi tira la spende dalla sua scheda, chi aiuta dalla sua (Base p.20-21); senza Speranza non si può
       const eroe = DADI.pg && DB.voci[DADI.pg] ? DB.voci[DADI.pg] : null;
       const aiut = DADI.aiutante && DADI.aiutante !== 'altro' && DB.voci[DADI.aiutante] ? DB.voci[DADI.aiutante] : null;
-      if (DADI.speranza && eroe && datiScheda(eroe).pronta && datiScheda(eroe).speranza < 1) { avviso(eroe.nome + ' non ha più Speranza da spendere'); return; }
+      if (DADI.magico && !(DADI.magicoDa || []).length) DADI.magico = false;
+      if ((DADI.speranza || DADI.magico) && eroe && datiScheda(eroe).pronta && datiScheda(eroe).speranza < 1) { avviso(eroe.nome + ' non ha più Speranza da spendere'); return; }
       if (aiut && datiScheda(aiut).pronta && datiScheda(aiut).speranza < 1) { avviso(aiut.nome + ' non ha Speranza per aiutare'); return; }
       const p = Object.assign({}, DADI, {
         aiuto: !!DADI.aiutante || DADI.aiuto, aiutoFocus: !!(aiut && eroe && aiut.scheda && aiut.scheda.focus === eroe.id),
@@ -11789,7 +12192,7 @@ async function azioneTavolo(a, el, form) {
       });
       const r = tiraProva(p);
       r.tipo = DADI.tipo; r.info = DADI.info; r.pg = DADI.pg;
-      if (DADI.speranza && eroe && datiScheda(eroe).pronta) cambiaRisorsa(eroe, 'speranza', -1);
+      if ((DADI.speranza || DADI.magico) && eroe && datiScheda(eroe).pronta) cambiaRisorsa(eroe, 'speranza', -1);
       if (aiut && datiScheda(aiut).pronta) cambiaRisorsa(aiut, 'speranza', -1);
       DADI.storia.unshift({ r, cosa: DADI.cosa, chi: eroe ? eroe.nome : '', quando: Date.now() });
       DADI.storia = DADI.storia.slice(0, 20);
@@ -11801,7 +12204,7 @@ async function azioneTavolo(a, el, form) {
       // sfida, prova, tiro di Ombra, battaglia): lo segno lì
       if (DADI.ctx) { DADI.ctxDove = DADI.ctx.scena ? 'scena' : 'viaggio'; DADI.ctxFatto = (DADI.ctx.scena ? registraTiroScena(DADI.ctx, r, eroe, aiut) : registraTiroViaggio(DADI.ctx, r, eroe, aiut)) || ''; DADI.ctx = null; }
       // la Speranza spesa e l'aiuto valgono per un tiro solo: le caselle tornano vuote
-      DADI.speranza = false; DADI.aiuto = false; DADI.aiutante = '';
+      DADI.speranza = false; DADI.magico = false; DADI.aiuto = false; DADI.aiutante = '';
       break;
     }
     case 'tav-dadi-segna': {
@@ -12449,6 +12852,9 @@ const REGIONI_VIAGGIO = ['Terra di Confine', 'Terra Selvaggia', 'Terra Nera'];
 let VIAGGIO_BOZZA = null;
 // l'ultimo episodio di rivelazione tirato dal Master, solo su questo telefono: { t, n, i, dettaglio, scelta }
 let OCCHIO_TIRO = null;
+// le parti della pagina dell'Occhio aperte dal Master ('inviti', 'cronologia'): restano aperte mentre la pagina si
+// ridisegna per una sincronizzazione, ma ogni volta che si arriva sulla pagina ripartono chiuse (1.3)
+const OCCHIO_APERTI = new Set();
 
 // I numeri del viaggio dal pacchetto, per l'Eriador o per Moria. A Moria lo Scavatore prende il posto del
 // Cacciatore (stesso ruolo, abilità MANUALITÀ, Moria p.34): così i ruoli restano quattro anche nei dati
@@ -12753,7 +13159,8 @@ function foglioViaggio(id) {
   // le cavalcature: il Vigore dal tenore di vita di ognuno (Base p.50), finché non lo si cambia
   const eroi = personaggi().filter(p => p.stato !== 'morto');
   const tenori = (datiPacchetto().regole.tenori || {}).elenco || [];
-  if (!B.cavalcature) { B.cavalcature = {}; eroi.forEach(p => { const S = datiScheda(p), t = tenori.find(x => x.nome === S.tenore); B.cavalcature[p.id] = t ? Number(t.cavalcatura) || 0 : 0; }); }
+  // dalla 1.3 una virtù può dare una cavalcatura migliore del tenore (Pony di Brea: Vigore 4, Base p.89)
+  if (!B.cavalcature) { B.cavalcature = {}; eroi.forEach(p => { const S = datiScheda(p), t = tenori.find(x => x.nome === S.tenore); B.cavalcature[p.id] = Math.max(t ? Number(t.cavalcatura) || 0 : 0, S.effetti.vigore || 0); }); }
   const luoghi = elenco('voci', v => v.tipo === 'luogo').map(v => v.nome).sort((a, b) => a.localeCompare(b, 'it'));
   const nome = x => x ? nomeDi(x) || x : '';
   const sel = (n, opz, val) => `<select name="${n}">${opz.map(([k, l]) => `<option value="${esc(k)}" ${String(val) === String(k) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
@@ -12946,7 +13353,9 @@ async function azioneViaggio(a, el, form) {
       if (!abil) { avviso("Non so quale abilità tirare: segna l'esito a mano"); return; }
       const bonus = k === 'marcia' && R.moria && v.abissi ? Number(R.marcia && R.marcia.dadiAbissi) || 0 : k === 'evento' && ev ? Number(R.terreno[ev.ev.terreno]) || 0 : k === 'ricerca' ? Number(R.ricerca[v.ricerca]) || 0 : 0;
       const nomi = { marcia: 'tiro di Marcia', evento: 'evento del viaggio', riduzione: 'fine del viaggio: la Fatica', ricerca: 'tiro di Ricerca', ombra: 'tiro di Ombra' };
-      preparaTiro(pg, abil, { viaggio: v.id, passo: k, evento: el.dataset.evento || '', n: Number(el.dataset.n) || 0, bonus, nome: nomi[k] || 'viaggio' });
+      // il tiro di Ombra del viaggio è contro il terrore (la paura degli eventi, Base p.138): lo dico a preparaTiro per
+      // le virtù che lo rendono favorito o gli danno dadi in più
+      preparaTiro(pg, abil, { viaggio: v.id, passo: k, evento: el.dataset.evento || '', n: Number(el.dataset.n) || 0, bonus, nome: nomi[k] || 'viaggio', ombra: k === 'ombra' ? 'terrore' : '' });
       return;
     }
     case 'via-esito': {
@@ -13139,6 +13548,25 @@ async function azioneViaggio(a, el, form) {
       break;
     }
     case 'via-occhio-togli': if (master) elimina('config', el.dataset.id); break;
+    case 'via-occhio-apri': {
+      // aprire o chiudere inviti e cronologia non ridisegna la pagina (sul telefono sarebbe un salto): cambio la classe
+      const k = el.dataset.k;
+      if (OCCHIO_APERTI.has(k)) OCCHIO_APERTI.delete(k); else OCCHIO_APERTI.add(k);
+      const s = el.closest('.sez-chiudibile');
+      if (s) s.classList.toggle('aperta', OCCHIO_APERTI.has(k));
+      el.setAttribute('aria-expanded', OCCHIO_APERTI.has(k) ? 'true' : 'false');
+      return;
+    }
+    case 'via-occhio-inviti-via': {
+      // tutti gli inviti lasciati cadere insieme: una riga sola con l'elenco (la Percezione non cambia)
+      if (!IMPOST.master && IMPOST.url) return;
+      const inviti = datiOcchio().inviti;
+      if (!inviti.length) return;
+      if (!await chiedi('Lasciare cadere tutti gli inviti?', `${inviti.length === 1 ? "L'invito" : 'Tutti e ' + inviti.length + ' gli inviti'} non ${inviti.length === 1 ? 'tornerà' : 'torneranno'} più e la Percezione dell'Occhio non cambia. Per un aumento giusto c'è sempre "A mano".`, 'Lascia cadere tutti')) return;
+      salva('config', { id: nuovoIdConfig('occ-'), valore: { quando: Date.now(), tipo: 'ignorato', d: 0, da: '', tutti: inviti.map(x => x.id) }, segreto: 1 });
+      avviso(inviti.length === 1 ? 'Invito lasciato cadere' : inviti.length + ' inviti lasciati cadere');
+      break;
+    }
     case 'via-occhio-stato': {
       // regione, modificatori, valore iniziale e Soglia scritti a mano: la riga 'occhio', segreta
       if (!IMPOST.master && IMPOST.url) return;
@@ -13301,8 +13729,9 @@ function datiOcchio() {
   const sogliaCalc = s0 ? Number(s0.soglia) + mods.reduce((t, i) => t + (Number(modificatori[i].mod) || 0), 0) + minacce.reduce((t, m) => t + (Number(m.mod) || 0), 0) : null;
   const soglia = st.soglia !== undefined && st.soglia !== '' && st.soglia !== null ? Number(st.soglia) : sogliaCalc;
   const pausa = !!faseInCorso();
-  // gli inviti: i segnali della serata (un Occhio nei tiri, punti Ombra presi) non ancora guardati dal Master
-  const visti = new Set(righe.map(x => x.da).filter(Boolean));
+  // gli inviti: i segnali della serata (un Occhio nei tiri, punti Ombra presi) non ancora guardati dal Master.
+  // Dalla 1.3 "Lascia cadere tutti" scrive una riga sola con l'elenco degli inviti chiusi ('tutti')
+  const visti = new Set(righe.flatMap(x => [x.da].concat(Array.isArray(x.tutti) ? x.tutti : [])).filter(Boolean));
   const ser = serata(), da = Math.max(dal, ser ? (Number(ser.inizio) || 0) - 6 * 3600000 : Date.now() - 24 * 3600000);
   const inviti = pausa ? [] : righeConfig('sgn-').filter(r => !visti.has(r.id) && (Number(r.valore.quando) || 0) >= da)
     .map(r => Object.assign({ id: r.id }, r.valore)).sort((a, b) => (Number(a.quando) || 0) - (Number(b.quando) || 0));
@@ -13334,6 +13763,9 @@ function segnaleOcchio(tipo, pg, n, cosa) {
 }
 
 function sezioneOcchio() {
+  // appena arrivati sulla pagina (l'indirizzo è cambiato: ROTTA_PRECEDENTE si aggiorna dopo il disegno, vedi render)
+  // inviti e cronologia ripartono chiusi
+  if (location.hash !== ROTTA_PRECEDENTE) OCCHIO_APERTI.clear();
   const O = datiOcchio(), P = O.P;
   const tasto = (a, testo, dati, cls) => `<button type="button" class="btn ${cls || 'btn--piccolo'}" data-a="${a}" ${Object.entries(dati || {}).map(([k, x]) => `data-${k}="${esc(x)}"`).join(' ')}>${testo}</button>`;
   let h = `<section class="sezione occhio-testa"><h2>${ico('occhioOmbra')}Percezione dell'Occhio</h2>
@@ -13343,10 +13775,13 @@ function sezioneOcchio() {
     <p class="fioco piccolo">La vedi solo tu. Quando arriva alla Soglia la compagnia è rivelata: un episodio di rivelazione, poi si riparte dal valore iniziale (Base p.169-173; a Moria anche rumore e fughe, Moria p.39-40).</p>
     <div class="azioni azioni--strette">${tasto('via-occhio-correggi', ico('modifica') + 'Correggi')}${O.doppio ? tasto('via-occhio-stato', 'Aumenti doppi: togli', { k: 'doppio-via' }, 'btn--testo btn--piccolo') : ''}</div></section>`;
   if (!Object.keys(P).length) h += '<p class="avviso-piccolo">' + ico('info') + 'Il pacchetto (parte B) porta soglie, modificatori e aumenti: senza, scrivi la Soglia a mano.</p>';
-  // gli inviti: un tocco li conferma, uno li lascia cadere
+  // gli inviti: un tocco li conferma, uno li lascia cadere. Dalla 1.3 la lista (in una serata lunga diventa lunghissima:
+  // ogni punto Ombra preso è un invito) parte chiusa, con il numero nel titolo, e "Lascia cadere tutti" li chiude
+  // insieme senza aprirla
   if (O.inviti.length) {
-    h += `<section class="sezione"><h2>Inviti <span class="conta">${O.inviti.length}</span></h2><ul class="lista inviti-occhio">` + O.inviti.map(x => `<li class="riga">${ico(x.tipo === 'ombra' ? 'ombra' : 'occhio')}<div class="corpo"><div class="tit">${x.tipo === 'ombra' ? `${esc(x.chi)} ha preso ${x.n} ${Number(x.n) === 1 ? 'punto' : 'punti'} Ombra` : `L'Occhio nel tiro di ${esc(x.chi)}`}</div><div class="sub">${esc(x.cosa || '')}${x.cosa ? ' · ' : ''}${dataOra(Number(x.quando) || 0)} · fuori dal combattimento?</div></div>
-      <span class="azioni azioni--strette">${tasto('via-occhio-invito', '+' + (x.tipo === 'ombra' ? x.n : 1), { id: x.id, d: x.tipo === 'ombra' ? x.n : 1 }, 'btn--primario btn--piccolo')}${tasto('via-occhio-invito', 'No', { id: x.id, d: 0 }, 'btn--testo btn--piccolo')}</span></li>`).join('') + '</ul></section>';
+    h += `<section class="sezione sez-chiudibile${OCCHIO_APERTI.has('inviti') ? ' aperta' : ''}"><div class="sc-testa">${testaChiudibile('inviti', 'Inviti', O.inviti.length)}${tasto('via-occhio-inviti-via', 'Lascia cadere tutti', {}, 'btn--testo btn--piccolo')}</div>
+      <div class="sc-corpo"><ul class="lista inviti-occhio">` + O.inviti.map(x => `<li class="riga">${ico(x.tipo === 'ombra' ? 'ombra' : 'occhio')}<div class="corpo"><div class="tit">${x.tipo === 'ombra' ? `${esc(x.chi)} ha preso ${x.n} ${Number(x.n) === 1 ? 'punto' : 'punti'} Ombra` : `L'Occhio nel tiro di ${esc(x.chi)}`}</div><div class="sub">${esc(x.cosa || '')}${x.cosa ? ' · ' : ''}${dataOra(Number(x.quando) || 0)} · fuori dal combattimento?</div></div>
+      <span class="azioni azioni--strette">${tasto('via-occhio-invito', '+' + (x.tipo === 'ombra' ? x.n : 1), { id: x.id, d: x.tipo === 'ombra' ? x.n : 1 }, 'btn--primario btn--piccolo')}${tasto('via-occhio-invito', 'No', { id: x.id, d: 0 }, 'btn--testo btn--piccolo')}</span></li>`).join('') + '</ul></div></section>';
   }
   // la rivelazione: le tabelle del pacchetto (quelle di Moria a parte), il tiro e "Episodio fatto"
   const ids = P.tabelle && typeof P.tabelle === 'object' ? P.tabelle : {};
@@ -13378,10 +13813,18 @@ function sezioneOcchio() {
     ${O.prossima ? `<p class="fioco piccolo">Prossima rivelazione: ${esc((tutte.find(x => x.id === O.prossima) || {}).nome || O.prossima)}${O.prossimaModo ? ', ' + esc(O.prossimaModo) : ''}. ${tasto('via-occhio-stato', 'Togli', { k: 'prossima-via' }, 'btn--testo btn--piccolo')}</p>` : ''}
     <p class="fioco piccolo">${esc(P.moria || '')}</p>
     ${!O.rivelata && !OCCHIO_TIRO && gruppi.length ? `<div class="azioni azioni--strette"><button type="button" class="btn btn--testo btn--piccolo" data-a="via-occhio-tira" data-t="${esc(gruppi[0][1][0].id)}">Un episodio di rivelazione adesso</button></div>` : ''}</section>`;
-  // lo storico dall'ultimo azzeramento, con il modo di togliere un aumento sbagliato
-  const recenti = O.righe.filter(x => (Number(x.quando) || 0) >= O.azzerato && x.tipo !== 'ignorato').slice(-12).reverse();
-  if (recenti.length) h += `<section class="sezione"><h2>${O.azzerato ? "Dall'ultimo azzeramento" : 'Finora'}</h2><ul class="lista lista--corta">${recenti.map(x => `<li class="riga"><div class="corpo"><strong>${x.tipo === 'rivelazione' ? 'Rivelazione' : (Number(x.d) > 0 ? '+' : '−') + Math.abs(Number(x.d) || 0)}</strong> ${esc(x.motivo || '')} <span class="fioco piccolo">${dataOra(Number(x.quando) || 0)}</span></div>${x.tipo === 'aumento' ? tasto('via-occhio-togli', 'Togli', { id: x.id }, 'btn--testo btn--piccolo') : ''}</li>`).join('')}</ul></section>`;
+  // la cronologia dall'ultimo azzeramento, con il modo di togliere un aumento sbagliato. Dalla 1.3 è chiusa all'inizio
+  // (con il numero nel titolo) e da aperta la mostra tutta: prima erano solo gli ultimi 12
+  const recenti = O.righe.filter(x => (Number(x.quando) || 0) >= O.azzerato && x.tipo !== 'ignorato').reverse();
+  if (recenti.length) h += `<section class="sezione sez-chiudibile${OCCHIO_APERTI.has('cronologia') ? ' aperta' : ''}"><div class="sc-testa">${testaChiudibile('cronologia', 'Cronologia', recenti.length)}</div>
+    <div class="sc-corpo"><p class="fioco piccolo" style="margin-top:0">${O.azzerato ? "Dall'ultimo azzeramento" : 'Dall\'inizio'}, la più recente in alto.</p><ul class="lista lista--corta">${recenti.map(x => `<li class="riga"><div class="corpo"><strong>${x.tipo === 'rivelazione' ? 'Rivelazione' : x.tipo === 'ripartenza' ? 'Ripartenza' : (Number(x.d) > 0 ? '+' : '−') + Math.abs(Number(x.d) || 0)}</strong> ${esc(x.motivo || '')} <span class="fioco piccolo">${dataOra(Number(x.quando) || 0)}</span></div>${x.tipo === 'aumento' ? tasto('via-occhio-togli', 'Togli', { id: x.id }, 'btn--testo btn--piccolo') : ''}</li>`).join('')}</ul></div></section>`;
   return h;
+}
+// Il titolo di una sezione che si apre e si chiude (inviti e cronologia dell'Occhio): il nome con il numero e la freccia.
+// Il tocco non ridisegna la pagina (vedi 'via-occhio-apri')
+function testaChiudibile(k, titolo, n) {
+  const aperta = OCCHIO_APERTI.has(k);
+  return `<h2><button type="button" class="sc-tasto" data-a="via-occhio-apri" data-k="${esc(k)}" aria-expanded="${aperta ? 'true' : 'false'}">${esc(titolo)} <span class="conta">${n}</span>${ico('avanti')}</button></h2>`;
 }
 
 // =====================================================================
@@ -13517,6 +13960,34 @@ document.addEventListener('click', async e => {
     case 'demo-rimuovi':
       if (await chiedi('Rimuovere i dati di esempio?', 'Tolgo le sessioni, le voci e la mappa di esempio. I vostri dati restano.', 'Rimuovi')) rimuoviDemo();
       break;
+    // azzerare i dati di prova (1.3, solo il Master): un foglio con l'avvertimento e l'elenco di quello che toglie e di
+    // quello che resta (con i numeri di questo foglio), poi la conferma scrivendo AZZERA (doppia conferma, Master)
+    case 'prova-azzera': {
+      if (IMPOST.url && !IMPOST.master) break;
+      const C = azzeraDatiDiProva(true);
+      const eroi = personaggi().map(p => p.nome);
+      apriFoglio(`<div class="foglio-testa"><h2 class="t2">Azzerare i dati di prova?</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
+        <div class="avviso-forte" role="alert">${ico('info')}<div><strong>Attenzione: non si torna indietro.</strong> ${IMPOST.url ? 'Cambia il foglio di tutta la compagnia: gli altri telefoni lo vedono alla prossima sincronizzazione.' : 'Cambia i dati di questo dispositivo.'} Prima esporta un backup.</div></div>
+        <h3>Toglie</h3><ul class="elenco-breve">
+          <li>Il diario: ${C.sessioni} ${C.sessioni === 1 ? 'sessione' : 'sessioni'}, con eventi, gesta e citazioni</li>
+          <li>La serata aperta e i segnalibri (${C.segnalibri})</li>
+          <li>I viaggi (${C.viaggi}) con i loro passi</li>
+          <li>La Percezione dell'Occhio: aumenti e inviti (${C.occhio}), Soglia e minacce scritte</li>
+          <li>Le scene giocate (${C.scene}) con i loro passi e le buste della battaglia</li>
+          <li>I punti Compagnia spesi e i prestiti (${C.punti}), Rafforzare legami, la Fase della Compagnia</li>
+          <li>La posizione e il percorso sulla mappa; l'orologio e il calendario tornano al giorno 1 (la data di partenza resta)</li>
+          <li>Il tesoro (${C.tesori}), le missioni (${C.missioni}), i rapporti (${C.rapporti})</li>
+          <li>Nelle voci, le righe delle sessioni (${C.storie} ${C.storie === 1 ? 'voce' : 'voci'})</li>
+          <li>Gli eroi${eroi.length ? ' (' + esc(eroi.join(', ')) + ')' : ''} tornano come appena creati: Resistenza e Speranza piene, niente Ombra, Cicatrici, Fatica e ferite, punti Abilità e Avventura a zero</li></ul>
+        <h3>Resta</h3><ul class="elenco-breve">
+          <li>Il pacchetto: regole, tabelle, scene preparate, voci, mappe, copertina</li>
+          <li>Le schede degli eroi, il patrono, il rifugio, i focus</li>
+          <li>Regole della casa, Prima campagna, Regia, dicerie, date, note private e le impostazioni di ogni telefono</li>
+          <li>Le voci scritte durante le prove: quelle che non servono si eliminano a mano dal wiki</li></ul>
+        <form data-a="prova-azzera-ok"><label class="campo"><span>Per confermare scrivi AZZERA</span><input name="parola" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <div class="foglio-piede"><button type="button" class="btn" data-a="backup-esporta">${ico('esporta')}Backup</button><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--pericolo" type="submit">${ico('elimina')}Azzera</button></div></form>`);
+      break;
+    }
     case 'backup-esporta': {
       const blob = new Blob([JSON.stringify({ app: 'unico-anello', versione: VERSIONE, creato: new Date().toISOString(), db: DB }, null, 1)], { type: 'application/json' });
       const link = document.createElement('a');
@@ -13714,6 +14185,19 @@ document.addEventListener('submit', e => {
     case 'righello-tara-salva': salvaTaraScala(f); break;
     case 'mappa-crea': creaMappa(f); break;
     case 'pacchetto-importa': importaPacchetto(f); break;
+    case 'prova-azzera-ok': {
+      // la seconda conferma: la parola scritta (vedi 'prova-azzera'); poi il foglio con l'esito, ben visibile
+      if (IMPOST.url && !IMPOST.master) break;
+      if (String((f.querySelector('[name="parola"]') || {}).value || '').trim().toUpperCase() !== 'AZZERA') { avviso('Per confermare scrivi AZZERA'); break; }
+      const C = azzeraDatiDiProva(false);
+      salvaLocaleSubito();
+      if (IMPOST.url) sincronizza();
+      apriFoglio(`<div class="foglio-testa"><h2 class="t2">Dati di prova azzerati</h2></div>
+        <p class="esito-viaggio riuscito">${ico('check')}<span>Il foglio è pronto per la prima sessione: ${C.righe} ${C.righe === 1 ? 'riga tolta o rimessa' : 'righe tolte o rimesse'} a posto.${IMPOST.url ? ' Gli altri telefoni lo vedono alla prossima sincronizzazione.' : ''}</span></p>
+        <div class="foglio-piede"><button type="button" class="btn btn--primario" data-a="chiudi">Ho capito</button></div>`);
+      render();
+      break;
+    }
     case 'mappa-rinomina-salva': {
       const nome = f.querySelector('[name="nome"]').value.trim();
       const m = DB.mappe[MAPPA.id];

@@ -8,7 +8,7 @@
    Quando pubblichi una versione nuova dell'app puoi cambiare CACHE (es. 'unico-anello-v2')
    per forzare l'aggiornamento su tutti i telefoni. */
 const PREFISSO = 'unico-anello-';
-const CACHE = PREFISSO + 'v3';   // v2 = 1.1, tema Porte di Durin; v3 = 1.2
+const CACHE = PREFISSO + 'v4';   // v2 = 1.1, tema Porte di Durin; v3 = 1.2; v4 = 1.3
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maschera-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
