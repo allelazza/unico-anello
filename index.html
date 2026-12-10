@@ -790,6 +790,9 @@ button.ab-tira:hover { background: rgba(var(--avorio-rgb), .05); }
 fieldset.pezzo { border: 1px solid rgba(var(--avorio-rgb), .1); border-radius: 14px; padding: 10px 12px 4px; margin: 0 0 10px; }
 /* le prove e le decisioni di una scena preparata a mano (1.3): il titolo piccolo sul bordo */
 fieldset.pezzo > legend { padding: 0 6px; font-size: 13px; color: var(--brina); }
+/* 1.5: la ricerca scritta sopra la tendina degli avversari (gruppi dello scontro preparato, Aggiungi un nemico) */
+.cerca--avversario { margin-bottom: 8px; }
+.cerca--avversario input { padding-top: 9px; padding-bottom: 9px; }
 .pillole--colonna { flex-direction: column; }
 .pillole--colonna span { display: block; text-align: left; }
 .pillole--dado { gap: 6px; }
@@ -1274,6 +1277,16 @@ ul.gesta li::before { content: ''; position: absolute; left: 4px; top: 5px; widt
 .tab-regia { margin-top: 10px; padding: 10px 12px; }
 .tab-regia .tb-titolo { font: 400 19px/1.2 var(--f-titolo); }
 .tab-regia .tb-titolo .fioco { font-family: var(--f-testo); margin-left: 4px; }
+/* 1.5: il generatore della Regia (le camere di Moria): il riquadro sopra la tabella, un pezzo per riga con "Ritira" a destra */
+.tab-generatore { margin-top: 10px; padding: 10px 12px; border-color: rgba(var(--oro-rgb), .35); }
+.tab-generatore .tb-titolo { font: 400 19px/1.2 var(--f-titolo); }
+.tab-generatore .tb-titolo .fioco { font-family: var(--f-testo); margin-left: 4px; }
+.pezzi-generatore { list-style: none; margin: 8px 0 4px; padding: 0; }
+.pezzi-generatore li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; padding: 7px 0; border-top: 1px solid rgba(var(--avorio-rgb), .07); }
+.pezzi-generatore li > :not(button) { grid-column: 1; }
+.pezzi-generatore li > button { grid-column: 2; grid-row: 1; align-self: start; }
+.pezzi-generatore .pg-titolo { color: var(--oro-2); }
+.pezzi-generatore p { margin: 3px 0 0; }
 .tab-regia .azioni--strette { margin-top: 4px; }
 .tab-regia .btn--testo { padding-left: 0; }
 /* le tabelle della Regia (1.2): i gruppi come pillole, le tabelle del gruppo come schede sottolineate, una tabella
@@ -1439,6 +1452,27 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .mappa.con-righello .palco { cursor: crosshair; }
 /* il filtro dei livelli sta in basso a sinistra, sopra la bussola: in alto si scontrava con la pillola dell'ora
    (con la stagione è più larga) e con i banner del cartografo e del righello; lì sotto è anche più comodo per il pollice */
+/* 1.5: Pianta · Sezione · Rilievo, sulle mappe con il rilievo (Moria). Si parte sempre dal piatto. Sul telefono l'ora
+   della compagnia scende di una riga per lasciargli posto; con il banner del cartografo o del righello i tasti si
+   tolgono (stanno nello stesso punto) */
+.viste-mappa { position: absolute; top: 62px; left: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 999px; }
+.viste-mappa button { appearance: none; border: 0; background: none; color: var(--brina); font: 500 15px/1 var(--f-testo); min-height: 36px; padding: 0 13px; border-radius: 999px; cursor: pointer; }
+.viste-mappa button.on { background: rgba(var(--lanterna-rgb), .16); color: var(--lanterna); box-shadow: inset 0 0 0 1px rgba(var(--lanterna-rgb), .55); }
+.banner-carto:not([hidden]) ~ .viste-mappa { display: none; }
+@media (max-width: 700px) { .mappa.con-viste .ora-mappa { top: 108px; } }
+/* il rilievo: la sua tela al posto della mappa piatta, dei segnaposto e delle tracce; niente righello né "Aggiungi un
+   luogo" (lavorano sull'immagine piatta). La bussola gira con la scena */
+.mappa:not(.in-rilievo) .tela-rilievo { display: none; }
+.tela-rilievo { background: radial-gradient(120% 85% at 50% 45%, #1B2529, var(--abisso)); }
+.mappa.in-rilievo #mappa-tela, .mappa.in-rilievo .vignetta, .mappa.in-rilievo .strato, .mappa.in-rilievo .mappa-aggiungi, .mappa.in-rilievo .mappa-lato [data-a=righello] { display: none; }
+.leg-paletto { position: relative; width: 14px; height: 30px; }
+.leg-paletto::before { content: ''; position: absolute; left: 6px; top: 10px; width: 2px; height: 18px; background: rgba(var(--avorio-rgb), .75); }
+.leg-paletto::after { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--segno); box-shadow: 0 0 0 1.5px var(--abisso); }
+.leg-anello--tratto { border-style: dashed; background: rgba(var(--notte-rgb), .6); box-shadow: none; }
+.leg-vetro { width: 32px; height: 16px; border: 1px solid rgba(var(--lanterna-rgb), .6); background: rgba(var(--lanterna-rgb), .12); transform: skewX(-30deg); }
+.leg-via--rilievo path { stroke-dasharray: none; stroke: var(--segno-2); }
+/* il rilievo in proiezione: si gira trascinando con il mouse */
+.pr-rilievo canvas { display: block; width: 100%; height: min(62vh, 640px); border-radius: 14px; background: radial-gradient(120% 85% at 50% 45%, #1B2529, var(--abisso)); touch-action: none; cursor: grab; }
 .filtro-zona { position: absolute; left: 10px; bottom: 96px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 14px; pointer-events: auto; transition: opacity .2s; }
 .mappa.scheda-aperta .filtro-zona { opacity: 0; pointer-events: none; }
 .filtro-zona select { background: transparent; color: var(--avorio); border: 0; font: inherit; font-size: 15px; max-width: 46vw; }
@@ -1722,6 +1756,24 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 .lista--attacchi > li { padding: 8px 0; border-bottom: 1px solid rgba(var(--avorio-rgb), .07); }
 .cronaca-scontro li { margin: 2px 0; }
 .avv-capacita--usa .pillole { margin-top: 6px; }
+/* 1.5: il foglio del nemico a quattro schede (Scheda, Attacca, Posizione, Giocatori): il nome con il codice e le schede
+   restano in cima mentre il foglio scorre, come le schede della scheda dell'eroe */
+.testa-nemico { position: sticky; top: -8px; z-index: 3; margin: -6px -6px 12px; padding: 6px 6px 8px; background: var(--ardesia); }
+.testa-nemico .foglio-testa { margin-bottom: 8px; }
+.schede-nemico { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; }
+.schede-nemico button { flex-direction: column; justify-content: center; gap: 3px; padding: 7px 2px 6px; font-size: min(12.5px, 3.2vw); min-width: 0; }
+.schede-nemico button .i { width: 18px; height: 18px; }
+@media (min-width: 600px) { .schede-nemico button { flex-direction: row; gap: 6px; font-size: 14.5px; padding: 8px 6px; } }
+.pannello-nemico > .t3:first-child, .pannello-nemico > .avv-scheda:first-child { margin-top: 0; }
+/* i contatori compatti: una riga ciascuno, con i − e + in colonna; la Resistenza ha anche "Togli N" */
+.contatori--compatti { gap: 4px; }
+.contatori--compatti .contatore { display: grid; grid-template-columns: minmax(0, 1fr) auto 34px 34px 104px; gap: 6px; min-height: 40px; }
+.contatori--compatti .contatore > span { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contatori--compatti .contatore strong { min-width: 0; font-size: 19px; }
+.contatori--compatti .btn-icona { width: 34px; height: 34px; }
+.contatore-togli { display: flex; gap: 4px; margin: 0; }
+.contatore-togli input { width: 46px; min-width: 0; padding: 6px 4px; text-align: center; }
+.contatore-togli .btn { padding-left: 9px; padding-right: 9px; }
 /* in proiezione: la ruota grande a sinistra, il resto a destra */
 @media (min-width: 900px) {
   .proiezione .scontro { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 36px; align-items: start; }
@@ -1776,7 +1828,7 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.4';
+const VERSIONE = '1.5';
 // Code.gs: Unico Anello vuole la 4, quella che non manda ai giocatori nemmeno l'id delle righe nate segrete
 // (il pacchetto del Master ha luoghi e scene segreti con id parlanti). Con uno script più vecchio l'app avvisa
 // "Lo script del foglio è vecchio" e tiene in coda le modifiche della tabella commercio (il tesoro)
@@ -2846,6 +2898,9 @@ function apriFoglio(html) {
   const f = document.querySelector('.foglio');
   f.innerHTML = '<div class="maniglia"></div>' + html;
   f.scrollTop = 0;
+  // 1.5: il segno del nemico aperto (e della sua scheda) lo rimette foglioNemicoScontro: un altro foglio lo toglie, così
+  // un tocco sulla ruota non riapre il nemico sopra un foglio diverso
+  delete f.dataset.nemico; delete f.dataset.scheda;
   f.classList.add('aperto');
   document.querySelector('.velo').classList.add('aperto');
   const primo = f.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]), textarea');
@@ -3068,6 +3123,8 @@ function render() {
   document.querySelector('.barra-top .marchio').innerHTML = ico('anello') + '<span>' + esc(cfg('campagna', 'Unico Anello')) + '</span>';
   document.title = cfg('campagna', 'Unico Anello');
   clearInterval(TIMER_VISTA);
+  // 1.5: uscendo dalla mappa il rilievo si chiude: tornando si riparte dalla vista piatta (scelta del Master)
+  if (!inMappa && RILIEVO.attivo) rilievoImposta(false);
   if (inMappa) {
     // ?righello=viaggio: il modulo del viaggio aspetta una misura (Stasera → Viaggio, "Misura sulla mappa")
     mappaApri(r.a || null, r.q.get('luogo')).then(() => { if (r.q.get('righello') === 'viaggio' && RIGHELLO.perViaggio && !RIGHELLO.attivo) impostaRighello(true); });
@@ -3131,6 +3188,7 @@ function dopoRender(r) {
     if (ser && !ser.fine) aggiornaCronometro(ser);
   }
   if (r.vista === 'wiki' && r.q.get('q')) filtraWiki(r.q.get('q'));
+  if (r.vista === 'proiezione') rilievoProiezione();   // 1.5: il rilievo di Moria, se la compagnia è lì
   // nella revisione dell'import le righe da scrivere (fatti, gesta, frasi di stasera) sono alte quanto il testo
   if (r.vista === 'importa') document.querySelectorAll('#vista textarea.breve').forEach(altezzaTesto);
   // la scheda Serata di Stasera è lo stesso cruscotto: anche lì il cronometro corre
@@ -4051,6 +4109,12 @@ function vistaProiezione() {
     h += `<section class="sezione viaggio-testa"><h2>${ico('viaggio')}${esc(nomeDi(v.da) || v.daNome || '?')} → ${esc(nomeDi(v.a) || v.aNome || '?')}</h2>
       <div class="barra-viaggio" style="--pieno:${pct}%"><span></span></div><p class="viaggio-conto">${D.fatto} su ${esc(quanto(D.distanza, moria))}${D.arrivo ? ' · arrivati' : ' · ne mancano ' + esc(quanto(D.rimasti, moria))}</p>${adesso ? `<h3>${adesso}</h3>` : ''}</section>`;
   } else h += `<section class="sezione"><h2>${esc(cfg('campagna', 'Unico Anello'))}</h2><p class="fioco">Nessuna scena e nessun viaggio in corso.</p></section>`;
+  // 1.5: il rilievo della mappa dove si trova la compagnia (Moria), solo con quello che vedono tutti. Lo disegna
+  // rilievoProiezione, da dopoRender; con il mouse si gira e si avvicina
+  const pos = posizioneGruppo();
+  const mr = pos ? elenco('mappe', m => !m.segreto && m.rilievo && typeof m.rilievo === 'object' && Array.isArray(m.riquadri) && m.riquadri.length >= 2)
+    .find(m => { const a = antenatoSuMappa(pos, m.id); return a && !a.segreto; }) : null;
+  if (mr) h += `<section class="sezione pr-rilievo"><h2>${ico('mappa')}${esc(mr.nome || 'Rilievo')}</h2><canvas id="pr-rilievo" data-mappa="${esc(mr.id)}" role="img" aria-label="${esc((mr.nome || 'La mappa') + ' in rilievo, con la compagnia')}"></canvas></section>`;
   // gli eroi, sempre: Resistenza, Speranza, Ombra e Fatica (le schede le vedono tutti)
   const eroi = personaggi().filter(p => p.stato !== 'morto' && datiScheda(p).pronta);
   if (eroi.length) h += `<section class="sezione"><div class="pr-eroi">${eroi.map(p => { const S = datiScheda(p); return `<div class="pr-eroe"><strong>${esc(p.nome)}</strong><div class="chips"><span class="chip">Resistenza ${S.resistenza}/${S.resistenzaMax}</span><span class="chip">Speranza ${S.speranza}/${S.speranzaMax}</span>${S.ombra ? `<span class="chip chip--ombra">Ombra ${S.ombra}</span>` : ''}${S.fatica ? `<span class="chip chip--fatica">Fatica ${S.fatica}</span>` : ''}${S.condizioni.map(c => `<span class="chip chip--${c.cl}">${esc(c.nome)}</span>`).join('')}</div></div>`; }).join('')}</div></section>`;
@@ -4503,6 +4567,7 @@ function mappaMonta() {
   cont.innerHTML = `<div class="mappa" id="mappa">
     <div class="palco" id="palco">
       <canvas class="tela" id="mappa-tela" aria-hidden="true"></canvas>
+      <canvas class="tela tela-rilievo" id="rilievo-tela" aria-hidden="true"></canvas>
       <div class="vignetta"></div>
       <svg class="strato tracce" id="tracce" aria-hidden="true"><path class="via-ombra"/><path class="via"/><g></g><path class="viaggio-resto"/><path class="viaggio-fatto"/><g class="viaggio-eventi"></g><path class="righello"/><g class="righello-punti"></g></svg>
       <div class="strato strato-pin" id="strato-pin"></div>
@@ -4517,6 +4582,7 @@ function mappaMonta() {
       <div class="menu-mappa vetro" id="menu-mappa" hidden></div>
       <div class="banner-carto vetro" id="banner-carto" hidden></div>
       <div class="banner-carto banner-righello vetro" id="banner-righello" hidden></div>
+      <div class="viste-mappa vetro" id="viste-mappa" role="group" aria-label="Pianta, sezione o rilievo" hidden></div>
       <div class="filtro-zona vetro" id="filtro-zona" hidden></div>
       <div class="mappa-vuota" id="mappa-vuota" hidden></div>
       <button class="btn btn--primario mappa-aggiungi" data-a="carto-uno">${ico('segnaposto')}Aggiungi un luogo</button>
@@ -4543,7 +4609,7 @@ function mappaMonta() {
   mappaGesti(palco);
   document.getElementById('mappa-cerca').addEventListener('input', e => mappaCerca(e.target.value));
   document.getElementById('mappa-cerca').addEventListener('blur', () => setTimeout(() => { document.getElementById('risultati').hidden = true; }, 200));
-  window.addEventListener('resize', () => { if (!document.getElementById('vista-mappa').classList.contains('vis')) return; mappaMisura(true); mappaRichiedi(); });
+  window.addEventListener('resize', () => { if (!document.getElementById('vista-mappa').classList.contains('vis')) return; mappaMisura(true); mappaRichiedi(); rilievoRichiedi(); });
   // quando i caratteri sono pronti rimisuro i nomi (servono per non farli sovrapporre)
   if (document.fonts) document.fonts.ready.then(() => { MAPPA.sporca = true; if (document.getElementById('vista-mappa').classList.contains('vis')) mappaApri(MAPPA.id); });
 }
@@ -4810,7 +4876,7 @@ async function mappaApri(mapId, luogoFocus) {
   if (!mapId || !DB.mappe[mapId] || !visibile(DB.mappe[mapId])) mapId = mappaPrincipale();
   const cambiata = mapId !== MAPPA.id;
   if (cambiata && MAPPA.id && MAPPA.caricata) salvaVista();
-  if (cambiata) { MAPPA.caricata = false; mappaSeleziona(null); document.getElementById('menu-mappa').hidden = true; }
+  if (cambiata) { MAPPA.caricata = false; mappaSeleziona(null); document.getElementById('menu-mappa').hidden = true; if (RILIEVO.attivo) rilievoImposta(false); MAPPA.vistaScelta = 0; MAPPA.vistaCentro = null; }
   MAPPA.id = mapId;
   mappaBriciole();
   // in alto a destra l'ora della compagnia e la stagione (si tocca per andare a Stasera → Tempo)
@@ -4876,6 +4942,10 @@ async function mappaApri(mapId, luogoFocus) {
     if (MAPPA.gruppoEl2) MAPPA.gruppoEl2.hidden = !(MAPPA.viaggio ? MAPPA.viaggio.pts2 : MAPPA.gruppoPin2);
   }
   mappaDisegna();
+  // i tasti Pianta · Sezione · Rilievo (1.5) e, se si sta guardando il rilievo, la scena rifatta con i dati nuovi
+  // (mappaApri torna a girare a ogni sincronizzazione)
+  mappaViste();
+  if (RILIEVO.attivo) { RILIEVO.scena = null; rilievoRichiedi(); }
 
   if (idFocus) {
     const pin = antenatoSuMappa(idFocus, mapId);
@@ -4910,6 +4980,8 @@ function mappaMisura(mantieniCentro) {
   MAPPA.dpr = Math.min(2, window.devicePixelRatio || 1);
   const cw = Math.round(MAPPA.W * MAPPA.dpr), ch = Math.round(MAPPA.H * MAPPA.dpr);
   if (tela && (tela.width !== cw || tela.height !== ch)) { tela.width = cw; tela.height = ch; }
+  const ril = document.getElementById('rilievo-tela');
+  if (ril && (ril.width !== cw || ril.height !== ch)) { ril.width = cw; ril.height = ch; }
   if (!MAPPA.w || !MAPPA.W) return;
   const contieni = Math.min(MAPPA.W / MAPPA.w, MAPPA.H / MAPPA.h);
   const copri = Math.max(MAPPA.W / MAPPA.w, MAPPA.H / MAPPA.h);
@@ -5056,6 +5128,7 @@ function mappaCostruisciPin() {
 
 function mappaDisegna() {
   MAPPA.raf = 0;
+  if (RILIEVO.attivo) return;   // 1.5: si vede il rilievo, la mappa piatta aspetta
   const { s, tx, ty, w, h } = MAPPA;
   const tela = document.getElementById('mappa-tela');
   const g = tela.getContext('2d');
@@ -5173,6 +5246,16 @@ function mappaDisegna() {
   svg.querySelector('.viaggio-resto').setAttribute('d', restoD);
   svg.querySelector('.viaggio-eventi').innerHTML = eventiSvg;
   disegnaRighello(svg);
+  // 1.5: sulle mappe con il rilievo il tasto acceso (Pianta o Sezione) è quello scelto con un tocco finché la sua vista
+  // sta tutta nello schermo (sul telefono Moria sta intera e "Vai a" non può avvicinarla), altrimenti quello della
+  // vista che sta al centro
+  const mv = DB.mappe[MAPPA.id];
+  if (mv && mv.rilievo && w && Array.isArray(mv.riquadri)) {
+    const rs = mv.riquadri[MAPPA.vistaScelta || 0];
+    const intera = rs && tx + Number(rs.x) * w * s >= -2 && ty + Number(rs.y) * h * s >= -2 && tx + (Number(rs.x) + Number(rs.w)) * w * s <= MAPPA.W + 2 && ty + (Number(rs.y) + Number(rs.h)) * h * s <= MAPPA.H + 2;
+    const vc = intera ? MAPPA.vistaScelta || 0 : vistaDi(mv, (MAPPA.W / 2 - tx) / s / w, (MAPPA.H / 2 - ty) / s / h);
+    if (vc !== MAPPA.vistaCentro) { MAPPA.vistaCentro = vc; mappaViste(); }
+  }
 }
 
 // Curva che passa per tutti i punti (Catmull-Rom convertita in Bézier)
@@ -5202,6 +5285,16 @@ function mappaGesti(palco) {
     MAPPA.puntatori.set(e.pointerId, { x: e.clientX, y: e.clientY });
     cancelAnimationFrame(MAPPA.anim); MAPPA.anim = 0;
     document.getElementById('menu-mappa').hidden = true;
+    // 1.5: nel rilievo un dito gira e inclina, due dita avvicinano e spostano (vedi pointermove)
+    if (RILIEVO.attivo) {
+      const loc = locale(e);
+      if (MAPPA.puntatori.size === 1) RILIEVO.gesto = { tipo: 'gira', inizio: loc, ultimo: loc, mosso: false };
+      else if (MAPPA.puntatori.size === 2) {
+        const [a, b] = [...MAPPA.puntatori.values()], r = palco.getBoundingClientRect();
+        RILIEVO.gesto = { tipo: 'pinch', d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), m: { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }, mosso: true };
+      }
+      return;
+    }
     if (MAPPA.puntatori.size === 1) {
       const loc = locale(e);
       const pinEl = e.target.closest('.pin');
@@ -5221,6 +5314,27 @@ function mappaGesti(palco) {
   palco.addEventListener('pointermove', e => {
     if (!MAPPA.puntatori.has(e.pointerId)) return;
     MAPPA.puntatori.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (RILIEVO.attivo) {
+      const rg = RILIEVO.gesto, V = RILIEVO.V;
+      if (!rg || !V) return;
+      if (rg.tipo === 'pinch') {
+        if (MAPPA.puntatori.size < 2) return;
+        const [a, b] = [...MAPPA.puntatori.values()], r = palco.getBoundingClientRect();
+        const m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }, d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
+        rilievoMuovi(m.x - rg.m.x, m.y - rg.m.y, d / rg.d, m.x, m.y);
+        rg.m = m; rg.d = d;
+        return;
+      }
+      const loc = locale(e);
+      if (!rg.mosso && Math.hypot(loc.x - rg.inizio.x, loc.y - rg.inizio.y) > 7) { rg.mosso = true; palco.classList.add('trascina'); }
+      if (!rg.mosso) return;
+      // a destra la scena gira come un tavolo che si spinge a destra; in giù si guarda più dall'alto
+      V.yaw -= (loc.x - rg.ultimo.x) * .45;
+      V.pitch = clamp(V.pitch + (loc.y - rg.ultimo.y) * .35, 10, 80);
+      rg.ultimo = loc;
+      rilievoRichiedi();
+      return;
+    }
     const g = MAPPA.gesto;
     if (!g) return;
     if (g.tipo === 'pinch') {
@@ -5257,6 +5371,25 @@ function mappaGesti(palco) {
     if (!MAPPA.puntatori.has(e.pointerId)) return;
     MAPPA.puntatori.delete(e.pointerId);
     palco.classList.remove('trascina');
+    if (RILIEVO.attivo) {
+      const rg = RILIEVO.gesto;
+      // finito il pizzico, il dito che resta continua a girare
+      if (rg && rg.tipo === 'pinch') {
+        const [rest] = [...MAPPA.puntatori.values()], r = palco.getBoundingClientRect();
+        RILIEVO.gesto = rest ? { tipo: 'gira', inizio: { x: rest.x - r.left, y: rest.y - r.top }, ultimo: { x: rest.x - r.left, y: rest.y - r.top }, mosso: true } : null;
+        return;
+      }
+      if (MAPPA.puntatori.size) return;
+      RILIEVO.gesto = null;
+      if (!rg || rg.mosso || e.type === 'pointercancel') return;
+      // un tocco: il segno più vicino (entro 24 px) apre la scheda del luogo, come sulla mappa piatta; fuori dai segni
+      // la scheda si chiude
+      const loc = locale(e);
+      const vicino = RILIEVO.segni.reduce((m, q) => { const d = Math.hypot(q.x - loc.x, q.y - loc.y); return d < 24 && (!m || d < m.d) ? { id: q.id, d } : m; }, null);
+      if (vicino) mappaSeleziona(vicino.id, false);
+      else if (MAPPA.sel) mappaSeleziona(null);
+      return;
+    }
     const g = MAPPA.gesto;
     if (!g) return;
     if (g.tipo === 'pinch') {
@@ -5322,6 +5455,7 @@ function mappaGesti(palco) {
   palco.addEventListener('pointercancel', fine);
   palco.addEventListener('wheel', e => {
     e.preventDefault();
+    if (RILIEVO.attivo) { const loc = locale(e); rilievoMuovi(0, 0, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), loc.x, loc.y); return; }
     cancelAnimationFrame(MAPPA.anim); MAPPA.anim = 0;
     mappaZoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), locale(e), true);
   }, { passive: false });
@@ -5414,6 +5548,7 @@ function mappaSeleziona(id, vola, punto) {
     scheda.classList.remove('aperta');
     cont.classList.remove('scheda-aperta');
     mappaRichiedi();
+    rilievoRichiedi();
     return;
   }
   scheda.innerHTML = mappaSchedaHTML(id);
@@ -5421,11 +5556,26 @@ function mappaSeleziona(id, vola, punto) {
   scheda.classList.add('aperta');
   cont.classList.add('scheda-aperta');
   if (location.hash.indexOf('#/mappa') === 0) history.replaceState(null, '', '#/mappa/' + encodeURIComponent(MAPPA.id) + '?luogo=' + encodeURIComponent(id));
+  if (RILIEVO.attivo) {
+    // 1.5: nel rilievo il luogo cercato (o quello della compagnia) va al centro; sul telefono la scheda copre la metà
+    // bassa, sul PC la destra: il segno si sposta dove resta libero
+    const S = RILIEVO.scena, V = RILIEVO.V, o = RILIEVO.ultimo, l = S ? S.luoghi.find(x => x.v.id === id) : null;
+    if (vola && l && V) V.T = Object.assign({}, V.T || S.C, l.pianta ? { x: l.pianta.X, z: l.pianta.Z } : { x: l.sezione.X, z: S.zN });
+    const q = !vola && RILIEVO.segni.find(x => x.id === id), largo = window.innerWidth >= 900;
+    if (o && (vola || q)) {
+      const y = vola ? o.Hc / 2 : q.y, x = vola ? o.Wc / 2 : q.x;
+      if (!largo && y > o.Hc * .45) rilievoMuovi(0, o.Hc * .27 - y, 1);
+      else if (largo && x > o.Wc - 420) rilievoMuovi((o.Wc - 404) / 2 - x, 0, 1);
+    }
+    rilievoRichiedi();
+    return;
+  }
   if (vola) mappaVola(id, undefined, punto); else mappaRichiedi();
 }
 
 // Legenda della mappa: simboli dei luoghi, stati dei segnaposto, distanze e livelli
 function apriLegendaMappa() {
+  const mr = DB.mappe[MAPPA.id], ril = mr && mr.rilievo && typeof mr.rilievo === 'object' ? mr.rilievo : null;   // 1.5
   const med = (icona, classe) => `<span class="leg-segno"><span class="leg-med ${classe || ''}">${ico(icona)}</span></span>`;
   const righe = [
     [med('locanda'), 'Luogo visitato', 'Ci siete stati: il bordo è pieno.'],
@@ -5444,7 +5594,15 @@ function apriLegendaMappa() {
     <section class="legenda-sez"><h3 class="t3">I simboli dei luoghi</h3><div class="griglia-simboli">${simboli}</div></section>
     <section class="legenda-sez"><h3 class="t3">Distanze, zone e livelli</h3><p class="fioco" style="margin:6px 0 0">Con il righello misurate le distanze: sulla mappa dell'Eriador in esagoni (si conta l'esagono di arrivo, non quello di partenza), a Moria in chilometri, con le vie tortuose che allungano il cammino (Moria p.36).</p>
       <p class="fioco" style="margin:6px 0 0">Sulle mappe divise in zone, come Moria, il menù <strong>Zone</strong> in basso a sinistra accende una zona alla volta, con i nomi della legenda della mappa: i suoi luoghi restano accesi, gli altri si attenuano, e il numero dice quanti luoghi ci sono. Il livello di un luogo sta nella sua scheda, quando il manuale lo dice: i Livelli sopra il Cancello Orientale, gli Abissi sotto (Moria p.71).</p>
-      <p class="fioco" style="margin:6px 0 0">Sulla mappa di Moria la pianta e la sezione stanno nella stessa immagine, con la stessa scala da est a ovest: un luogo può avere un segnaposto in tutte e due. La lanterna della compagnia e il percorso compaiono in tutte e due le viste; le distanze si misurano nella stessa vista.</p></section>`);
+      <p class="fioco" style="margin:6px 0 0">Sulla mappa di Moria la pianta e la sezione stanno nella stessa immagine, con la stessa scala da est a ovest: un luogo può avere un segnaposto in tutte e due. La lanterna della compagnia e il percorso compaiono in tutte e due le viste; le distanze si misurano nella stessa vista.</p></section>
+    ${ril ? `<section class="legenda-sez"><h3 class="t3">Il rilievo</h3>
+      <p class="fioco" style="margin:6px 0 0">Il tasto <strong>Rilievo</strong>, in alto, mette la pianta a terra e la sezione in piedi come una parete. Un dito gira la scena (a destra e a sinistra) e la inclina (in su e in giù), due dita la avvicinano e la spostano; un tocco su un segno apre la scheda del luogo. <strong>Pianta</strong> o <strong>Sezione</strong> riportano alla mappa piatta, da cui si riparte sempre.</p>
+      <ul class="legenda">${[
+        ['<span class="leg-segno"><span class="leg-paletto"></span></span>', 'Un luogo su un paletto', 'Ha il punto in pianta e quello in sezione: sta dove dice la pianta, all\'altezza che dice la sezione. Pieno se ci siete stati.'],
+        ['<span class="leg-segno"><span class="leg-anello leg-anello--tratto"></span></span>', 'Un punto solo', 'Il luogo è segnato solo in pianta (a terra) o solo in sezione (sulla parete). Il Master può segnare l\'altro punto con il cartografo.'],
+        ['<span class="leg-segno"><span class="leg-vetro"></span></span>', esc(ril.piano || 'Il piano'), `Il vetro all'altezza ${ril.luogo && DB.voci[ril.luogo] ? 'di ' + esc(nomeDi(ril.luogo)) : 'di riferimento'}${ril.sopra && ril.sotto ? ': sopra ' + esc(ril.sopra) + ', sotto ' + esc(ril.sotto) : ''}${ril.fonte ? ' (' + esc(ril.fonte) + ')' : ''}.`],
+        ['<span class="leg-segno"><svg class="leg-via leg-via--rilievo" viewBox="0 0 40 10" aria-hidden="true"><path d="M2 7 L14 3 L26 6 L38 2"/></svg></span>', 'Il percorso che sale e scende', 'Dove una tappa ha un punto solo, la misura che manca viene dalle tappe vicine: quel tratto è tratteggiato.']
+      ].map(([segno, x, d]) => `<li>${segno}<div><strong>${x}</strong><span class="fioco">${d}</span></div></li>`).join('')}</ul></section>` : ''}`);
 }
 
 function mappaSchedaHTML(id) {
@@ -5572,6 +5730,8 @@ function mappaMenu() {
 
 function mappaVuota(tipo, m) {
   const el = document.getElementById('mappa-vuota');
+  if (RILIEVO.attivo) rilievoImposta(false);
+  document.getElementById('viste-mappa').hidden = true;
   document.getElementById('strato-pin').replaceChildren();
   MAPPA.livelli = null; MAPPA.etichette = [];
   MAPPA.pins = []; MAPPA.ordinati = []; MAPPA.traccia = [];
@@ -5869,6 +6029,371 @@ function salvaTaraScala(f) {
   chiudiFoglio();
   avviso('Scala salvata');
   aggiornaRighello();
+}
+
+// ---------------------------------------------------------------------
+// IL RILIEVO (1.5). Sulle mappe con la pianta e la sezione nella stessa immagine (Moria) e il campo "rilievo"
+// { piano, luogo, sopra, sotto, fonte } c'è una terza vista, in tre dimensioni: la pianta a terra, la sezione come
+// parete in piedi sul bordo nord (stesso asse est-ovest, stessa scala), i luoghi con i due punti su un paletto alla
+// loro altezza, il vetro del piano di riferimento (a Moria il Primo Livello, all'altezza del Cancello Orientale:
+// sopra i Livelli, sotto gli Abissi, Moria p.71), "Siete qui" e il percorso della serata che sale e scende.
+// Canvas 2D e proiezione ortogonale, niente WebGL né librerie: in ortogonale una figura piana resta una figura
+// piana, quindi le due immagini si disegnano con setTransform e basta.
+// Il mondo è in pixel dell'immagine intera: X da ovest a est (la x dell'immagine), Z da nord a sud (la y della
+// pianta), Y in su dal fondo della sezione. Aprendo la mappa si parte sempre dalla vista piatta (scelta del Master):
+// al rilievo si arriva con il tasto Rilievo, e uscendo dalla mappa si torna al piatto.
+// ---------------------------------------------------------------------
+// V = la vista: yaw e pitch in gradi, z lo zoom (1 = tutta la scena), T il punto del mondo al centro dello schermo.
+// ultimo = i conti dell'ultimo disegno (scala e direzioni), che servono ai gesti; segni = i segni toccabili a schermo.
+// pr = la stessa cosa per la proiezione dal PC
+const RILIEVO = { attivo: false, V: null, scena: null, segni: [], ultimo: null, raf: 0, gesto: null, immagini: new WeakMap(), pr: { V: null } };
+const RILIEVO_PARTENZA = { yaw: 40, pitch: 42 };   // da sud-est e un po' dall'alto, come nello schizzo approvato
+
+// I tasti Pianta · Sezione · Rilievo, sulle mappe che hanno il rilievo. Nel piatto è acceso quello della vista che sta
+// al centro dello schermo (MAPPA.vistaCentro, aggiornato in mappaDisegna)
+function mappaViste() {
+  const el = document.getElementById('viste-mappa'), m = DB.mappe[MAPPA.id];
+  if (!el) return;
+  const q = m && Array.isArray(m.riquadri) ? m.riquadri : [];
+  const si = !!(m && m.rilievo && typeof m.rilievo === 'object' && q.length >= 2 && MAPPA.livelli);
+  el.hidden = !si;
+  document.getElementById('mappa').classList.toggle('con-viste', si);
+  if (!si) return;
+  const acceso = RILIEVO.attivo ? 'rilievo' : String(MAPPA.vistaCentro || 0);
+  const nome = i => { const n = nomeVista(m, i); return n.charAt(0).toUpperCase() + n.slice(1); };
+  el.innerHTML = [['0', nome(0)], ['1', nome(1)], ['rilievo', 'Rilievo']].map(([k, t]) =>
+    `<button type="button" data-a="mappa-vista" data-k="${k}" class="${k === acceso ? 'on' : ''}" aria-pressed="${k === acceso ? 'true' : 'false'}">${esc(t)}</button>`).join('');
+}
+
+// Entrare nel rilievo o uscirne. Entrando si spengono cartografo e righello (lavorano sull'immagine piatta) e si
+// riparte dall'ultima vista del rilievo di questa mappa, o da quella di partenza
+function rilievoImposta(attivo) {
+  const m = DB.mappe[MAPPA.id], cont = document.getElementById('mappa');
+  if (attivo && !(m && m.rilievo && MAPPA.livelli)) return;
+  const prima = RILIEVO.attivo;
+  RILIEVO.attivo = !!attivo;
+  if (cont) cont.classList.toggle('in-rilievo', RILIEVO.attivo);
+  const bussola = document.querySelector('.mappa .bussola');
+  if (RILIEVO.attivo) {
+    if (MAPPA.cartografo) impostaCartografo(false);
+    if (RIGHELLO.attivo) impostaRighello(false);
+    document.getElementById('menu-mappa').hidden = true;
+    if (!RILIEVO.V || RILIEVO.V.mappa !== MAPPA.id) RILIEVO.V = { mappa: MAPPA.id, yaw: RILIEVO_PARTENZA.yaw, pitch: RILIEVO_PARTENZA.pitch, z: 1, T: null };
+    RILIEVO.scena = null;
+    rilievoRichiedi();
+  } else {
+    RILIEVO.gesto = null;
+    if (bussola) bussola.style.transform = '';
+    if (prima) mappaRichiedi();
+  }
+  mappaViste();
+}
+
+function rilievoRichiedi() {
+  if (RILIEVO.raf) return;
+  RILIEVO.raf = requestAnimationFrame(() => {
+    RILIEVO.raf = 0;
+    if (!RILIEVO.attivo) return;
+    if (!RILIEVO.scena) RILIEVO.scena = rilievoScena(MAPPA.id, false, MAPPA.livelli);
+    const tela = document.getElementById('rilievo-tela');
+    const o = rilievoDisegna(tela, RILIEVO.scena, RILIEVO.V, { sel: MAPPA.sel, zona: MAPPA.zona, dpr: MAPPA.dpr || 1 });
+    RILIEVO.ultimo = o;
+    RILIEVO.segni = o.segni;
+    // la bussola gira con la scena: la punta va dove sta il nord
+    const bussola = document.querySelector('.mappa .bussola');
+    if (bussola) bussola.style.transform = o.nord === undefined ? '' : `rotate(${o.nord.toFixed(1)}deg)`;
+  });
+}
+
+// Sposta il rilievo di (dx, dy) pixel e lo avvicina di f intorno al punto (cx, cy) dello schermo: il punto del mondo
+// che sta lì resta lì. Lo spostamento scorre sul piano orizzontale (con la vista di taglio va più veloce); il centro
+// della vista non esce dalla pianta, così non si perde la scena
+function rilievoMuovi(dx, dy, f, cx, cy) {
+  const V = RILIEVO.V, o = RILIEVO.ultimo, S = RILIEVO.scena;
+  if (!V || !o || !o.s || !S) return;
+  const T = Object.assign({}, V.T || S.C);
+  const passo = (qx, qy, k) => { T.x += (qx * o.r[0] + qy / o.sp * o.f[0]) * k; T.z += (qx * o.r[2] + qy / o.sp * o.f[2]) * k; };
+  passo(-dx, -dy, 1 / o.s);
+  if (f && f !== 1) {
+    const z1 = clamp(V.z * f, .6, 12), s1 = o.s / V.z * z1;
+    passo((cx === undefined ? o.Wc / 2 : cx) - o.Wc / 2, (cy === undefined ? o.Hc / 2 : cy) - o.Hc / 2, 1 / o.s - 1 / s1);
+    V.z = z1;
+  }
+  T.x = clamp(T.x, S.fx0, S.fx1);
+  T.z = clamp(T.z, S.zN, S.zS);
+  V.T = T;
+  rilievoRichiedi();
+}
+
+// I dati del rilievo di una mappa: le due immagini ritagliate (una volta per immagine), i luoghi nel mondo, il piano,
+// la compagnia e il percorso. pubblico: solo quello che vedono tutti (la proiezione dal PC, anche con la chiave del
+// Master). null se la mappa non ha il rilievo o l'immagine non c'è ancora
+function rilievoScena(mapId, pubblico, livelli) {
+  const m = DB.mappe[mapId], q = m && Array.isArray(m.riquadri) ? m.riquadri : [];
+  const ril = m && m.rilievo && typeof m.rilievo === 'object' ? m.rilievo : null;
+  if (!ril || q.length < 2 || !livelli || !livelli.length) return null;
+  const W = livelli[0].w, H = livelli[0].h, P = q[0], Q = q[1], n = x => Number(x) || 0;
+  // la pianta arriva fino a dove comincia la sezione: a Moria i due riquadri si sovrappongono un poco (la cima della
+  // montagna, in sezione, entra nel riquadro della pianta)
+  const fx0 = n(P.x) * W, fx1 = (n(P.x) + n(P.w)) * W, zN = n(P.y) * H, zS = Math.min(n(P.y) + n(P.h), n(Q.y)) * H;
+  const wx0 = n(Q.x) * W, wx1 = (n(Q.x) + n(Q.w)) * W, yTop = n(Q.y) * H, yBot = (n(Q.y) + n(Q.h)) * H;
+  if (!(fx1 > fx0 && zS > zN && wx1 > wx0 && yBot > yTop)) return null;
+  // i ritagli, al massimo 2560 px di larghezza: si rifanno solo se cambiano l'immagine (i livelli) o i riquadri
+  const chiave = JSON.stringify([P, Q]);
+  let img = RILIEVO.immagini.get(livelli);
+  if (!img || img.chiave !== chiave) {
+    const k = Math.min(1, 2560 / Math.max(fx1 - fx0, wx1 - wx0));
+    const ritaglia = (sx, sy, sw, sh) => {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+      const g = c.getContext('2d');
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(livelli[0].src, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      return c;
+    };
+    img = { chiave, k, pavimento: ritaglia(fx0, zN, fx1 - fx0, zS - zN), parete: ritaglia(wx0, yTop, wx1 - wx0, yBot - yTop) };
+    RILIEVO.immagini.set(livelli, img);
+  }
+  // visitati come sulla mappa piatta: i luoghi del percorso della compagnia e quelli che li contengono
+  const visitati = new Set();
+  percorsoGruppo().forEach(p => {
+    let v = DB.voci[p.id];
+    for (let g = 0; v && g < 12; g++) { visitati.add(v.id); const su = risolvi(v.luogo, 'luogo'); if (!su || su === v.id) break; v = DB.voci[su]; }
+  });
+  // i luoghi: le regioni non hanno segno (sono i nomi delle zone, già scritti sull'immagine). Con i due punti la pianta
+  // dà dove sta (X, Z) e la sezione l'altezza (Y); con un punto solo si sa solo quello
+  const luoghi = elenco('voci', v => v.tipo === 'luogo' && v.mappa === mapId && v.x !== undefined && v.x !== '' && v.icona !== 'regione' && !(pubblico && v.segreto)).map(v => {
+    const pts = puntiLuogo(v), a = pts.find(p => p.vista === 0), b = pts.find(p => p.vista === 1);
+    return { v, visitato: visitati.has(v.id) || v.scoperta === 'visitato', imp: IMPORTANZA[v.icona] || 2,
+      pianta: a ? { X: a.x * W, Z: a.y * H } : null, sezione: b ? { X: b.x * W, Y: yBot - b.y * H } : null };
+  }).filter(l => l.pianta || l.sezione);
+  // il piano di riferimento: l'altezza del punto in sezione del luogo scritto nel rilievo (anche se fosse segreto:
+  // l'altezza di un piano non dice niente della trama)
+  const rif = ril.luogo ? DB.voci[ril.luogo] : null;
+  const prif = rif && rif.mappa === mapId ? puntiLuogo(rif).find(p => p.vista === 1) : null;
+  // la compagnia e il percorso della serata, come sulla mappa piatta (solo i luoghi di questa mappa che si vedono)
+  const pos = posizioneGruppo(), dove = pos ? antenatoSuMappa(pos, mapId) : null;
+  const tappe = [];
+  if (IMPOST.percorso) percorsoSessione().forEach(id => {
+    const a = antenatoSuMappa(id, mapId);
+    if (a && !(pubblico && a.segreto) && tappe[tappe.length - 1] !== a.id) tappe.push(a.id);
+  });
+  return { mapId, fx0, fx1, zN, zS, wx0, wx1, alto: yBot - yTop, img, luoghi, ril, tappe,
+    Yp: prif ? yBot - prif.y * H : null, qui: dove && !(pubblico && dove.segreto) ? dove.id : '',
+    radice: zoneSuMappa(mapId).length ? risolvi(m.luogo, 'luogo') : null,
+    C: { x: (fx0 + fx1) / 2, y: (yBot - yTop) * .3, z: (zN + zS) / 2 }, diag: Math.hypot(fx1 - fx0, zS - zN) };
+}
+
+// Il disegno del rilievo su una tela (quella della mappa o quella della proiezione). opz: sel (il luogo scelto), zona
+// (la zona accesa: le altre si attenuano), dpr, testo (la grandezza delle scritte: più grandi in proiezione).
+// Restituisce i conti che servono ai gesti (scala, direzioni sul piano) e i segni toccabili
+function rilievoDisegna(tela, S, V, opz) {
+  const dpr = opz.dpr || 1, Wc = tela.width / dpr, Hc = tela.height / dpr, t = opz.testo || 1;
+  const g = tela.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, tela.width, tela.height);
+  const out = { segni: [] };
+  if (!S || !V || !Wc || !Hc) return out;
+  const rad = x => x * Math.PI / 180;
+  const cy = Math.cos(rad(V.yaw)), sy = Math.sin(rad(V.yaw)), cp = Math.cos(rad(V.pitch)), sp = Math.sin(rad(V.pitch));
+  // con z = 1 tutta la scena sta nello schermo a ogni rotazione (conta la diagonale della pianta), all'inclinazione di
+  // partenza: così girando la scena non si allarga né si stringe
+  const p0 = rad(RILIEVO_PARTENZA.pitch);
+  const s = Math.min((Wc - 24) / S.diag, (Hc - 24) / (S.diag * Math.sin(p0) + S.alto * Math.cos(p0))) * (V.z || 1);
+  const T = V.T || S.C;
+  // [x, y a schermo, profondità]: più grande = più vicino a chi guarda
+  const P = (X, Y, Z) => {
+    const dx = X - T.x, dy = Y - T.y, dz = Z - T.z, ax = dx * cy - dz * sy, az = dx * sy + dz * cy;
+    return [Wc / 2 + ax * s, Hc / 2 + (az * sp - dy * cp) * s, az * cp + dy * sp];
+  };
+  Object.assign(out, { s, sp: Math.max(sp, .2), r: [cy, 0, -sy], f: [sy, 0, cy], Wc, Hc });
+  // un'immagine su un piano del mondo: o è il suo pixel (0,0), du e dv i passi di un pixel. In ortogonale la
+  // proiezione è lineare, quindi bastano tre punti per setTransform
+  const immagine = (c, o, du, dv, alfa) => {
+    const a = P(o[0], o[1], o[2]), b = P(o[0] + du[0], o[1] + du[1], o[2] + du[2]), d = P(o[0] + dv[0], o[1] + dv[1], o[2] + dv[2]);
+    g.save();
+    g.globalAlpha = alfa;
+    g.setTransform(dpr * (b[0] - a[0]), dpr * (b[1] - a[1]), dpr * (d[0] - a[0]), dpr * (d[1] - a[1]), dpr * a[0], dpr * a[1]);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(c, 0, 0);
+    g.restore();
+  };
+  const u = 1 / S.img.k;
+  const parete = alfa => immagine(S.img.parete, [S.wx0, S.alto, S.zN], [u, 0, 0], [0, -u, 0], alfa);
+  const linea = (pts, colore, lw, tratti) => {
+    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
+    g.setLineDash(tratti || []); g.strokeStyle = colore; g.lineWidth = lw; g.stroke(); g.setLineDash([]);
+  };
+  // la parete è davanti quando si guarda da nord: allora si fa trasparente e si disegna per ultima
+  const davanti = P(S.C.x, S.alto / 2, S.zN)[2] > P(S.C.x, S.alto / 2, S.C.z)[2];
+  if (!davanti) parete(1);
+  immagine(S.img.pavimento, [S.fx0, 0, S.zN], [u, 0, 0], [0, 0, u], 1);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bordo = [[S.fx0, S.zN], [S.fx1, S.zN], [S.fx1, S.zS], [S.fx0, S.zS], [S.fx0, S.zN]];
+  linea(bordo.map(p => P(p[0], 0, p[1])), 'rgba(227,237,235,.35)', 1);
+  const Yp = S.Yp, qui = S.qui, etichette = [];
+  // i segni: quello che sta sotto il piano si disegna prima del vetro (che lo vela), il resto dopo; dentro ogni strato
+  // dal più lontano al più vicino. Con un punto solo: a terra (solo pianta) o sulla parete (solo sezione)
+  const sotto = [], sopra = [];
+  S.luoghi.forEach(l => {
+    const att = !!(opz.zona && S.radice && zonaDi(l.v.id, S.radice) !== opz.zona);
+    if (l.pianta && l.sezione) {
+      const o = { l, att, b: P(l.pianta.X, 0, l.pianta.Z), t: P(l.pianta.X, l.sezione.Y, l.pianta.Z), w: P(l.sezione.X, l.sezione.Y, S.zN) };
+      (Yp !== null && l.sezione.Y < Yp ? sotto : sopra).push(o);
+    } else if (l.pianta) sotto.push({ l, att, t: P(l.pianta.X, 0, l.pianta.Z), tratto: true });
+    else {
+      const o = { l, att, t: P(l.sezione.X, l.sezione.Y, S.zN), tratto: true };
+      (davanti ? sopra : sotto).push(o);
+    }
+  });
+  const segno = o => {
+    const { l, b, t: p, w, att } = o, sel = opz.sel === l.v.id;
+    g.globalAlpha = att && !sel ? .35 : 1;
+    if (b) {
+      // il paletto con il suo piede a terra; per il luogo scelto e per quello dove siete un filo fino al punto della
+      // sezione sulla parete, alla stessa altezza
+      if (sel || l.v.id === qui) linea([p, w], 'rgba(95,212,200,.6)', 1, [2, 3]);
+      linea([b, p], 'rgba(227,237,235,.75)', 1.4);
+      g.fillStyle = 'rgba(227,237,235,.8)'; g.beginPath(); g.ellipse(b[0], b[1], 2.6, 1.6, 0, 0, Math.PI * 2); g.fill();
+    }
+    const r = (o.tratto ? 5 : 6) * t;
+    g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2);
+    if (o.tratto) {
+      g.fillStyle = 'rgba(13,18,21,.6)'; g.fill();
+      g.setLineDash([2.5, 2.5]); g.strokeStyle = sel ? '#5FD4C8' : '#EFCB7C'; g.lineWidth = 1.6; g.stroke(); g.setLineDash([]);
+    } else {
+      // visitato: pieno; noto: solo l'anello
+      g.fillStyle = sel ? '#5FD4C8' : l.visitato ? '#D9A441' : 'rgba(13,18,21,.75)'; g.fill();
+      g.strokeStyle = sel ? '#05221F' : l.visitato ? '#070B0D' : '#D9A441'; g.lineWidth = l.visitato || sel ? 1.6 : 2; g.stroke();
+    }
+    // segreto (solo il Master lo vede): un secondo anello color cera
+    if (l.v.segreto) { g.beginPath(); g.arc(p[0], p[1], r + 3, 0, Math.PI * 2); g.strokeStyle = '#E0644B'; g.lineWidth = 1.4; g.stroke(); }
+    g.globalAlpha = 1;
+    out.segni.push({ id: l.v.id, x: p[0], y: p[1] });
+    // il nome: prima quello del luogo dove siete (accanto a "Siete qui"), poi lo scelto, poi i luoghi sui paletti
+    if (!att || sel) etichette.push({ testo: l.v.nome, x: p[0] + 9 * t, y: p[1], peso: l.v.id === qui ? -1.5 : sel ? 0 : o.tratto ? (l.imp === 1 ? 3 : 4) : (l.imp === 1 ? 1 : 2), fioca: o.tratto });
+  };
+  // il percorso della serata: segue le altezze. A una tappa con un punto solo manca una misura (solo in sezione la
+  // profondità, solo in pianta l'altezza): la prendo dai vicini del percorso che ce l'hanno (la media dei due, o quella
+  // dell'unico che c'è) e i tratti che la toccano sono tratteggiati, con un filo fino al suo segno
+  const perId = {};
+  S.luoghi.forEach(l => { perId[l.v.id] = l; });
+  const tappe = S.tappe.map(id => perId[id]).filter(Boolean).map(l => ({ l, X: l.pianta ? l.pianta.X : l.sezione.X, Y: l.sezione ? l.sezione.Y : undefined, Z: l.pianta ? l.pianta.Z : undefined, stima: !(l.pianta && l.sezione) }));
+  tappe.forEach((x, i) => ['Y', 'Z'].forEach(k => {
+    if (x[k] !== undefined) return;
+    const vicino = dir => { for (let j = i + dir; j >= 0 && j < tappe.length; j += dir) if (!tappe[j].stima) return tappe[j][k]; return undefined; };
+    const a = vicino(-1), b = vicino(1);
+    x[k] = a !== undefined && b !== undefined ? (a + b) / 2 : a !== undefined ? a : b !== undefined ? b : k === 'Y' ? (Yp !== null ? Yp : 0) : S.zN;
+  }));
+  const tratti = [];
+  for (let i = 1; i < tappe.length; i++) {
+    const a = tappe[i - 1], b = tappe[i], stima = a.stima || b.stima;
+    // un tratto che attraversa il vetro si spezza lì: la parte sotto si vede velata
+    if (Yp !== null && (a.Y - Yp) * (b.Y - Yp) < 0) {
+      const k = (Yp - a.Y) / (b.Y - a.Y), mm = [a.X + (b.X - a.X) * k, Yp, a.Z + (b.Z - a.Z) * k];
+      tratti.push({ da: [a.X, a.Y, a.Z], a: mm, giu: a.Y < Yp, stima }, { da: mm, a: [b.X, b.Y, b.Z], giu: b.Y < Yp, stima });
+    } else tratti.push({ da: [a.X, a.Y, a.Z], a: [b.X, b.Y, b.Z], giu: Yp !== null && a.Y < Yp, stima });
+  }
+  const via = elenco => elenco.forEach(x => {
+    const p = P(...x.da), q = P(...x.a);
+    g.lineCap = 'round';
+    linea([p, q], 'rgba(7,11,13,.75)', 5);
+    linea([p, q], '#EFCB7C', 2.4, x.stima ? [5, 4] : []);
+  });
+  sotto.sort((a, b) => a.t[2] - b.t[2]).forEach(segno);
+  via(tratti.filter(x => x.giu));
+  if (Yp !== null) {
+    // il vetro del piano di riferimento, la sua riga sulla parete e, all'estremo più vicino della parete, cosa sta sopra
+    // e cosa sotto
+    const c = [[S.fx0, S.zN], [S.fx1, S.zN], [S.fx1, S.zS], [S.fx0, S.zS]].map(p => P(p[0], Yp, p[1]));
+    g.beginPath(); c.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+    g.fillStyle = 'rgba(95,212,200,.09)'; g.fill();
+    linea(c.concat([c[0]]), 'rgba(95,212,200,.6)', 1.2);
+    linea([P(S.wx0, Yp, S.zN), P(S.wx1, Yp, S.zN)], 'rgba(95,212,200,.85)', 1.4);
+    if (S.ril.piano) {
+      const vicini = c.slice().sort((a, b) => b[2] - a[2]), e = vicini[0][0] < vicini[1][0] ? vicini[0] : vicini[1];
+      etichette.push({ testo: String(S.ril.piano), x: e[0] + 4, y: e[1] + 14 * t, peso: -1, piano: true });
+    }
+    const xe = P(S.wx0, Yp, S.zN)[2] > P(S.wx1, Yp, S.zN)[2] ? S.wx0 + (S.wx1 - S.wx0) * .03 : S.wx1 - (S.wx1 - S.wx0) * .11;
+    const su = P(xe, Yp + S.alto * .08, S.zN), giu = P(xe, Yp - S.alto * .08, S.zN);
+    if (S.ril.sopra) etichette.push({ testo: '↑ ' + S.ril.sopra, x: su[0], y: su[1], peso: -1, piano: true, piccola: true });
+    if (S.ril.sotto) etichette.push({ testo: '↓ ' + S.ril.sotto, x: giu[0], y: giu[1], peso: -1, piano: true, piccola: true });
+  }
+  sopra.sort((a, b) => a.t[2] - b.t[2]).forEach(segno);
+  via(tratti.filter(x => !x.giu));
+  tappe.filter(x => x.stima).forEach(x => {
+    const q = P(x.X, x.Y, x.Z), l = x.l, m = l.sezione ? P(l.sezione.X, l.sezione.Y, S.zN) : P(l.pianta.X, 0, l.pianta.Z);
+    linea([q, m], 'rgba(239,203,124,.5)', 1, [1.5, 3]);
+    g.fillStyle = '#0D1215'; g.beginPath(); g.arc(q[0], q[1], 3.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#EFCB7C'; g.lineWidth = 1.5; g.stroke();
+  });
+  if (davanti) { parete(.28); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  // la lanterna: siete qui
+  const lq = qui ? perId[qui] : null;
+  if (lq) {
+    const p = lq.pianta && lq.sezione ? P(lq.pianta.X, lq.sezione.Y, lq.pianta.Z) : lq.pianta ? P(lq.pianta.X, 0, lq.pianta.Z) : P(lq.sezione.X, lq.sezione.Y, S.zN);
+    const alone = g.createRadialGradient(p[0], p[1], 2, p[0], p[1], 22 * t);
+    alone.addColorStop(0, 'rgba(95,212,200,.9)'); alone.addColorStop(1, 'rgba(95,212,200,0)');
+    g.fillStyle = alone; g.beginPath(); g.arc(p[0], p[1], 22 * t, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#5FD4C8'; g.beginPath(); g.arc(p[0], p[1], 6.5 * t, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#05221F'; g.lineWidth = 2; g.stroke();
+    etichette.push({ testo: 'Siete qui', x: p[0], y: p[1] - 26 * t, peso: -2, qui: true });
+  }
+  // i nomi, per ultimi: prima i più importanti; uno che si sovrappone a un nome già scritto si salta
+  g.textBaseline = 'middle';
+  g.lineJoin = 'round';
+  const presi = [];
+  etichette.sort((a, b) => a.peso - b.peso).forEach(e => {
+    g.font = e.qui ? `700 ${14 * t}px 'Alegreya Sans', sans-serif` : e.piccola ? `500 ${11.5 * t}px 'Alegreya Sans', sans-serif` : e.piano ? `italic 500 ${13 * t}px 'Alegreya Sans', sans-serif` : `500 ${12.5 * t}px 'Alegreya Sans', sans-serif`;
+    const w = g.measureText(e.testo).width, x = e.qui ? e.x - w / 2 : e.x, y = e.y, h = 9 * t;
+    const box = [x - 3, y - h, x + w + 3, y + h];
+    if (presi.some(q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) return;
+    presi.push(box);
+    g.strokeStyle = 'rgba(7,11,13,.92)'; g.lineWidth = 3.5; g.strokeText(e.testo, x, y);
+    g.fillStyle = e.qui ? '#5FD4C8' : e.piano ? '#A6EEE5' : e.fioca ? '#C9D5D3' : '#E3EDEB';
+    g.fillText(e.testo, x, y);
+  });
+  // dove sta il nord a schermo (gradi, per far girare la bussola: 0 = in alto)
+  const n0 = P(S.C.x, 0, S.C.z), n1 = P(S.C.x, 0, S.C.z - 1000);
+  out.nord = Math.atan2(n1[0] - n0[0], n0[1] - n1[1]) * 180 / Math.PI;
+  return out;
+}
+
+// Il rilievo in proiezione (#/proiezione, dopoRender): la stessa scena, ma solo quello che vedono tutti, con le scritte
+// più grandi. Il mouse lo gira trascinando e la rotella lo avvicina; la vista resta tra un aggiornamento e l'altro
+// (la proiezione si ridisegna quando arrivano i dati, e la tela è nuova ogni volta)
+async function rilievoProiezione() {
+  const tela = document.getElementById('pr-rilievo');
+  const m = tela ? DB.mappe[tela.dataset.mappa] : null;
+  if (!m) return;
+  const url = await urlImmagineMappa(m);
+  const livelli = url ? await livelliImmagine(url) : null;
+  if (!tela.isConnected) return;
+  const S = livelli ? rilievoScena(m.id, true, livelli) : null;
+  if (!S) { tela.closest('section').hidden = true; return; }
+  const PR = RILIEVO.pr;
+  if (!PR.V || PR.V.mappa !== m.id) PR.V = { mappa: m.id, yaw: RILIEVO_PARTENZA.yaw, pitch: RILIEVO_PARTENZA.pitch, z: 1, T: null };
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const disegna = () => {
+    const w = Math.round(tela.clientWidth * dpr), h = Math.round(tela.clientHeight * dpr);
+    if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
+    rilievoDisegna(tela, S, PR.V, { dpr, testo: 1.35 });
+  };
+  disegna();
+  let da = null;
+  tela.addEventListener('pointerdown', e => { da = { x: e.clientX, y: e.clientY }; try { tela.setPointerCapture(e.pointerId); } catch (x) { /* niente */ } });
+  tela.addEventListener('pointermove', e => {
+    if (!da) return;
+    PR.V.yaw -= (e.clientX - da.x) * .45;
+    PR.V.pitch = clamp(PR.V.pitch + (e.clientY - da.y) * .35, 10, 80);
+    da = { x: e.clientX, y: e.clientY };
+    disegna();
+  });
+  const fine = () => { da = null; };
+  tela.addEventListener('pointerup', fine);
+  tela.addEventListener('pointercancel', fine);
+  tela.addEventListener('wheel', e => { e.preventDefault(); PR.V.z = clamp(PR.V.z * Math.exp(-e.deltaY * .0016), .6, 12); disegna(); }, { passive: false });
 }
 
 // =====================================================================
@@ -7377,9 +7902,11 @@ async function importaPacchetto(form) {
     const prima = es && es.valore && typeof es.valore === 'object' ? es.valore : {};
     // il testo scritto a mano dal Master resta: prende il posto delle righe del pacchetto finché non lo toglie
     // ordine (dalla 1.2): la posizione nel pacchetto, che mette in fila le tabelle di un gruppo della Regia; gruppo,
-    // se il pacchetto lo scrive, sceglie il gruppo della Regia (vedi gruppiRegia in 8-tavolo.js)
+    // se il pacchetto lo scrive, sceglie il gruppo della Regia (vedi gruppiRegia in 8-tavolo.js). Dalla 1.5 anche
+    // generatore (la scritta del tasto che tira insieme le tabelle che ce l'hanno uguale, come le camere di Moria) e
+    // soloMaster (quella tabella resta fuori da "Rivela al tavolo" del generatore)
     salva('config', { id: t.id, valore: Object.assign({ nome: t.nome, dado: t.dado, uso: t.uso || '', fonte: t.fonte || '', righe: t.righe || [], pacchetto: 1, testo: prima.testo || '', ordine: i },
-      t.gruppo ? { gruppo: String(t.gruppo) } : {}), segreto: 1, eliminato: 0 });
+      t.gruppo ? { gruppo: String(t.gruppo) } : {}, t.generatore ? { generatore: String(t.generatore) } : {}, t.soloMaster ? { soloMaster: 1 } : {}), segreto: 1, eliminato: 0 });
     nTabelle++;
   });
   (p.scene || []).forEach((s, i) => {
@@ -7413,14 +7940,15 @@ async function importaPacchetto(form) {
     const es = DB.mappe[m.id];
     if (es && es.eliminato) continue;   // mappa cancellata da voi: resta cancellata
     const rec = { id: m.id, nome: m.nome, luogo: rif(m.luogo), ordine: m.ordine || 0, pacchetto: p.id || 'unico-anello' };
-    ['cx', 'cy', 'nomiStampati', 'facciaDi', 'scala', 'riquadri'].forEach(k => { if (m[k] !== undefined) rec[k] = m[k]; });
+    ['cx', 'cy', 'nomiStampati', 'facciaDi', 'scala', 'riquadri', 'rilievo'].forEach(k => { if (m[k] !== undefined) rec[k] = m[k]; });
     if (m.w) rec.w = Number(m.w);
     if (m.h) rec.h = Number(m.h);
     if (!es) salva('mappe', Object.assign(rec, { segreto: vero(m.segreto) ? 1 : 0, eliminato: 0 }));
     else {
       // una mappa già importata prende solo quello che le manca (scala e riquadri arrivati con un pacchetto nuovo)
       const patch = { id: m.id };
-      ['facciaDi', 'scala', 'riquadri', 'w', 'h', 'nomiStampati'].forEach(k => { if (vuoto(es[k]) && !vuoto(rec[k])) patch[k] = rec[k]; });
+      // dalla 1.5 anche il rilievo (la terza vista di Moria)
+      ['facciaDi', 'scala', 'riquadri', 'w', 'h', 'nomiStampati', 'rilievo'].forEach(k => { if (vuoto(es[k]) && !vuoto(rec[k])) patch[k] = rec[k]; });
       if (Object.keys(patch).length > 1) salva('mappe', patch);
     }
     const ora = DB.mappe[m.id];
@@ -7661,8 +8189,10 @@ function caricaDemo() {
   // Zone della mappa; le zone sono luoghi senza segnaposto, dentro la miniera)
   // i riquadri (1.4): la pianta e la sezione nella stessa immagine, come Moria (Vai a, e la vista dei due punti)
   const MW = DEMO_MAPPE['demo-miniera'].W, MH = DEMO_MAPPE['demo-miniera'].H, fy = y => Math.round(y / MH * 10000) / 10000;
+  // il rilievo (1.5): la terza vista, con il vetro all'altezza della Sala dell'Ingresso, come Moria al Cancello Orientale
   salva('mappe', d({ id: 'demo-miniera', nome: 'Miniera dei Padri', luogo: 'demo-miniera', w: MW, h: MH, scala: { unita: 'km', perLarghezza: 2 },
-    riquadri: [{ nome: 'La pianta', x: 0, y: 0, w: 1, h: fy(DEMO_PIANTA_H) }, { nome: 'La sezione', x: 0, y: fy(DEMO_PIANTA_H), w: 1, h: Math.round((1 - DEMO_PIANTA_H / MH) * 10000) / 10000 }] }), L);
+    riquadri: [{ nome: 'La pianta', x: 0, y: 0, w: 1, h: fy(DEMO_PIANTA_H) }, { nome: 'La sezione', x: 0, y: fy(DEMO_PIANTA_H), w: 1, h: Math.round((1 - DEMO_PIANTA_H / MH) * 10000) / 10000 }],
+    rilievo: { piano: 'Primo Livello', luogo: 'demo-ingresso', sopra: 'Livelli', sotto: 'Abissi' } }), L);
   const zona = (id, nome, ruolo) => salva('voci', d({ id, tipo: 'luogo', nome, icona: 'regione', luogo: 'demo-miniera', ruolo }), L);
   zona('demo-zona-alta', 'Le Gallerie Alte', 'I piani sopra la porta');
   zona('demo-zona-porta', 'Il Livello della Porta', 'Il piano da cui si entra');
@@ -7925,15 +8455,22 @@ function effettiEroe(cult, virtu, catalogo) {
   // (Difesa in più in una foresta: Silvestre, promemoria), favoritoPrimoRound (attacchi favoriti nel primo round:
   // Predatore della foresta), dadiAbilita ({ abilità: dadi in più }: Rimedi erboristici), recuperoResistenza
   // (1 Speranza per CUORE o VALORE di Resistenza: Cacciatore risoluto); successoMagico con abilita 'tutte' e una
-  // condizione da dire a chi tira ("in una foresta": Popolo del crepuscolo, l'app non sa dove siete)
+  // condizione da dire a chi tira ("in una foresta": Popolo del crepuscolo, l'app non sa dove siete).
+  // Dalla 1.5 (Alti Elfi di Gran Burrone, Gran Burrone p.10-12): faseOmbraSoloYule (l'Ombra si toglie solo nella Fase
+  // di Yule: Afflitto dal dolore), runaMagica (in un tiro di abilità la runa è un successo magico senza Speranza:
+  // Perizia degli Eldar), annullaCapacita (1 Speranza annulla una capacità funesta pagata: Possanza dei Primogeniti),
+  // consiglioLimite (limite di tempo in più da portavoce in un consiglio: Splendore delle stelle)
   const E = { resistenza: 0, speranza: 0, difesa: 0, compagnia: 0, attributoPiu: 0, favorito: new Set(), ombraFavorito: new Set(), ombraDadi: {},
     successoMagico: [], faseOmbraMax: 0, faseSperanzaMeta: false, vigore: 0, ispiratoSe: new Set(), favoritoDistanza: false,
     favoritoSeFerito: new Set(), protezioneNemicoSfavorita: false, faticaEvento: 0, colpoPotentePiu: 0, lottaPiena: false, maniNude: null, protezioneDadi: [],
-    preparareSecondaria: false, odioPerColpo: 0, riposoBreveLungo: false, difesaForesta: 0, favoritoPrimoRound: false, dadiAbilita: {}, recuperoResistenza: false, nomi: {} };
+    preparareSecondaria: false, odioPerColpo: 0, riposoBreveLungo: false, difesaForesta: 0, favoritoPrimoRound: false, dadiAbilita: {}, recuperoResistenza: false,
+    faseOmbraSoloYule: false, runaMagica: false, annullaCapacita: false, consiglioLimite: 0, nomi: {} };
   const aggiungi = (eff, da) => {
     if (!eff || typeof eff !== 'object') return;
     ['resistenza', 'speranza', 'difesa', 'compagnia', 'attributoPiu', 'faticaEvento', 'colpoPotentePiu', 'odioPerColpo', 'difesaForesta'].forEach(k => { E[k] += Number(eff[k]) || 0; });
     ['preparareSecondaria', 'riposoBreveLungo', 'favoritoPrimoRound', 'recuperoResistenza'].forEach(k => { if (eff[k]) E[k] = true; });
+    ['faseOmbraSoloYule', 'runaMagica', 'annullaCapacita'].forEach(k => { if (eff[k]) { E[k] = true; if (da) E.nomi[k] = da; } });
+    if (Number(eff.consiglioLimite)) { E.consiglioLimite += Number(eff.consiglioLimite); if (da) E.nomi.consiglioLimite = da; }
     // da quale virtù o vantaggio vengono (per i testi: "Scintilla di collera", "Predatore della foresta"...)
     ['preparareSecondaria', 'odioPerColpo', 'difesaForesta', 'favoritoPrimoRound'].forEach(k => { if (eff[k] && da) E.nomi[k] = da; });
     Object.entries(eff.dadiAbilita && typeof eff.dadiAbilita === 'object' ? eff.dadiAbilita : {}).forEach(([a, n]) => { E.dadiAbilita[a] = (E.dadiAbilita[a] || 0) + (Number(n) || 0); });
@@ -9470,15 +10007,17 @@ async function azioneScheda(a, el, form) {
       const fase = faseInCorso();
       if (!fase || !(IMPOST.master || !IMPOST.url)) return;
       const n = Number((form.querySelector('[name="punti"]:checked') || {}).value) || 0;
-      // La lunga sconfitta degli Elfi (Base p.34): al massimo 1 punto, qualunque cosa decida il Master per gli altri
-      const limitati = [];
+      // La lunga sconfitta degli Elfi (Base p.34): al massimo 1 punto, qualunque cosa decida il Master per gli altri.
+      // Afflitto dal dolore (Alti Elfi di Gran Burrone, Gran Burrone p.10): solo nella Fase di Yule
+      const limitati = [], soloYule = [];
       if (n) personaggi().filter(p => p.stato !== 'morto' && datiScheda(p).pronta).forEach(p => {
+        if (datiScheda(p).effetti.faseOmbraSoloYule && !fase.yule) { soloYule.push(p.nome); return; }
         const max = datiScheda(p).effetti.faseOmbraMax;
         if (max && max < n) limitati.push(p.nome);
         cambiaRisorsa(p, 'ombra', -(max ? Math.min(n, max) : n));
       });
       setCfg('fase', Object.assign({}, fase, { fatti: Object.assign({}, fase.fatti || {}, { ombra: 1 }) }));
-      avviso(n ? `−${n} punti Ombra a tutti (le Cicatrici restano)${limitati.length ? `; ${limitati.join(' e ')} al massimo 1 (La lunga sconfitta)` : ''}` : 'Nessun punto Ombra tolto');
+      avviso(n ? `−${n} punti Ombra a tutti (le Cicatrici restano)${limitati.length ? `; ${limitati.join(' e ')} al massimo 1 (La lunga sconfitta)` : ''}${soloYule.length ? `; ${soloYule.join(' e ')} niente: solo a Yule (Afflitto dal dolore)` : ''}` : 'Nessun punto Ombra tolto');
       break;
     }
     case 'sch-fase-attivita': {
@@ -9489,12 +10028,19 @@ async function azioneScheda(a, el, form) {
       // chi la fa: a Yule un eroe; nella Fase normale la compagnia, o l'eroe della vocazione che la fa gratis.
       // Alcune attività riguardano comunque un eroe (cicatrici, erede, storia).
       const perEroe = fase.yule || ['risanare-cicatrici', 'educare-un-erede', 'raccontare-una-storia'].includes(att.id);
+      // 1.5: il patrono della compagnia con un vantaggio che l'app sa fare (effetti.eventiViaggio: Elrond, Gran Burrone p.7)
+      const pat = (P.patroni || []).find(x => x.id === (cfg('compagnia', {}) || {}).patrono);
+      const patronoEventi = pat && pat.effetti && Number(pat.effetti.eventiViaggio) ? pat : null;
       const gratis = att.gratuitaCon ? eroi.filter(p => p.vocazione === att.gratuitaCon) : [];
       apriFoglio(`<div class="foglio-testa"><h2 class="t2">${esc(att.nome)}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
         <p class="fioco">${esc(att.effetto || '')}</p>
         <form data-a="sch-fase-attivita-salva" data-k="${esc(att.id)}">
         ${perEroe ? `<label class="campo"><span>Chi</span><select name="eroe">${eroi.map(p => `<option value="${esc(p.id)}" ${p.id === IMPOST.pg ? 'selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></label>` : ''}
         ${gratis.length ? `<label class="interruttore interruttore--piccolo"><span>Gratuita <small class="fioco">c'è un ${esc(nomeVocazione(att.gratuitaCon))}: ${esc(gratis.map(p => p.nome).join(', '))}</small></span><input type="checkbox" name="gratuita" checked></label>` : ''}
+        ${att.id === 'incontrare-un-patrono' && patronoEventi ? `<fieldset class="pezzo"><legend>Il vantaggio di ${esc(patronoEventi.nome)}</legend><div class="pillole pillole--colonna">
+          <label><input type="radio" name="vantaggio" value="eventi" checked><span>+1 al dado impresa degli eventi del viaggio, fino alla prossima Fase</span></label>
+          <label><input type="radio" name="vantaggio" value="manufatti"><span>Le qualità dei manufatti e degli oggetti strabilianti della compagnia</span></label>
+          <label><input type="radio" name="vantaggio" value=""><span>Nessuno dei due (l'incontro non c'è stato)</span></label></div></fieldset>` : ''}
         ${att.id === 'educare-un-erede' ? '<div class="riga-campi"><label class="campo campo--num"><span>Quanti punti (fino a 5)</span><input type="number" name="quanti" min="1" max="5" value="5" inputmode="numeric"></label></div>' : ''}
         <label class="campo"><span>Nota</span><input type="text" name="nota" placeholder="${att.id === 'scrivere-una-canzone' ? 'Il titolo e il tipo della canzone' : att.id === 'educare-un-erede' ? "Il nome dell'erede" : 'Facoltativa'}" autocomplete="off"></label>
         <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit">${ico('check')}Scegli</button></div></form>`);
@@ -9520,6 +10066,9 @@ async function azioneScheda(a, el, form) {
       }
       if (k === 'rafforzare-legami') setCfg('compagnia', Object.assign({}, cfg('compagnia', {}) || {}, { legami: fase.inizio }));
       if (k === 'studiare-mappe') setCfg('compagnia', Object.assign({}, cfg('compagnia', {}) || {}, { mappe: fase.inizio }));
+      // 1.5: Elrond (Gran Burrone p.7): +1 agli eventi del viaggio fino alla prossima Fase, come Studiare mappe (si sommano)
+      const vant = (form.querySelector('[name="vantaggio"]:checked') || {}).value;
+      if (k === 'incontrare-un-patrono' && vant !== undefined) { voce.vantaggio = vant; if (vant === 'eventi') setCfg('compagnia', Object.assign({}, cfg('compagnia', {}) || {}, { patronoEventi: fase.inizio })); }
       if (k === 'scrivere-una-canzone' && voce.nota) { const c = cfg('compagnia', {}) || {}; setCfg('compagnia', Object.assign({}, c, { canzoni: (Array.isArray(c.canzoni) ? c.canzoni : []).concat([voce.nota]) })); }
       setCfg('fase', Object.assign({}, fase, { attivita: (Array.isArray(fase.attivita) ? fase.attivita : []).concat([voce]) }));
       chiudiFoglio();
@@ -9538,6 +10087,7 @@ async function azioneScheda(a, el, form) {
       if (x.id === 'educare-un-erede' && eroe && x.quanti) { const S = datiScheda(eroe); salva('voci', { id: eroe.id, risorse: Object.assign({}, eroe.risorse || {}, { avventura: S.puntiAvventura + x.quanti }), scheda: Object.assign({}, eroe.scheda, { tesoro: S.tesoroBase + x.quanti, erede: Math.max(0, (Number(eroe.scheda.erede) || 0) - x.quanti) }) }, eroe.demo ? { locale: true } : {}); }
       if (x.id === 'rafforzare-legami' && !lista.some((y, i) => y.id === x.id && i !== Number(el.dataset.i))) setCfg('compagnia', Object.assign({}, cfg('compagnia', {}) || {}, { legami: '' }));
       if (x.id === 'studiare-mappe' && !lista.some((y, i) => y.id === x.id && i !== Number(el.dataset.i))) setCfg('compagnia', Object.assign({}, cfg('compagnia', {}) || {}, { mappe: '' }));
+      if (x.id === 'incontrare-un-patrono' && x.vantaggio === 'eventi' && !lista.some((y, i) => y.id === x.id && y.vantaggio === 'eventi' && i !== Number(el.dataset.i))) setCfg('compagnia', Object.assign({}, cfg('compagnia', {}) || {}, { patronoEventi: '' }));
       lista.splice(Number(el.dataset.i), 1);
       setCfg('fase', Object.assign({}, fase, { attivita: lista }));
       break;
@@ -10684,12 +11234,19 @@ function cartaScena(g, opz) {
     chips += `<span class="chip">${esc(att.nome)}${att.dadi ? ` (${att.dadi > 0 ? '+' : '−'}${Math.abs(att.dadi)}d)` : ''}</span><span class="chip">${D.fase === 'presentazione' ? 'Presentazione' : 'Interazione'}</span>`;
     if (master) {
       const pct = D.fermezza ? Math.round(clamp(D.successi / D.fermezza, 0, 1) * 100) : 0;
+      // 1.5, Splendore delle stelle (Alti Elfi di Gran Burrone, Gran Burrone p.12): se il portavoce (chi ha fatto la
+      // presentazione) ce l'ha, il limite di tempo sale di 1 oppure i mortali ricorderanno poco (effetto magico minore
+      // per la Percezione dell'Occhio, Base p.171). Una delle due, una volta: i tasti spariscono quando una è fatta
+      const port = D.pres && DB.voci[D.pres.pg] ? DB.voci[D.pres.pg] : null, SP = port && datiScheda(port).pronta ? datiScheda(port) : null;
+      const usato = D.segreti.some(s => (s.tipo === 'limite' && s.perche === 'Splendore delle stelle') || s.tipo === 'splendore');
+      const splendore = SP && SP.effetti.consiglioLimite && !D.fine ? `<p class="piccolo">${ico('anello')}<strong>${esc(SP.effetti.nomi.consiglioLimite || 'Splendore delle stelle')}</strong> (${esc(port.nome)}, il portavoce): ${usato ? 'usato.' : 'una delle due.'}</p>${usato ? '' : `<div class="azioni azioni--strette">${tasto('scn-limite', ico('piu') + 'Il limite di tempo sale di ' + SP.effetti.consiglioLimite, { d: SP.effetti.consiglioLimite, perche: 'Splendore delle stelle' })}${tasto('scn-splendore', ico('occhio') + 'I mortali ricorderanno poco', {})}</div>`}` : '';
       const ost = P && Array.isArray(P.ostacoli) ? P.ostacoli : [];
       const mom = P && Array.isArray(P.momenti) ? P.momenti : [];
       segreto += `<p><strong>Fermezza ${D.fermezza || '?'}</strong>${D.S.richiesta ? ' (richiesta ' + esc(D.S.richiesta) + ')' : ''} · successi <strong>${D.successi}</strong>${D.fermezza ? ', ne mancano ' + Math.max(0, D.fermezza - D.successi) : ''} · ${D.limite === null ? 'il limite di tempo lo dà la presentazione' : `tentativi <strong>${D.tentativi} su ${D.limite}</strong>`}</p>
         <div class="barra-viaggio barra-scena" style="--pieno:${pct}%" role="img" aria-label="${esc(D.successi + ' successi su ' + D.fermezza)}"><span></span></div>
         ${D.proposta ? `<p class="esito-viaggio ${D.proposta === 'successo' ? 'riuscito' : 'fallito'}">${ico(D.proposta === 'successo' ? 'check' : 'chiudi')}<span><strong>${esc(testoEsito('consiglio', D.proposta))}</strong>: ${D.proposta === 'successo' ? 'la Fermezza è raggiunta' : D.proposta === 'disastro' ? (D.riusciti ? 'tempo finito dopo una brutta presentazione' : 'tutti i tiri sono falliti') : 'tempo finito senza arrivare alla Fermezza: si accetta il rifiuto, o si paga un prezzo'} (Base p.108).</span></p>` : ''}
         <div class="azioni azioni--strette">${tasto('scn-passi', ico('meno') + 'Successo', { d: -1 })}${tasto('scn-passi', ico('piu') + 'Successo', { d: 1 })}${tasto('scn-limite', ico('meno') + 'Tentativo', { d: -1 })}${tasto('scn-limite', ico('piu') + 'Tentativo', { d: 1 })}</div>
+        ${splendore}
         <label class="campo campo--stretto"><span>Atteggiamento del consiglio</span><select data-a="scn-atteggiamento" data-scena="${esc(g.id)}">${['Ostile', 'Restio', 'Aperto', 'Bendisposto'].map(n => `<option ${n === (g.atteggiamento || 'Aperto') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         ${prepHTML()}
         ${P && Array.isArray(P.prima) ? elencoPrep('Prima del consiglio', P.prima, x => `<li>${esc((x.abilita || []).join(' o '))}${x.chi ? ' (' + esc(x.chi) + ')' : ''}: <em>riuscito</em> ${esc(x.successo || '')} <em>fallito</em> ${esc(x.fallimento || '')}</li>`) : ''}
@@ -11021,7 +11578,8 @@ function foglioScena(tipo, sceId, scgId) {
 // (abilita, chi, quando, successo, fallimento) e scelte (nome, opzioni: ai giocatori la parte prima dei due punti);
 // dalla 1.4 scontro nemici (avversario del catalogo, quanti, nome, codice, nascosto), inizio (sorpresa, raffiche),
 // condizioni (una per riga) ed esiti (vittoria, fuga, sconfitta).
-// Le righe vuote in fondo alle liste servono ad aggiungerne una: salvando e riaprendo ne compare un'altra
+// Le righe vuote in fondo alle liste servono ad aggiungerne una: salvando e riaprendo ne compare un'altra (i nemici
+// dello scontro, dalla 1.5, hanno invece il tasto "Aggiungi un gruppo")
 // ---------------------------------------------------------------------
 function foglioPreparata(id, tipo) {
   const r = id && DB.config[id] && visibile(DB.config[id]) ? DB.config[id] : null;
@@ -11098,21 +11656,17 @@ function foglioPreparata(id, tipo) {
   } else if (tipo === 'scontro') {
     // 1.4: i nemici dal catalogo degli avversari (pacchetto B, segreto), raggruppati come nel manuale; sotto ogni riga la
     // scheda in breve dell'avversario scelto (si aggiorna da sola, vedi 'scn-prep-nemico'). Nascosti: entrano dopo,
-    // quando il Master li fa entrare nello scontro. Il gettone: le lettere sulla ruota (O1, O2…); vuoto, le sceglie l'app
+    // quando il Master li fa entrare nello scontro. Il gettone: le lettere sulla ruota (O1, O2…); vuoto, le sceglie l'app.
+    // 1.5: un gruppo per tipo di avversario, ognuno con il suo numero (un Capo-Orco, tre soldati, due arcieri): "Aggiungi
+    // un gruppo" ne mette un altro in fondo senza salvare e riaprire, "Togli il gruppo" lo leva; sopra ogni tendina la
+    // ricerca scritta (pezzoNemici e sceltaAvversario in 8-scontro.js). Un modulo nuovo parte con un gruppo vuoto
     const cat = catalogoAvversari();
-    const nemici = (Array.isArray(P.nemici) ? P.nemici : []).concat([{}]);
-    const gruppi = [...new Set(cat.elenco.map(a => a.gruppo || 'Altri'))];
-    const opzioniAvv = sel => gruppi.map(g => `<optgroup label="${esc(g)}">${cat.elenco.filter(a => (a.gruppo || 'Altri') === g)
-      .map(a => `<option value="${esc(a.id)}" ${a.id === sel ? 'selected' : ''}>${esc(a.nome)} · liv. ${esc(a.livello)}${a.taglia === 'grande' ? ' · grande' : ''}</option>`).join('')}</optgroup>`).join('');
+    const nemici = Array.isArray(P.nemici) && P.nemici.length ? P.nemici : [{}];
     const ini = P.inizio && typeof P.inizio === 'object' ? P.inizio : {};
     if (!cat.elenco.length) corpo += `<p class="nota-guida">${ico('info')}Il catalogo degli avversari arriva con il pacchetto B (Impostazioni → Pacchetto del Master): senza, non ci sono nemici da scegliere.</p>`;
-    corpo += nemici.map((n, i) => `<fieldset class="pezzo"><legend>Nemici ${i + 1}${i === nemici.length - 1 ? ' (nuovi)' : ''}</legend>
-        <label class="campo"><span>Avversario</span><select name="n-av-${i}" data-a="scn-prep-nemico" data-i="${i}"><option value="">—</option>${opzioniAvv(n.avversario)}</select></label>
-        <div class="riga-campi"><label class="campo campo--num"><span>Quanti</span><input type="number" name="n-quanti-${i}" min="1" max="30" inputmode="numeric" value="${esc(n.quanti || '')}" placeholder="1"></label>
-          <label class="campo campo--num"><span>Gettone</span><input type="text" name="n-codice-${i}" maxlength="3" value="${esc(n.codice || '')}" placeholder="Es. O" autocomplete="off"></label></div>
-        <label class="campo"><span>Nome proprio</span><input type="text" name="n-nome-${i}" value="${esc(n.nome || '')}" placeholder="Solo per un nemico: es. il nome del capo" autocomplete="off"></label>
-        <label class="interruttore"><span>Nascosti: entrano quando vuoi tu</span><input type="checkbox" name="n-nascosto-${i}" ${n.nascosto ? 'checked' : ''}></label>
-        <div class="anteprima-avversario" id="prep-nemico-${i}">${n.avversario ? (cat.perId[n.avversario] ? schedaAvversario(cat.perId[n.avversario], { breve: true }) : `<p class="fioco piccolo">${esc(n.avversario)}: non è nel catalogo</p>`) : ''}</div></fieldset>`).join('');
+    corpo += `<p class="piccolo"><strong>Nemici</strong> <small class="fioco">un gruppo per tipo di avversario, ognuno con il suo numero</small></p>`
+      + nemici.map((n, i) => pezzoNemici(n, i)).join('')
+      + `<div class="azioni azioni--strette"><button type="button" class="btn btn--piccolo" data-a="scn-prep-gruppo">${ico('piu')}Aggiungi un gruppo</button></div>`;
     corpo += `<div class="riga-campi"><label class="campo"><span>Sorpresa</span><select name="sorpresa">${[['nessuna', 'Nessuna'], ['agguato', 'Agguato alla compagnia (ALLERTA)'], ['imboscata', 'Imboscata della compagnia (FURTIVITÀ)']]
       .map(([k, l]) => `<option value="${k}" ${k === (ini.sorpresa || 'nessuna') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
       <label class="campo campo--num"><span>Raffiche</span><input type="number" name="raffiche" min="0" max="5" inputmode="numeric" value="${esc(Number(ini.raffiche) || 0)}"></label></div>
@@ -11123,7 +11677,7 @@ function foglioPreparata(id, tipo) {
   }
   apriFoglio(`<div class="foglio-testa"><h2 class="t2">${r ? 'Modifica' : 'Prepara'}: ${esc(T.nome.toLowerCase())}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
     <p class="fioco piccolo" style="margin-top:0">La vedi solo tu. Quando la giochi i giocatori vedono il nome che scegli e cosa tirare.</p>
-    <form data-a="scn-prep-salva" data-tipo="${esc(tipo)}" data-id="${esc(r ? id : '')}" data-prove="${tipo === 'prove' ? (Array.isArray(P.prove) ? P.prove.length : 0) + 1 : 0}" data-scelte="${tipo === 'prove' ? (Array.isArray(P.scelte) ? P.scelte.length : 0) + 1 : 0}" data-momenti="${tipo === 'pericolo' ? (Array.isArray(P.ritmo) ? P.ritmo.filter(x => x && x.quando).length : 0) + 2 : 0}" data-nemici="${tipo === 'scontro' ? (Array.isArray(P.nemici) ? P.nemici.length : 0) + 1 : 0}">${corpo}
+    <form data-a="scn-prep-salva" data-tipo="${esc(tipo)}" data-id="${esc(r ? id : '')}" data-prove="${tipo === 'prove' ? (Array.isArray(P.prove) ? P.prove.length : 0) + 1 : 0}" data-scelte="${tipo === 'prove' ? (Array.isArray(P.scelte) ? P.scelte.length : 0) + 1 : 0}" data-momenti="${tipo === 'pericolo' ? (Array.isArray(P.ritmo) ? P.ritmo.filter(x => x && x.quando).length : 0) + 2 : 0}" data-nemici="${tipo === 'scontro' ? Math.max(1, Array.isArray(P.nemici) ? P.nemici.length : 0) : 0}">${corpo}
     <div class="foglio-piede">${r ? `<button type="button" class="btn btn--pericolo" data-a="scn-prep-elimina" data-id="${esc(id)}">${ico('elimina')}Elimina</button>` : '<button type="button" class="btn" data-a="chiudi">Annulla</button>'}<button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
 }
 
@@ -11155,6 +11709,22 @@ async function azioneScena(a, el, form) {
       // 1.4: scelto un avversario, sotto compare la sua scheda in breve (il resto del modulo resta com'è)
       const box = document.getElementById('prep-nemico-' + el.dataset.i), a = catalogoAvversari().perId[el.value];
       if (box) box.innerHTML = a ? schedaAvversario(a, { breve: true }) : '';
+      return;
+    }
+    case 'scn-prep-gruppo': case 'scn-prep-togli': {
+      // 1.5: un gruppo di nemici in più in fondo agli altri, o uno in meno, senza salvare e riaprire il modulo. Il numero
+      // dei campi nuovi è quello dopo l'ultimo (data-nemici del modulo); i titoli "Gruppo N" si rifanno in ordine
+      const f = el.closest('form');
+      if (!master || !f) return;
+      if (a === 'scn-prep-togli') { const fs = el.closest('fieldset'); if (fs) fs.remove(); }
+      else {
+        const i = Number(f.dataset.nemici) || 0;
+        el.closest('.azioni').insertAdjacentHTML('beforebegin', pezzoNemici({}, i));
+        f.dataset.nemici = i + 1;
+        const nuovo = f.querySelector(`fieldset.pezzo-nemici[data-i="${i}"]`);
+        if (nuovo && nuovo.scrollIntoView) nuovo.scrollIntoView({ block: 'nearest' });
+      }
+      f.querySelectorAll('fieldset.pezzo-nemici > legend').forEach((l, k) => { l.textContent = 'Gruppo ' + (k + 1); });
       return;
     }
     case 'scn-prep-salva': {
@@ -11209,18 +11779,20 @@ async function azioneScena(a, el, form) {
         if (prove.length) v.prove = prove;
         if (scelte.length) v.scelte = scelte;
       } else if (tipo === 'scontro') {
-        // i nemici: una riga per avversario del catalogo; le righe vuote si saltano
+        // i nemici: un gruppo per avversario del catalogo; i gruppi vuoti (e i numeri dei gruppi tolti) si saltano.
+        // Negli avvisi il titolo del gruppo come lo vede il Master ("Gruppo 2"), anche dopo averne tolto uno
         const nemici = [];
         for (let i = 0; i < (Number(form.dataset.nemici) || 0); i++) {
           const av = val('n-av-' + i);
+          const titolo = (form.querySelector(`fieldset.pezzo-nemici[data-i="${i}"] > legend`) || {}).textContent || 'Gruppo ' + (i + 1);
           if (!av) {
-            if (val('n-nome-' + i) || val('n-quanti-' + i)) { avviso(`Nemici ${i + 1}: scegli l'avversario`); return; }
+            if (val('n-nome-' + i) || val('n-quanti-' + i)) { avviso(`${titolo}: scegli l'avversario`); return; }
             continue;
           }
           const x = { avversario: av, quanti: Math.max(1, Math.round(Number(val('n-quanti-' + i)) || 1)) };
           // un nome proprio è di un nemico solo: con "4 Orchi" e un nome non si saprebbe a chi va
           if (val('n-nome-' + i)) {
-            if (x.quanti !== 1) { avviso(`Nemici ${i + 1}: il nome proprio va su un nemico solo`); return; }
+            if (x.quanti !== 1) { avviso(`${titolo}: il nome proprio va su un nemico solo`); return; }
             x.nome = val('n-nome-' + i);
           }
           if (val('n-codice-' + i)) x.codice = val('n-codice-' + i).toUpperCase();
@@ -11326,6 +11898,17 @@ async function azioneScena(a, el, form) {
       const aiut = (f.querySelector('[name="aiutante"]') || {}).value || '';
       avviso(scriviTiroScena(g.id, { fase: f.dataset.fase, abilita: (f.querySelector('[name="abilita"]') || {}).value || '', pg, riuscito: Number(el.dataset.r) ? 1 : 0, icone: Number(el.dataset.icone) || 0,
         aiutante: aiut && aiut !== pg ? aiut : '', rif: f.dataset.rif || '', indice: f.dataset.indice === undefined ? '' : f.dataset.indice }));
+      break;
+    }
+    case 'scn-splendore': {
+      // 1.5, Splendore delle stelle: i mortali del consiglio ricorderanno poco. È un effetto magico minore: la Percezione
+      // sale quanto dice il pacchetto per la magia più piccola (Base p.171); il passo segreto dice che è stato usato
+      if (!master || !g) return;
+      const occ = cfg('pac-occhio', null), mag = ((occ && typeof occ === 'object' ? occ : {}).aumenti || []).filter(x => x.gruppo === 'magia').sort((x, y) => (Number(x.punti) || 0) - (Number(y.punti) || 0))[0];
+      const d = mag ? Number(mag.punti) || 0 : 0;
+      if (d) aggiungiOcchio(d, 'Splendore delle stelle: ' + (mag.causa || 'magia minore'), 'magia');
+      scriviPassi(g.id, [{ tipo: 'splendore', d }], true);
+      avviso(d ? `Percezione dell'Occhio +${d} (effetto magico minore)` : 'Segnato: manca il pacchetto, la Percezione la segni tu');
       break;
     }
     case 'scn-passi': case 'scn-limite':
@@ -11586,7 +12169,9 @@ function catalogoAvversari() {
 }
 
 // La scheda di un avversario per il Master: i numeri del manuale, le armi, le capacità con il loro costo.
-// opz.breve: solo la testa, i numeri e le armi (l'anteprima nel modulo dello scontro preparato)
+// opz.breve: solo la testa, i numeri e le armi (l'anteprima nel modulo dello scontro preparato). opz.senzaCapacita
+// (1.5): testa, numeri e armi con i loro effetti, senza capacità né nota: nel foglio del nemico le capacità stanno una
+// volta sola, sotto i contatori, con il tasto "Usa" accanto
 function schedaAvversario(a, opz) {
   opz = opz || {};
   if (!a) return '';
@@ -11604,7 +12189,7 @@ function schedaAvversario(a, opz) {
     <div class="avv-numeri">${numeri.map(([k, n]) => `<div><span>${esc(k)}</span><strong>${esc(n === undefined ? '?' : n)}</strong></div>`).join('')}</div>
     ${armi ? `<ul class="avv-armi">${armi}</ul>` : ''}`;
   if (opz.breve) h += cap.length ? `<p class="piccolo fioco avv-capnomi">${esc(cap.map(c => c.nome).join(' · '))}</p>` : '';
-  else {
+  else if (!opz.senzaCapacita) {
     h += cap.length ? `<ul class="avv-capacita">${cap.map(c => `<li><strong>${esc(c.nome)}</strong>${Number(c.costo) ? ` <span class="chip chip--costo">${esc(c.costo)} ${esc(punti)}</span>` : ''} ${esc(c.effetto || '')}${c.gruppo ? ` <small class="fioco">(${esc(c.gruppo)})</small>` : ''}</li>`).join('')}</ul>` : '<p class="fioco piccolo">Nessuna capacità funesta.</p>';
     if (a.nota) h += `<p class="piccolo avv-nota">${ico('info')}${esc(a.nota)}</p>`;
   }
@@ -11622,6 +12207,45 @@ function testoNemici(P) {
     return `${q > 1 ? q + ' × ' : ''}${a ? a.nome : n.avversario}${n.nome ? ' (' + n.nome + ')' : ''}`;
   });
   return parti.join(', ') + (nascosti ? ` · ${nascosti} ${nascosti === 1 ? 'nascosto' : 'nascosti'}` : '');
+}
+
+// 1.5: la scelta di un avversario dal catalogo, nel modulo dello scontro preparato (un gruppo) e in "Aggiungi un
+// nemico". Sopra la tendina c'è la ricerca scritta: rifà le opzioni mentre si scrive ('scc-cerca' in azioneScontro).
+// La tendina resta divisa per famiglia come nel manuale, e dentro ogni famiglia va in ordine di livello. Nella ricerca
+// contano tutte le parole, senza accenti né trattini ("capo orco" trova Capo-Orco); una parola fatta solo di cifre
+// cerca il livello ("orco 4") o la stessa parola nel nome. opz.opzioni: solo le opzioni (per rifarle); opz.cerca: il testo della ricerca;
+// opz.dati: gli attributi in più della tendina (data-a della scheda in breve, required)
+function sceltaAvversario(nome, sel, opz) {
+  opz = opz || {};
+  const cat = catalogoAvversari();
+  const parole = norm(opz.cerca).split(' ').filter(Boolean);
+  const trovati = cat.elenco.filter(a => { const t = ' ' + norm([a.nome, a.gruppo, a.id].join(' ')) + ' ';
+    return parole.every(p => /^\d+$/.test(p) ? Number(a.livello) === Number(p) || t.includes(' ' + p + ' ') : t.includes(p)); });
+  const famiglie = [...new Set(trovati.map(a => a.gruppo || 'Altri'))];
+  // la prima riga della tendina dice quanti ne ha trovati la ricerca (senza ricerca è il solito trattino)
+  const prima = parole.length ? (trovati.length ? `— ${trovati.length} ${trovati.length === 1 ? 'trovato' : 'trovati'} —` : '— nessuno —') : '—';
+  const o = `<option value="">${prima}</option>` + famiglie.map(f => `<optgroup label="${esc(f)}">${trovati.filter(a => (a.gruppo || 'Altri') === f)
+    .sort((a, b) => (Number(a.livello) || 0) - (Number(b.livello) || 0) || String(a.nome).localeCompare(String(b.nome), 'it'))
+    .map(a => `<option value="${esc(a.id)}" ${a.id === sel ? 'selected' : ''}>${esc(a.nome)} · liv. ${esc(a.livello)}${a.taglia === 'grande' ? ' · grande' : ''}</option>`).join('')}</optgroup>`).join('');
+  if (opz.opzioni) return o;
+  return `<div class="cerca cerca--avversario">${ico('cerca')}<input type="search" data-a="scc-cerca" data-per="${esc(nome)}" placeholder="Cerca: nome, famiglia o livello" aria-label="Cerca un avversario" autocomplete="off" enterkeyhint="search"></div>
+    <label class="campo"><span>Avversario</span><select name="${esc(nome)}" ${opz.dati || ''}>${o}</select></label>`;
+}
+
+// 1.5: un gruppo di nemici nel modulo dello scontro preparato: l'avversario (con la ricerca), quanti, le lettere del
+// gettone, il nome proprio, nascosti e la scheda in breve. Lo usano foglioPreparata (8-scene.js) e il tasto "Aggiungi un
+// gruppo", che lo mette in fondo senza salvare e riaprire. i è il numero dei campi (n-av-i…): dopo "Togli il gruppo" ne
+// restano dei buchi, e il salvataggio li salta
+function pezzoNemici(n, i) {
+  const cat = catalogoAvversari();
+  return `<fieldset class="pezzo pezzo-nemici" data-i="${i}"><legend>Gruppo ${i + 1}</legend>
+    ${sceltaAvversario('n-av-' + i, n.avversario, { dati: `data-a="scn-prep-nemico" data-i="${i}"` })}
+    <div class="riga-campi"><label class="campo campo--num"><span>Quanti</span><input type="number" name="n-quanti-${i}" min="1" max="30" inputmode="numeric" value="${esc(n.quanti || '')}" placeholder="1"></label>
+      <label class="campo campo--num"><span>Gettone</span><input type="text" name="n-codice-${i}" maxlength="3" value="${esc(n.codice || '')}" placeholder="Es. O" autocomplete="off"></label></div>
+    <label class="campo"><span>Nome proprio</span><input type="text" name="n-nome-${i}" value="${esc(n.nome || '')}" placeholder="Solo per un nemico: es. il nome del capo" autocomplete="off"></label>
+    <label class="interruttore"><span>Nascosti: entrano quando vuoi tu</span><input type="checkbox" name="n-nascosto-${i}" ${n.nascosto ? 'checked' : ''}></label>
+    <div class="anteprima-avversario" id="prep-nemico-${i}">${n.avversario ? (cat.perId[n.avversario] ? schedaAvversario(cat.perId[n.avversario], { breve: true }) : `<p class="fioco piccolo">${esc(n.avversario)}: non è nel catalogo</p>`) : ''}</div>
+    <div class="azioni azioni--strette"><button type="button" class="btn btn--testo btn--piccolo" data-a="scn-prep-togli">${ico('elimina')}Togli il gruppo</button></div></fieldset>`;
 }
 
 // Lo scontro preparato in "Leggi la scena": i nemici con le loro schede, come comincia, le condizioni, le note del
@@ -11718,7 +12342,13 @@ function datiScontro(g) {
   passi.forEach(p => { p._round = round; if (p.tipo === 'round') round++; });
   // i segreti: il Master sa tutto dei nemici, anche di quelli ancora nascosti. Il round dei contatori serve al limite
   // dell'Odio speso in un round (al massimo la Possanza, Base p.143)
+  // 1.5: le capacità annullate con Possanza dei Primogeniti (Gran Burrone p.12): un passo pubblico 'annulla' con il gruppo
+  // della capacità. I loro effetti spariscono: i punti ripresi dagli altri nemici (qui sotto) e i tiri di Ombra da fare
+  // (ombreDaFare); l'Odio speso da chi l'ha usata resta speso
+  const annullate = {}, gruppiAnnullati = new Set();
+  passi.forEach(p => { if (p.tipo === 'annulla' && p.rif) { annullate[p.rif] = p; if (p.gruppoCap) gruppiAnnullati.add(p.gruppoCap); } });
   segreti.forEach(p => {
+    if (p.tipo === 'conta' && Number(p.d) > 0 && p.cosa === 'odio' && p.gruppo && gruppiAnnullati.has(p.gruppo)) return;
     if (p.tipo === 'nemico' && p.n) {
       const x = nemico(p.n);
       const res = Number(p.resistenza) || 0;
@@ -11755,7 +12385,7 @@ function datiScontro(g) {
     else if (p.tipo === 'protezione' && perId[p.rif]) perId[p.rif].protezione = p;
     else if (p.tipo === 'ferita' && perId[p.rif]) perId[p.rif].ferita = p;
     else if (p.tipo === 'azione') azioni.push(Object.assign({}, p, { r }));
-    else if (p.tipo === 'capacita') capacita.push(Object.assign({}, p, { r }));
+    else if (p.tipo === 'capacita') capacita.push(Object.assign({}, p, { r, annullata: annullate[p.id] || null }));
     else if (p.tipo === 'ombraDa') ombreDa.push(p);
     else if (p.tipo === 'ombra' && p.rif) ombre[p.rif] = p;
   });
@@ -11831,7 +12461,7 @@ function datiScontro(g) {
   if (arretrati.length && attivi.length > 2 * eroi.length) avvisi.push(`In arretrata ${arretrati.map(e => e.nome).join(', ')}: i nemici sono più del doppio degli eroi, di regola non si può (Base p.96).`);
   if (arretrati.length && mischia.length < 2 * arretrati.length) avvisi.push(`Per ogni eroe in arretrata ne servono due in mischia: ${arretrati.length} in arretrata, ${mischia.length} in mischia (Base p.96).`);
   if (master) eroi.filter(e => e.posti > 3).forEach(e => avvisi.push(`${e.nome} ha più nemici di quanti ne può avere: al massimo 3 di taglia umana o 2 grandi (Base p.97).`));
-  const ombreDaFare = ombreDa.filter(o => !ombre[o.id] && DB.voci[o.pg]);
+  const ombreDaFare = ombreDa.filter(o => !ombre[o.id] && DB.voci[o.pg] && !(o.gruppo && gruppiAnnullati.has(o.gruppo)));
   return { g, master, passi, segreti, round, eroi, perPg, nemici, perN, attivi, avvisi, attacchi, colpi, azioni, capacita, ombreDaFare, raccolta, intimidito, sogliaIntim, esito,
     nascosti: master ? nemici.filter(x => !x.visibile && x.segreto) : [], fuori: nemici.filter(x => x.visibile && x.fuori) };
 }
@@ -12056,15 +12686,16 @@ function sezioneScontro(opz) {
     } else h += `<p class="nota-guida">${ico('info')}${IMPOST.pg ? 'Il tuo eroe non è in questo scontro.' : 'Per scegliere la posizione dal telefono indica il tuo eroe: Impostazioni → Il tuo eroe.'}</p>`;
   }
   if (master) {
-    // il gettone scelto sulla ruota e cosa si può fare adesso
+    // il gettone scelto sulla ruota e cosa si può fare adesso. "Chiudi" (fino alla 1.4 si chiamava "Lascia" e sembrava
+    // "lascia la posizione" o "lascialo a distanza") posa solo il gettone: nello scontro non cambia niente
     const sel = SCONTRO_SEL && SCONTRO_SEL.scena === g.id ? SCONTRO_SEL : null;
     const selN = sel && sel.tipo === 'n' && D.perN[sel.id] && D.perN[sel.id].attivo ? D.perN[sel.id] : null;
     const selP = sel && sel.tipo === 'pg' ? D.perPg[sel.id] : null;
     if (selN) h += `<div class="scelta-ruota">${chip(selN)} <strong>${esc(nomeDi(selN))}</strong> · ${esc(dove(selN))}<p class="fioco piccolo">Tocca lo spicchio di un eroe per ingaggiarlo (gli spicchi scuri sono pieni o arretrati), la fascia di pietra per lasciarlo a distanza.</p>
-      <div class="azioni azioni--strette">${T('scc-nemico', ico('arma') + 'Stato e contatori', { n: selN.n })}${T('scc-sel', 'Lascia', { tipo: '' }, 'btn btn--testo btn--piccolo')}</div></div>`;
+      <div class="azioni azioni--strette">${T('scc-nemico', ico('arma') + 'Stato e contatori', { n: selN.n })}${T('scc-sel', ico('chiudi') + 'Chiudi', { tipo: '' }, 'btn btn--testo btn--piccolo')}</div></div>`;
     else if (selP) h += `<div class="scelta-ruota"><strong>${esc(selP.nome)}</strong> · ${selP.posizione ? esc(POSIZIONI_SCONTRO[selP.posizione].nome) : 'senza posizione'}
       <div class="pillole pillole--strette">${ORDINE_POSIZIONI.map(k => T('scc-posizione', esc(POSIZIONI_SCONTRO[k].nome), { pg: selP.id, pos: k }, selP.posizione === k ? 'btn--piccolo btn--primario' : 'btn--piccolo')).join('')}</div>
-      <p class="fioco piccolo">O tocca un anello del suo spicchio.</p><div class="azioni azioni--strette">${T('scc-sel', 'Lascia', { tipo: '' }, 'btn btn--testo btn--piccolo')}</div></div>`;
+      <p class="fioco piccolo">O tocca un anello del suo spicchio.</p><div class="azioni azioni--strette">${T('scc-sel', ico('chiudi') + 'Chiudi', { tipo: '' }, 'btn btn--testo btn--piccolo')}</div></div>`;
     else h += `<p class="fioco piccolo">Tocca un nemico e poi lo spicchio di un eroe per ingaggiarlo, o la fascia di pietra per lasciarlo a distanza. Tocca un eroe per cambiargli posizione.</p>`;
     h += `<div class="azioni">${T('scc-round', ico('avanti') + `Round ${D.round + 1}, stesse posizioni`, {}, 'btn--primario btn--piccolo')}${T('scc-sciogli', 'Ingaggio da rifare', {})}${ultimoGruppo(D) ? T('scn-annulla', ico('indietro') + "Annulla l'ultimo passo", {}, 'btn btn--testo btn--piccolo') : ''}</div>`;
     // i colpi degli eroi: la perdita da applicare (con i danni speciali) e, per un colpo perforante, la Protezione del
@@ -12085,6 +12716,15 @@ function sezioneScontro(opz) {
     // gli eroi: i colpi da prendere, la Protezione, le ferite, i tiri di Ombra (il Master li può segnare per tutti)
     const perEroi = D.eroi.map(e => carteEroeScontro(D, e, true)).join('');
     if (perEroi) h += `<h3 class="t3">Gli eroi</h3>${perEroi}`;
+    // 1.5: una capacità annullata con Possanza dei Primogeniti che aveva alzato la Percezione dell'Occhio (effetti.occhio
+    // nel catalogo): il tasto per toglierla, una volta sola (il passo segreto 'occhioTolto')
+    const catA = catalogoAvversari();
+    D.capacita.filter(c => c.annullata && !D.segreti.some(s => s.tipo === 'occhioTolto' && s.rif === c.id)).forEach(c => {
+      const y = D.perN[c.n], av = y && y.segreto ? catA.perId[y.segreto.avversario] : null;
+      const cc = av && Array.isArray(av.capacita) ? av.capacita.find(z => z.nome === c.nome) : null;
+      const d = cc && cc.effetti ? Number(cc.effetti.occhio) || 0 : 0;
+      if (d) h += `<p class="avviso-piccolo">${ico('occhioOmbra')}${esc(c.nome)} è stata annullata: la Percezione dell'Occhio era salita di ${d}. ${T('scc-occhio-annullato', 'Togli ' + d, { rif: c.id, d, nome: c.nome }, 'btn btn--testo btn--piccolo')}</p>`;
+    });
     if (D.intimidito) {
       const scossi = D.attivi.filter(x => x.affaticato && x.segreto && x.segreto.possanza <= D.sogliaIntim);
       h += `<p class="avviso-piccolo">${ico('info')}Intimidire il nemico riuscito: in questo round sono affaticati ${D.sogliaIntim >= 99 ? 'tutti i nemici' : 'i nemici con Possanza ' + (D.sogliaIntim === 1 ? '1' : '1 o 2')}${scossi.length ? ' (' + scossi.map(x => esc(x.codice)).join(', ') + ')' : ''}: i loro 1, 2 e 3 sui dadi successo valgono zero (Base p.102).</p>`;
@@ -12100,7 +12740,7 @@ function sezioneScontro(opz) {
     h += `<h3 class="t3">I nemici</h3><ul class="lista lista--nemici">${D.attivi.concat(D.fuori).map(x => `<li class="${x.fuori ? 'fioco' : ''}">${chip(x)} <strong>${esc(x.nome)}</strong>${x.grande ? ' <span class="chip">grande</span>' : ''} · ${esc(dove(x))} · ${statoPub(x)}</li>`).join('')}</ul>`;
   }
   // la cronaca: gli ultimi fatti dello scontro, a parole (attacchi, colpi, azioni, capacità), per tutti
-  const cronaca = testoCronacaScontro(D).slice(-6).reverse();
+  const cronaca = testoCronacaScontro(D, false, master).slice(-6).reverse();
   if (cronaca.length) h += `<h3 class="t3">Gli ultimi colpi</h3><ul class="elenco-breve cronaca-scontro">${cronaca.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   // l'ordine del round (Base p.97-98): gli eroi dalla posizione offensiva all'arretrata, poi i nemici nell'ordine della
   // posizione dell'eroe che attaccano, per ultimi quelli a distanza
@@ -12116,10 +12756,18 @@ function sezioneScontro(opz) {
 }
 
 // ---------------------------------------------------------------------
-// LA SCHEDA DI UN NEMICO NELLO SCONTRO (solo il Master): dove sta, cosa vedono i giocatori, i contatori segreti e la
-// scheda del catalogo. Si riapre da sola dopo ogni tocco, restando dove si era
+// LA SCHEDA DI UN NEMICO NELLO SCONTRO (solo il Master). 1.5: in alto il nome con il codice, sotto quattro schede:
+//  - Scheda (si apre su questa): ritratto, numeri e armi del catalogo; subito sotto i contatori segreti, una riga
+//    ciascuno; poi le capacità funeste una volta sola, con il costo e "Usa", e "1 Odio per (1d)"; in fondo la nota;
+//  - Attacca: arma, contro chi (con il promemoria del TN), colpi potenti, colpo perforante, danni speciali, l'esito;
+//  - Posizione: a distanza o l'eroe che ingaggia (con i posti presi, 2/3), il filo d'oro; per i nascosti "Fai entrare";
+//  - Giocatori: lo stato a parole, la frase, il nome che vedono.
+// Le schede si cambiano senza rifare il foglio ('scc-nemico-tab'): le scelte a metà (l'arma, il bersaglio) restano.
+// Dopo ogni tocco il foglio si rifà da solo sulla stessa scheda e allo stesso punto; un nemico aperto adesso parte
+// da Scheda. tab: la scheda da aprire (facoltativa)
 // ---------------------------------------------------------------------
-function foglioNemicoScontro(gId, n) {
+const SCHEDE_NEMICO = { scheda: ['Scheda', 'scheda'], attacca: ['Attacca', 'arma'], posizione: ['Posizione', 'segnaposto'], giocatori: ['Giocatori', 'occhio'] };
+function foglioNemicoScontro(gId, n, tab) {
   const riga = DB.config[gId];
   if (!riga || !riga.valore || riga.valore.fine) { chiudiFoglio(); return; }
   const g = Object.assign({ id: gId }, riga.valore), D = datiScontro(g), x = D.perN[n];
@@ -12127,21 +12775,47 @@ function foglioNemicoScontro(gId, n) {
   const s = x.segreto, a = catalogoAvversari().perId[s.avversario];
   const T = (azione, testo, dati, cls, spento) => `<button type="button" class="btn ${cls || 'btn--piccolo'}" data-a="${azione}" data-scena="${esc(gId)}" data-n="${esc(n)}" ${Object.entries(dati || {}).map(([k, v]) => `data-${k}="${esc(v)}"`).join(' ')}${spento ? ' disabled' : ''}>${testo}</button>`;
   const su = (cond, cls) => cond ? (cls || 'btn--piccolo') + ' btn--primario' : (cls || 'btn--piccolo');
-  let h = `<div class="foglio-testa"><h2 class="t2"><span class="chip chip--codice${x.grande ? ' chip--grande' : ''}">${esc(x.codice)}</span> ${esc(x.nome)}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>`;
-  if (s.nome && s.nome !== x.nome) h += `<p class="fioco piccolo">Nome proprio: ${esc(s.nome)} (lo vedi solo tu).</p>`;
-  if (!x.visibile) {
-    h += `<p class="avviso-piccolo">${ico('nascosto')}Nascosto: i giocatori non lo vedono.</p><div class="pillole"><span class="fioco piccolo">Fai entrare:</span>${T('scc-entra', 'A distanza', { su: '' })}${D.eroi.filter(e => e.posizione !== 'arretrata').map(e => T('scc-entra', esc(e.breve), { su: e.id })).join('')}</div>`;
-  } else {
-    h += `<h3 class="t3">Dove</h3><div class="pillole">${T('scc-ingaggia', 'A distanza', { su: '' }, su(!x.su))}${D.eroi.map(e => T('scc-ingaggia', `${esc(e.breve)} <small>${String(e.posti).replace('.', ',')}/3</small>`, { su: e.id }, su(x.su === e.id))).join('')}</div>`;
-    if (x.su) h += `<p class="piccolo">Lo ingaggiano anche:</p><div class="pillole">${D.eroi.filter(e => e.id !== x.su).map(e => T('scc-anche', esc(e.breve), { pg: e.id }, su(x.anche.includes(e.id)))).join('') || '<span class="fioco piccolo">nessun altro eroe</span>'}</div>
-      <p class="fioco piccolo">Il gettone sta nell'anello dell'eroe che attacca, gli altri sono legati dal filo d'oro: su un nemico di taglia umana al massimo 3 eroi, su uno grande 6 (Base p.97).</p>`;
-    h += `<h3 class="t3">Cosa vedono i giocatori</h3><div class="pillole">${STATI_NEMICO.map(st => T('scc-stato', esc(st), { stato: st }, su(x.stato === st))).join('')}</div>
-      <form class="riga-campi riga-campi--tasto" data-a="scc-frase" data-scena="${esc(gId)}" data-n="${esc(n)}"><label class="campo"><span>Una frase, se vuoi</span><input name="frase" value="${esc(x.frase)}" placeholder="Es. barcolla, ha perso lo scudo" autocomplete="off"></label><button class="btn btn--piccolo" type="submit">Scrivi</button></form>
-      <form class="riga-campi riga-campi--tasto" data-a="scc-nome" data-scena="${esc(gId)}" data-n="${esc(n)}"><label class="campo"><span>Il nome che vedono</span><input name="nome" value="${esc(x.nome)}" autocomplete="off"></label><button class="btn btn--piccolo" type="submit">Cambia</button></form>`;
-  }
-  // attaccare un eroe (Base p.98, p.144): tiri tu dal vivo; qui il promemoria per ogni eroe (TN e dadi in più o in meno)
-  // e poi l'esito. Le capacità funeste con "Usa" (Base p.143-144)
-  if (x.visibile && !x.fuori && a) {
+  const f = document.querySelector('.foglio');
+  const stesso = foglioAperto() && f.dataset.nemico === gId + ':' + n;
+  const k = SCHEDE_NEMICO[tab] ? tab : stesso && SCHEDE_NEMICO[f.dataset.scheda] ? f.dataset.scheda : 'scheda';
+  const pannello = (chiave, html) => `<div class="pannello-nemico" data-pannello="${chiave}"${chiave === k ? '' : ' hidden'}>${html}</div>`;
+  const inGioco = x.visibile && !x.fuori;     // le capacità e gli attacchi servono solo a chi è sulla ruota
+  // in cima, ferme mentre il foglio scorre, il nome con il codice e le quattro schede
+  let h = `<div class="testa-nemico"><div class="foglio-testa"><h2 class="t2"><span class="chip chip--codice${x.grande ? ' chip--grande' : ''}">${esc(x.codice)}</span> ${esc(x.nome)}${x.visibile ? '' : ` <span class="chip">${ico('nascosto')}nascosto</span>`}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
+    <nav class="schede-hub schede-nemico" aria-label="Parti della scheda del nemico">${Object.entries(SCHEDE_NEMICO).map(([c, [nome, icona]]) => `<button type="button" class="${c === k ? 'attivo' : ''}" data-a="scc-nemico-tab" data-k="${c}"${c === k ? ' aria-current="true"' : ''}>${ico(icona)}${nome}</button>`).join('')}</nav></div>`;
+
+  // 1) SCHEDA: la scheda del catalogo, i contatori segreti con i consigli del manuale quando arrivano a zero (Base
+  // p.143), le capacità funeste con "Usa" (Base p.143-144) e la nota
+  let sc = a ? schedaAvversario(a, { senzaCapacita: true }) : `<p class="nota-guida">${ico('info')}Questo avversario non è nel catalogo: hai solo i contatori.</p>`;
+  const riga3 = (nome, val, max, cosa, coda) => `<div class="contatore"><span>${esc(nome)}</span><strong>${val}<small>/${max}</small></strong>${T('scc-conta', ico('meno'), { cosa, d: -1 }, 'btn-icona')}${T('scc-conta', ico('piu'), { cosa, d: 1 }, 'btn-icona')}${coda || ''}</div>`;
+  sc += `<h3 class="t3">${ico('nascosto')}I tuoi contatori</h3><div class="contatori contatori--compatti">${riga3('Resistenza', s.resistenza, s.resistenzaMax, 'resistenza',
+      `<form class="contatore-togli" data-a="scc-danno" data-scena="${esc(gId)}" data-n="${esc(n)}"><input type="number" name="danno" min="1" max="99" inputmode="numeric" placeholder="N" aria-label="Perdita di Resistenza"><button class="btn btn--piccolo" type="submit">Togli</button></form>`)}
+    ${riga3(s.punti, s.odio, s.odioMax, 'odio')}${riga3('Ferite', s.ferite, s.possanza, 'ferite')}</div>`;
+  const consigli = [];
+  if (s.resistenza <= 0) consigli.push(['A 0 Resistenza è fuori combattimento (Base p.143).', 'A terra']);
+  if (s.ferite >= s.possanza) consigli.push([`Ha tante ferite quanto la sua Possanza: è morto (Base p.143).`, 'A terra']);
+  if (s.odio <= 0) consigli.push([`Senza punti ${s.punti} è affaticato (Base p.143).`, 'Affaticato']);
+  consigli.forEach(([c, st]) => { sc += `<p class="avviso-piccolo">${ico('info')}${esc(c)}${x.visibile && x.stato !== st ? ' ' + T('scc-stato', 'Segna ' + esc(st), { stato: st }, 'btn btn--testo btn--piccolo') : ''}</p>`; });
+  const cap = a && Array.isArray(a.capacita) ? a.capacita : [];
+  // la regola dell'Odio una volta sola, corta: quanto ne ha speso nel round rispetto alla Possanza, e il punto per (1d)
+  sc += `<h3 class="t3">Capacità funeste</h3><p class="fioco piccolo">In questo round ha speso ${s.odioRound} ${esc(s.punti)} su ${s.possanza} (la Possanza); un punto dà anche (1d) a un suo tiro (Base p.143).</p>
+    ${inGioco ? `<div class="azioni azioni--strette">${T('scc-odio', `1 ${esc(s.punti)} per (1d) a un tiro`, {}, 'btn--piccolo', s.odio <= 0)}</div>` : ''}
+    ${cap.length ? `<ul class="avv-capacita avv-capacita--usa">${cap.map((c, i) => {
+      const eff = c.effetti && typeof c.effetti === 'object' ? c.effetti : {}, costo = Number(c.costo) || 0, puo = costo <= s.odio;
+      const uno = eff.ombra && eff.ombra.chi === 'uno';
+      const tasti = !inGioco || (!costo && !eff.ombraInizio && !eff.occhio) ? '' : uno ? D.eroi.map(e => T('scc-usa', 'Usa su ' + esc(e.breve), { c: i, pg: e.id }, 'btn--piccolo', !puo)).join('') : T('scc-usa', 'Usa' + (eff.ombra || eff.ombraInizio ? ' (tutti)' : ''), { c: i }, 'btn--piccolo', !puo);
+      return `<li><strong>${esc(c.nome)}</strong>${costo ? ` <span class="chip chip--costo">${costo} ${esc(s.punti)}</span>` : ''} ${esc(c.effetto || '')}${c.gruppo ? ` <small class="fioco">(${esc(c.gruppo)})</small>` : ''}${tasti ? `<div class="pillole pillole--strette">${tasti}</div>` : ''}</li>`;
+    }).join('')}</ul>` : '<p class="fioco piccolo">Nessuna capacità funesta.</p>'}`;
+  if (a && a.nota) sc += `<p class="piccolo avv-nota">${ico('info')}${esc(a.nota)}</p>`;
+  h += pannello('scheda', sc);
+
+  // 2) ATTACCA: attaccare un eroe (Base p.98, p.144). Tiri tu dal vivo; qui il promemoria per ogni eroe (TN e dadi in
+  // più o in meno) e poi l'esito
+  let at = '';
+  if (!x.visibile) at = `<p class="fioco piccolo">È nascosto: prima fallo entrare (scheda Posizione).</p>`;
+  else if (x.fuori) at = `<p class="fioco piccolo">È fuori combattimento (${esc(x.stato)}).</p>`;
+  else if (!a) at = `<p class="fioco piccolo">Non è nel catalogo: niente armi da scegliere.</p>`;
+  else {
     const armi = Array.isArray(a.armi) ? a.armi : [];
     const vicini = [x.su].concat(x.anche).filter(Boolean);
     const eroiA = D.eroi.filter(e => e.posizione).sort((p, q) => (vicini.includes(q.id) ? 1 : 0) - (vicini.includes(p.id) ? 1 : 0));
@@ -12158,8 +12832,8 @@ function foglioNemicoScontro(gId, n) {
       const foresta = S && S.effetti.difesaForesta ? ` (+${S.effetti.difesaForesta} in una foresta)` : '';
       return `TN ${dif === null ? 'la sua Difesa' : dif}${e.respingere ? ' (respinto)' : ''}${foresta}${dadi.length ? ' · ' + dadi.join(' · ') : ''}`;
     };
-    const conSpec = k => armi.some(w => (w.speciali || []).some(z => norm(z).includes(k)));
-    h += `<h3 class="t3">Attacca</h3><p class="fioco piccolo">Tiri tu: il valore dell'arma in dadi successo più il dado impresa; per lui l'Occhio è un successo automatico e la runa vale 0, il colpo perforante viene con 10 o l'Occhio. ${esc(a.possanza)} ${Number(a.possanza) === 1 ? 'attacco' : 'attacchi'} per round, quanti la Possanza (Base p.98, p.143-144).${x.affaticato ? ' È affaticato: i suoi 1, 2 e 3 valgono zero.' : ''}</p>
+    const conSpec = c => armi.some(w => (w.speciali || []).some(z => norm(z).includes(c)));
+    at = `<p class="fioco piccolo">Tiri tu: il valore dell'arma in dadi successo più il dado impresa; per lui l'Occhio è un successo automatico e la runa vale 0, il colpo perforante viene con 10 o l'Occhio. ${esc(a.possanza)} ${Number(a.possanza) === 1 ? 'attacco' : 'attacchi'} per round, quanti la Possanza (Base p.98, p.143-144).${x.affaticato ? ' È affaticato: i suoi 1, 2 e 3 valgono zero.' : ''}</p>
       <form data-a="scc-colpo-modulo" data-scena="${esc(gId)}" data-n="${esc(n)}">
       ${armi.length ? `<div class="pillole pillole--colonna">${armi.map((w, i) => `<label><input type="radio" name="arma" value="${i}" ${i === 0 ? 'checked' : ''}><span><strong>${esc(w.nome)}</strong> ${esc(w.valore)} · Danno ${esc(w.danno)} · Ferire ${esc(w.ferire)}${(w.speciali || []).length ? ' · ' + esc(w.speciali.join(', ')) : ''}${w.distanza ? ' · a distanza' : ''}</span></label>`).join('')}</div>` : ''}
       <p class="piccolo"><strong>Contro</strong></p>${eroiA.length ? `<div class="pillole pillole--colonna">${eroiA.map((e, i) => `<label><input type="radio" name="bersaglio" value="${esc(e.id)}" ${i === 0 ? 'checked' : ''}><span><strong>${esc(e.nome)}</strong>${vicini.includes(e.id) ? ' <small class="fioco">lo ingaggia</small>' : ''}<br><small>${esc(promemoria(e))}</small></span></label>`).join('')}</div>` : '<p class="fioco piccolo">Nessun eroe ha ancora una posizione.</p>'}
@@ -12168,33 +12842,32 @@ function foglioNemicoScontro(gId, n) {
       ${conSpec('afferr') ? '<label class="interruttore interruttore--piccolo"><span>Afferrare</span><input type="checkbox" name="afferrare"></label>' : ''}
       ${conSpec('frantum') ? '<label class="interruttore interruttore--piccolo"><span>Frantumare scudo</span><input type="checkbox" name="frantumare"></label>' : ''}
       <div class="azioni azioni--strette"><button type="button" class="btn btn--piccolo" data-a="scc-colpo" data-esito="mancato" data-scena="${esc(gId)}" data-n="${esc(n)}">Mancato</button><button type="button" class="btn btn--primario btn--piccolo" data-a="scc-colpo" data-esito="colpito" data-scena="${esc(gId)}" data-n="${esc(n)}">${ico('arma')}Colpito</button></div></form>`;
-    const cap = Array.isArray(a.capacita) ? a.capacita : [];
-    h += `<h3 class="t3">Capacità funeste</h3><p class="fioco piccolo">${esc(s.punti)} ${s.odio}/${s.odioMax}; in questo round ne ha spesi ${s.odioRound} su ${s.possanza} (Base p.143).</p>
-      <div class="azioni azioni--strette">${T('scc-odio', `1 ${esc(s.punti)} per (1d) a un tiro`, {}, 'btn--piccolo', s.odio <= 0)}</div>
-      ${cap.length ? `<ul class="avv-capacita avv-capacita--usa">${cap.map((c, i) => {
-        const eff = c.effetti && typeof c.effetti === 'object' ? c.effetti : {}, costo = Number(c.costo) || 0, puo = costo <= s.odio;
-        const uno = eff.ombra && eff.ombra.chi === 'uno';
-        const tasti = !costo && !eff.ombraInizio && !eff.occhio ? '' : uno ? D.eroi.map(e => T('scc-usa', 'Usa su ' + esc(e.breve), { c: i, pg: e.id }, 'btn--piccolo', !puo)).join('') : T('scc-usa', 'Usa' + (eff.ombra || eff.ombraInizio ? ' (tutti)' : ''), { c: i }, 'btn--piccolo', !puo);
-        return `<li><strong>${esc(c.nome)}</strong>${costo ? ` <span class="chip chip--costo">${costo} ${esc(s.punti)}</span>` : ''} ${esc(c.effetto || '')}${tasti ? `<div class="pillole pillole--strette">${tasti}</div>` : ''}</li>`;
-      }).join('')}</ul>` : '<p class="fioco piccolo">Nessuna capacità funesta.</p>'}`;
   }
-  // i contatori segreti, con quello che dice il manuale quando arrivano a zero (Base p.143)
-  const riga3 = (nome, val, max, cosa) => `<div class="contatore"><span>${esc(nome)}</span><strong>${val}<small>/${max}</small></strong>${T('scc-conta', ico('meno'), { cosa, d: -1 }, 'btn-icona')}${T('scc-conta', ico('piu'), { cosa, d: 1 }, 'btn-icona')}</div>`;
-  h += `<h3 class="t3">${ico('nascosto')}I tuoi contatori</h3><div class="contatori">${riga3('Resistenza', s.resistenza, s.resistenzaMax, 'resistenza')}
-    <form class="riga-campi riga-campi--tasto" data-a="scc-danno" data-scena="${esc(gId)}" data-n="${esc(n)}"><label class="campo campo--num"><span>Perdita di Resistenza</span><input type="number" name="danno" min="1" max="99" inputmode="numeric" placeholder="es. 5"></label><button class="btn btn--piccolo" type="submit">Togli</button></form>
-    ${riga3(s.punti, s.odio, s.odioMax, 'odio')}${riga3('Ferite', s.ferite, s.possanza, 'ferite')}</div>`;
-  const consigli = [];
-  if (s.resistenza <= 0) consigli.push(['A 0 Resistenza è fuori combattimento (Base p.143).', 'A terra']);
-  if (s.ferite >= s.possanza) consigli.push([`Ha tante ferite quanto la sua Possanza: è morto (Base p.143).`, 'A terra']);
-  if (s.odio <= 0) consigli.push([`Senza punti ${s.punti} è affaticato (Base p.143).`, 'Affaticato']);
-  consigli.forEach(([t, st]) => { h += `<p class="avviso-piccolo">${ico('info')}${esc(t)}${x.visibile && x.stato !== st ? ' ' + T('scc-stato', 'Segna ' + esc(st), { stato: st }, 'btn btn--testo btn--piccolo') : ''}</p>`; });
-  h += `<p class="fioco piccolo">Un punto ${esc(s.punti)} dà (1d) a un suo tiro; in un round ne spende al massimo quanti la sua Possanza (${s.possanza}). Ai suoi tiri l'Occhio vale come il risultato più alto, la runa come 0 (Base p.143-144).</p>`;
-  if (a) h += `<h3 class="t3">La scheda</h3>${schedaAvversario(a)}`;
-  else h += `<p class="nota-guida">${ico('info')}Questo avversario non è nel catalogo: hai solo i contatori.</p>`;
-  const f = document.querySelector('.foglio');
-  const resta = foglioAperto() && f.dataset.nemico === gId + ':' + n ? f.scrollTop : 0;
+  h += pannello('attacca', at);
+
+  // 3) POSIZIONE: a distanza o l'eroe che ingaggia, con i posti presi; il filo d'oro; i nascosti entrano da qui
+  let po = '';
+  if (!x.visibile) {
+    po = `<p class="fioco piccolo">${ico('nascosto')}Nascosto: i giocatori non lo vedono. Fallo entrare a distanza o contro un eroe.</p><div class="pillole">${T('scc-entra', 'A distanza', { su: '' })}${D.eroi.filter(e => e.posizione !== 'arretrata').map(e => T('scc-entra', esc(e.breve), { su: e.id })).join('')}</div>`;
+  } else {
+    po = `<div class="pillole">${T('scc-ingaggia', 'A distanza', { su: '' }, su(!x.su))}${D.eroi.map(e => T('scc-ingaggia', `${esc(e.breve)} <small>${String(e.posti).replace('.', ',')}/3</small>`, { su: e.id }, su(x.su === e.id))).join('')}</div>`;
+    if (x.su) po += `<p class="piccolo">Lo ingaggiano anche:</p><div class="pillole">${D.eroi.filter(e => e.id !== x.su).map(e => T('scc-anche', esc(e.breve), { pg: e.id }, su(x.anche.includes(e.id)))).join('') || '<span class="fioco piccolo">nessun altro eroe</span>'}</div>
+      <p class="fioco piccolo">Il gettone sta nell'anello dell'eroe che attacca, gli altri sono legati dal filo d'oro: su un nemico di taglia umana al massimo 3 eroi, su uno grande 6 (Base p.97).</p>`;
+  }
+  h += pannello('posizione', po);
+
+  // 4) GIOCATORI: quello che vedono di lui (lo stato a parole, una frase, il nome)
+  let gi = s.nome && s.nome !== x.nome ? `<p class="fioco piccolo">Nome proprio: ${esc(s.nome)} (lo vedi solo tu).</p>` : '';
+  if (!x.visibile) gi += `<p class="fioco piccolo">È nascosto: i giocatori lo vedranno quando entra (scheda Posizione).</p>`;
+  else gi += `<div class="pillole">${STATI_NEMICO.map(st => T('scc-stato', esc(st), { stato: st }, su(x.stato === st))).join('')}</div>
+      <form class="riga-campi riga-campi--tasto" data-a="scc-frase" data-scena="${esc(gId)}" data-n="${esc(n)}"><label class="campo"><span>Una frase, se vuoi</span><input name="frase" value="${esc(x.frase)}" placeholder="Es. barcolla, ha perso lo scudo" autocomplete="off"></label><button class="btn btn--piccolo" type="submit">Scrivi</button></form>
+      <form class="riga-campi riga-campi--tasto" data-a="scc-nome" data-scena="${esc(gId)}" data-n="${esc(n)}"><label class="campo"><span>Il nome che vedono</span><input name="nome" value="${esc(x.nome)}" autocomplete="off"></label><button class="btn btn--piccolo" type="submit">Cambia</button></form>`;
+  h += pannello('giocatori', gi);
+
+  const resta = stesso && f.dataset.scheda === k ? f.scrollTop : 0;
   apriFoglio(h);
   f.dataset.nemico = gId + ':' + n;
+  f.dataset.scheda = k;
   f.scrollTop = resta;
 }
 
@@ -12316,6 +12989,18 @@ async function azioneScontro(a, el, form, e) {
   const rinfresca = () => { if (foglioAperto() && document.querySelector('.foglio').dataset.nemico === sid + ':' + n) foglioNemicoScontro(sid, n); };
 
   switch (a) {
+    case 'scc-cerca': {
+      // 1.5: la ricerca scritta degli avversari (sceltaAvversario) rifà le opzioni della sua tendina mentre si scrive.
+      // Se l'avversario scelto non è più tra i trovati prende il primo trovato, così sul telefono non serve riaprire la
+      // tendina; il 'change' aggiorna la scheda in breve sotto (scn-prep-nemico). Niente render: la pagina resta com'è
+      const s = form && form.querySelector(`select[name="${el.dataset.per}"]`);
+      if (!s) return;
+      const prima = s.value;
+      s.innerHTML = sceltaAvversario(s.name, prima, { opzioni: true, cerca: el.value });
+      if (!s.value && el.value.trim()) { const o = [...s.options].find(y => y.value); if (o) s.value = o.value; }
+      if (s.value !== prima) s.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
     case 'scc-prepara': if (master) foglioPreparata('', 'scontro'); return;
     case 'scc-gioca': {
       if (!master) return;
@@ -12619,6 +13304,29 @@ async function azioneScontro(a, el, form, e) {
       await azioneScheda('sch-ferita', { dataset: { id: c.pg } }, null);
       return;
     }
+    case 'scc-annulla-cap': {
+      // 1.5, Possanza dei Primogeniti (Gran Burrone p.12): 1 Speranza dell'eroe e un passo pubblico 'annulla'. Gli effetti
+      // spariscono da soli (datiScontro); la Percezione dell'Occhio, se la capacità l'aveva alzata, la rimette il Master
+      if (!g) return;
+      const cap = D.capacita.find(c => c.id === el.dataset.rif), eroe = DB.voci[el.dataset.pg];
+      if (!cap || cap.annullata || !eroe || !(master || IMPOST.pg === eroe.id)) return;
+      const SE = datiScheda(eroe);
+      if (!SE.effetti.annullaCapacita) return;
+      if (SE.speranza < 1) { avviso(eroe.nome + ' non ha più Speranza da spendere'); return; }
+      scriviPassi(g.id, [{ tipo: 'annulla', rif: cap.id, gruppoCap: cap.gruppo || '', pg: eroe.id, n: cap.n, nome: cap.nome, round: D.round }]);
+      cambiaRisorsa(eroe, 'speranza', -1);
+      avviso(`${eroe.nome} annulla ${cap.nome} di ${D.perN[cap.n] ? D.perN[cap.n].codice : '?'} (−1 Speranza)`);
+      break;
+    }
+    case 'scc-occhio-annullato': {
+      // la Percezione salita per una capacità poi annullata: il Master la toglie con un tocco (una volta sola)
+      if (!master || !g) return;
+      const d = Number(el.dataset.d) || 0;
+      if (d) aggiungiOcchio(-d, 'Annullata: ' + (el.dataset.nome || 'capacità'), 'scontro');
+      scriviPassi(g.id, [{ tipo: 'occhioTolto', rif: el.dataset.rif }], true);
+      avviso(`Percezione dell'Occhio −${d}`);
+      break;
+    }
     case 'scc-usa': case 'scc-odio': {
       // le capacità funeste (Base p.143-144): l'Odio (o la Risolutezza) speso va nei passi segreti; quello che si vede
       // succedere è pubblico: il nome della capacità e i tiri di Ombra da fare. Al massimo la Possanza in un round
@@ -12638,26 +13346,58 @@ async function azioneScontro(a, el, form, e) {
       const om = eff.ombra || eff.ombraInizio;
       const bersagli = om ? (eff.ombra && eff.ombra.chi === 'uno' ? [el.dataset.pg].filter(id => id && D.perPg[id]) : D.eroi.map(y => y.id)) : [];
       if (om && !bersagli.length) { avviso("Scegli l'eroe"); return; }
-      const lista = [{ tipo: 'capacita', n: x.n, nome: c.nome, bersagli, round: D.round }];
+      const lista = [{ tipo: 'capacita', n: x.n, nome: c.nome, bersagli, round: D.round, costo }];
       bersagli.forEach(id => lista.push({ tipo: 'ombraDa', pg: id, n: Number(om.n) || 1, fonte: om.fonte || 'terrore', motivo: c.nome, senzaSperanza: eff.senzaSperanza ? 1 : 0 }));
       scriviPassi(g.id, lista, false, gr);
+      // 1.5: le capacità che ridanno punti agli altri nemici, cioè l'Urlo di Trionfo (effetti.odioAltri del catalogo;
+      // Base p.147, p.150, p.152, p.155, p.157, p.199; Moria p.53, p.57, p.105, p.112, p.115, p.127, p.164, p.167).
+      // Ne riprende uno ogni altro nemico "coinvolto nel combattimento": entrato (non i nascosti), non a terra né in
+      // fuga, ancora in piedi (Resistenza sopra 0, ferite sotto la Possanza), della specie scritta nel catalogo ('tutti'
+      // per gli alleati degli Uruk di Moria p.57 e di Thu) e con lo stesso tipo di punti di chi lo usa (Odio o
+      // Risolutezza); mai oltre il suo massimo. Sono passi segreti nello stesso gruppo: "Annulla" toglie tutto insieme,
+      // e la cronaca del Master sotto la ruota dice chi li ha ripresi (i giocatori vedono solo "usa Urlo di Trionfo")
+      const ripresi = [], pieni = [];
+      if (eff.odioAltri && typeof eff.odioAltri === 'object') {
+        const sp = eff.odioAltri.specie || 'tutti', q = Math.max(1, Number(eff.odioAltri.n) || 1), cat = catalogoAvversari();
+        const passiR = [];
+        D.nemici.forEach(y => {
+          const t2 = y.segreto;
+          if (y.n === x.n || !t2 || !y.visibile || y.fuori || t2.resistenza <= 0 || t2.ferite >= t2.possanza || t2.punti !== s2.punti) return;
+          if (sp !== 'tutti' && (cat.perId[t2.avversario] || {}).specie !== sp) return;
+          if (t2.odio >= t2.odioMax) { pieni.push(y.codice); return; }
+          ripresi.push(y.codice);
+          passiR.push({ tipo: 'conta', n: y.n, cosa: 'odio', d: Math.min(q, t2.odioMax - t2.odio), da: x.n, round: D.round });
+        });
+        if (passiR.length) scriviPassi(g.id, passiR, true, gr);
+      }
       // le capacità che mettono in allarme il Nemico (effetti.occhio nel catalogo): una riga segreta della Percezione
       if (Number(eff.occhio)) { aggiungiOcchio(Number(eff.occhio), `${x.codice}: ${c.nome}`, 'scontro'); avviso(`Percezione dell'Occhio +${eff.occhio}`); }
-      avviso(`${x.codice}: ${c.nome}${costo ? ` (−${costo} ${s2.punti})` : ''}${bersagli.length ? ', tiro di Ombra per ' + bersagli.map(id => D.perPg[id].breve).join(', ') : ''}`);
+      avviso(`${x.codice}: ${c.nome}${costo ? ` (−${costo} ${s2.punti})` : ''}${bersagli.length ? ', tiro di Ombra per ' + bersagli.map(id => D.perPg[id].breve).join(', ') : ''}${eff.odioAltri ? ` · ${ripresi.length ? `${ripresi.length === 1 ? 'riprende' : 'riprendono'} 1 ${s2.punti}: ${ripresi.join(', ')}` : 'nessuno riprende punti'}${pieni.length ? ` (già al massimo: ${pieni.join(', ')})` : ''}` : ''}`);
       if (oltre) avviso(oltre);
       rinfresca();
       break;
     }
-    case 'scc-nemico': if (master && g) foglioNemicoScontro(g.id, el.dataset.n); return;
+    case 'scc-nemico': if (master && g) foglioNemicoScontro(g.id, el.dataset.n, 'scheda'); return;
+    case 'scc-nemico-tab': {
+      // 1.5: le quattro schede del foglio del nemico si cambiano qui, senza rifarlo: le scelte a metà (l'arma, il
+      // bersaglio in Attacca) restano. La scheda scelta resta segnata sul foglio per quando si rifà dopo un tocco
+      const f = document.querySelector('.foglio'), c = el.dataset.k;
+      if (!f || !f.querySelector(`[data-pannello="${c}"]`)) return;
+      f.dataset.scheda = c;
+      f.querySelectorAll('[data-pannello]').forEach(p => { p.hidden = p.dataset.pannello !== c; });
+      f.querySelectorAll('.schede-nemico button').forEach(b => { const on = b.dataset.k === c; b.classList.toggle('attivo', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      f.scrollTop = 0;
+      return;
+    }
     case 'scc-aggiungi': {
       // un nemico in più, fuori dal preparato (rinforzi, sorprese): stesso catalogo del modulo delle scene preparate
       if (!master || !g) return;
       const cat = catalogoAvversari();
       if (!cat.elenco.length) { avviso('Manca il catalogo degli avversari: importa il pacchetto B'); return; }
-      const gruppi = [...new Set(cat.elenco.map(y => y.gruppo || 'Altri'))];
+      // 1.5: la stessa scelta del modulo dello scontro preparato, con la ricerca scritta sopra la tendina
       apriFoglio(`<div class="foglio-testa"><h2 class="t2">Aggiungi un nemico</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
         <form data-a="scc-aggiungi-salva" data-scena="${esc(g.id)}">
-        <label class="campo"><span>Avversario</span><select name="avversario" required><option value="">—</option>${gruppi.map(gr => `<optgroup label="${esc(gr)}">${cat.elenco.filter(y => (y.gruppo || 'Altri') === gr).map(y => `<option value="${esc(y.id)}">${esc(y.nome)} · liv. ${esc(y.livello)}${y.taglia === 'grande' ? ' · grande' : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+        ${sceltaAvversario('avversario', '', { dati: 'required' })}
         <div class="riga-campi"><label class="campo campo--num"><span>Quanti</span><input type="number" name="quanti" min="1" max="12" inputmode="numeric" value="1"></label>
         <label class="campo"><span>Lettere del gettone</span><input name="codice" maxlength="3" placeholder="es. O" autocomplete="off"></label></div>
         <label class="campo"><span>Nome proprio (per uno solo, lo vedi tu)</span><input name="nome" autocomplete="off"></label>
@@ -12729,6 +13469,13 @@ function carteEroeScontro(D, e, master) {
   e.feriteDaSegnare.forEach(c => {
     h += `<div class="carta-colpo carta-colpo--ferita"><p>${chi}la Protezione contro ${esc(cod(c.n))} non ha retto: è una ferita (Base p.101).</p><div class="azioni azioni--strette">${T('scc-ferita', ico('teschio') + 'Segna la ferita', { rif: c.id })}</div></div>`;
   });
+  // 1.5, Possanza dei Primogeniti (Gran Burrone p.12): una capacità funesta pagata con Odio o Risolutezza in questo round
+  // si può annullare con 1 Speranza. Lo può toccare il giocatore dell'eroe o il Master
+  const SP = DB.voci[e.id] ? datiScheda(DB.voci[e.id]) : null;
+  if (SP && SP.pronta && SP.effetti.annullaCapacita) D.capacita.filter(c => Number(c.round) === D.round && !c.annullata && (c.costo === undefined || Number(c.costo) > 0)).forEach(c => {
+    h += `<div class="carta-colpo"><p>${chi}${esc(cod(c.n))} usa ${esc(c.nome)}: con ${esc(SP.effetti.nomi.annullaCapacita || 'Possanza dei Primogeniti')} puoi annullarne gli effetti con 1 Speranza (Gran Burrone p.12).</p>
+      <div class="azioni azioni--strette">${T('scc-annulla-cap', ico('chiudi') + 'Annulla gli effetti', { rif: c.id, pg: e.id }, 'btn btn--piccolo')}</div></div>`;
+  });
   D.ombreDaFare.filter(o => o.pg === e.id).forEach(o => {
     const ab = abilitaTiroOmbra(o.fonte);
     h += `<div class="carta-colpo"><p>${chi}${o.n} ${Number(o.n) === 1 ? 'punto' : 'punti'} Ombra (${esc(o.fonte || '')}${o.motivo ? ', ' + esc(o.motivo) : ''}). Tiro di Ombra con ${esc(ab)}: toglie 1 punto più 1 per icona (Base p.137).${Number(o.senzaSperanza) ? ' Se fallisce, niente Speranza fino alla fine dello scontro.' : ''}</p>
@@ -12748,8 +13495,9 @@ function carteEroeScontro(D, e, master) {
 }
 
 // La cronaca a parole dello scontro: quello che si è visto succedere al tavolo, in ordine (niente numeri segreti).
-// tutto: anche posizioni, ingaggi e nomi (per "Com'è andata"); senza, solo i fatti (sotto la ruota e in proiezione)
-function testoCronacaScontro(D, tutto) {
+// tutto: anche posizioni, ingaggi e nomi (per "Com'è andata"); senza, solo i fatti (sotto la ruota e in proiezione).
+// conSegreti (1.5, solo il Master sotto la ruota, mai in proiezione): accanto a un Urlo di Trionfo chi ha ripreso punti
+function testoCronacaScontro(D, tutto, conSegreti) {
   const nome = id => D.perPg[id] ? (tutto ? D.perPg[id].nome : D.perPg[id].breve) : nomeDi(id) || '?';
   const cod = n => D.perN[n] ? D.perN[n].codice : '?';
   const out = [];
@@ -12760,7 +13508,12 @@ function testoCronacaScontro(D, tutto) {
     else if (p.tipo === 'protezione') out.push(`${nome(p.pg)}: la Protezione ${Number(p.riuscito) ? 'regge' : 'non regge'}`);
     else if (p.tipo === 'protNemico') out.push(`${cod((D.attacchi.find(a => a.id === p.rif) || {}).n)}: ${Number(p.regge) ? 'la Protezione regge' : 'ferito'}`);
     else if (p.tipo === 'azione') out.push(`${nome(p.pg)}: ${{ intimidire: 'Intimidire il nemico', raccolta: 'Chiamare a raccolta', proteggi: 'Proteggere ' + nome(p.protetto), preparare: 'Preparare il tiro' }[p.azione] || p.azione} ${Number(p.riuscito) ? 'riuscito' : 'fallito'}`);
-    else if (p.tipo === 'capacita') out.push(`${cod(p.n)} usa ${p.nome}`);
+    else if (p.tipo === 'capacita') {
+      const presi = conSegreti && p.gruppo ? (D.segreti || []).filter(q => q.tipo === 'conta' && q.cosa === 'odio' && Number(q.d) > 0 && q.gruppo === p.gruppo).map(q => cod(q.n)) : [];
+      const punti = D.perN[p.n] && D.perN[p.n].segreto ? D.perN[p.n].segreto.punti : 'Odio';
+      out.push(`${cod(p.n)} usa ${p.nome}${presi.length ? ` · ${presi.length === 1 ? 'riprende' : 'riprendono'} 1 ${punti}: ${presi.join(', ')}` : ''}`);
+    }
+    else if (p.tipo === 'annulla') out.push(`${nome(p.pg)} annulla ${p.nome} di ${cod(p.n)}`);
     else if (p.tipo === 'stato') out.push(`${cod(p.n)}: ${p.stato}${p.frase ? ', ' + p.frase : ''}`);
     else if (p.tipo === 'entra') out.push(`Entra ${p.codice}${p.su ? ' contro ' + nome(p.su) : ''}`);
     else if (p.tipo === 'round') out.push('— nuovo round —');
@@ -13416,6 +14169,9 @@ function sezioneDicerie(soloPreparate) {
 // lo vedono tutti e finisce nel diario con l'import.
 // ---------------------------------------------------------------------
 let TIRO_REGIA = null;   // l'ultimo tiro su una tabella della Regia, solo su questo telefono: { id, n, riga, testo, dettaglio, rivelato }
+// 1.5: l'ultimo giro di un generatore della Regia (le camere di Moria), solo su questo telefono:
+// { gen, pezzi: [{ id, etichetta, numeri, titoli, testi, abilita, soloMaster }], rivelato }
+let TIRO_GEN = null;
 const REGIA_APERTE = new Set();   // le righe aperte delle tabelle della Regia ("id:riga"), solo finché l'app è aperta
 const DADI_TABELLA = ['impresa', 'successo', 'scelta'];
 // Le abilità che una riga può chiamare in causa (per ritrovarle nel testo scritto a mano, tra parentesi quadre)
@@ -13591,6 +14347,24 @@ function sezioneRegia(tab) {
     const t = sel;
     h += `<div class="regia-gruppi" role="group" aria-label="Gruppi di tabelle">${gruppi.map(g => `<button type="button" class="chip chip--tasto${g === gSel ? ' on' : ''}" data-a="tav-reg-gruppo" data-k="${esc(g.k)}" aria-pressed="${g === gSel ? 'true' : 'false'}">${esc(g.nome)} <span class="fioco">${g.tabelle.length}</span></button>`).join('')}</div>
       <nav class="regia-schede" aria-label="Tabelle di ${esc(gSel.nome)}">${gSel.tabelle.map(x => `<button type="button" class="${x === t ? 'attivo' : ''}" data-a="tav-reg-scheda" data-id="${esc(x.id)}"${x === t ? ' aria-current="true"' : ''}>${esc(x.etichetta)}</button>`).join('')}</nav>`;
+    // 1.5: il generatore (le camere di Moria, Moria p.44-48). Le tabelle del gruppo con la stessa scritta in
+    // 'generatore' si tirano insieme con un tasto, nell'ordine del pacchetto. Il riquadro sta sopra la tabella aperta
+    // finché si resta nel gruppo; ogni pezzo si ritira da solo. Nessun tiro assegnato agli eroi: la sfida dice solo
+    // l'abilità, chi tira lo decide il Master al tavolo. "Rivela al tavolo" lascia fuori le tabelle soloMaster (la sfida)
+    if (t.generatore) {
+      const quante = gSel.tabelle.filter(x => x.generatore === t.generatore).length;
+      const G = TIRO_GEN && TIRO_GEN.gen === t.generatore ? TIRO_GEN : null;
+      const ser = serata(), aperta = !!(ser && !ser.fine);
+      h += `<div class="tab-bottino tab-generatore"><div class="tb-testa"><span class="tb-titolo">${esc(t.generatore)} <span class="fioco piccolo">${quante} tabelle insieme, ${esc(nomeDado(t.dado))}</span></span><button class="btn btn--primario btn--piccolo" data-a="tav-reg-genera" data-gen="${esc(t.generatore)}">${ico('d12')}${G ? 'Di nuovo' : 'Tira'}</button></div>`;
+      if (G) {
+        h += `<ol class="pezzi-generatore">${G.pezzi.map(x => `<li><div class="pg-testa"><b>${esc(x.etichetta)}</b> <span class="pg-titolo">${esc(x.titoli.join(', poi '))}</span> <span class="fioco piccolo">${esc(x.numeri.join(', poi '))}</span></div>
+          ${x.testi.map(s => `<p class="piccolo">${esc(s)}</p>`).join('')}${x.abilita ? `<p class="fioco piccolo">${esc(x.abilita)}</p>` : ''}
+          <button class="btn btn--testo btn--piccolo" data-a="tav-reg-genera" data-gen="${esc(G.gen)}" data-id="${esc(x.id)}">Ritira</button></li>`).join('')}</ol>
+          <div class="azioni azioni--strette">${!aperta ? '' : G.rivelato ? `<span class="fioco piccolo">${ico('check')}Rivelato: è tra i segnalibri della serata</span>`
+            : `<button class="btn btn--primario btn--piccolo" data-a="tav-reg-genera-rivela">${ico('occhio')}Rivela al tavolo</button>`}<button class="btn btn--testo btn--piccolo" data-a="tav-reg-genera-chiudi">Chiudi</button></div>`;
+      }
+      h += '</div>';
+    }
     const avviso = t.daPacchetto ? null : anteprimaTabella(t.dado, t.testo).match(/<p class="avviso-tabella">[\s\S]*<\/p>/);
     const uscita = TIRO_REGIA && TIRO_REGIA.id === t.id ? TIRO_REGIA.riga : -1;
     const tasti = !t.righe.length ? '' : t.dado === 'scelta' ? '<span class="fioco piccolo">si sceglie</span>'
@@ -13920,6 +14694,12 @@ async function azioneTavolo(a, el, form) {
       });
       const r = tiraProva(p);
       r.tipo = DADI.tipo; r.info = DADI.info; r.pg = DADI.pg;
+      // 1.5, Perizia degli Eldar (Alti Elfi di Gran Burrone, Gran Burrone p.12): in un tiro di abilità la runa di Gandalf
+      // è un successo magico (Base p.21) senza spendere Speranza. Il successo c'era già: cambia che è magico
+      const SE = eroe && datiScheda(eroe).pronta ? datiScheda(eroe) : null;
+      if (SE && SE.effetti.runaMagica && DADI.tipo === 'abilita' && !r.magico && r.impresa.v === RUNA) {
+        r.magico = true; r.perche = `La runa di Gandalf: successo magico senza Speranza (${SE.effetti.nomi.runaMagica || 'Perizia degli Eldar'}, Gran Burrone p.12)`;
+      }
       if ((DADI.speranza || DADI.magico) && eroe && datiScheda(eroe).pronta) cambiaRisorsa(eroe, 'speranza', -1);
       if (aiut && datiScheda(aiut).pronta) cambiaRisorsa(aiut, 'speranza', -1);
       DADI.storia.unshift({ r, cosa: DADI.cosa, chi: eroe ? eroe.nome : '', quando: Date.now() });
@@ -14212,6 +14992,48 @@ async function azioneTavolo(a, el, form) {
       break;
     }
     case 'tav-reg-chiudi': TIRO_REGIA = null; break;
+    // 1.5: il generatore tira tutte le sue tabelle, o solo quella del pezzo (data-id: "Ritira"), lasciando le altre
+    // come sono. Una riga con 'ritira' (Incantata) fa tirare di nuovo la stessa tabella e resta nel pezzo: "Incantata,
+    // poi Eroica". Al massimo 5 giri, per una tabella scritta male con la runa che si ritira e basta
+    case 'tav-reg-genera': {
+      const gen = el.dataset.gen;
+      const tutte = [].concat(...gruppiRegia().map(g => g.tabelle)).filter(x => x.generatore === gen && x.righe.length)
+        .sort((x, y) => (Number.isFinite(x.ordine) ? x.ordine : 1e6) - (Number.isFinite(y.ordine) ? y.ordine : 1e6));
+      if (!tutte.length) return;
+      const prima = TIRO_GEN && TIRO_GEN.gen === gen ? TIRO_GEN.pezzi : [];
+      const pezzi = tutte.map(t => {
+        const vecchio = prima.find(x => x.id === t.id);
+        if (el.dataset.id && el.dataset.id !== t.id && vecchio) return vecchio;
+        const p = { id: t.id, etichetta: t.etichetta, numeri: [], titoli: [], testi: [], abilita: '', soloMaster: !!t.soloMaster };
+        for (let k = 0; k < 5; k++) {
+          const r = tiraTabella(t, '');
+          if (!r) break;
+          const riga = r.riga >= 0 ? t.righe[r.riga] : null, e = riga && riga[3] || {};
+          p.numeri.push(numeroRiga(r.n, t.dado));
+          // le righe del pacchetto hanno titolo e testo; quelle scritte a mano dal Master sono una frase sola
+          p.titoli.push(e.titolo || (riga ? riga[2] : 'nessuna riga per ' + numeroRiga(r.n, t.dado)));
+          if (e.titolo && e.testo) p.testi.push(e.testo);
+          if (e.abilita) p.abilita = e.abilita;
+          if (!e.ritira) break;
+        }
+        return p;
+      });
+      TIRO_GEN = { gen, gruppo: tutte[0].gruppo || gen, pezzi, rivelato: false };
+      break;
+    }
+    case 'tav-reg-genera-chiudi': TIRO_GEN = null; break;
+    case 'tav-reg-genera-rivela': {
+      // come "Rivela al tavolo" delle tabelle: un segnalibro pubblico della serata, una volta per giro; senza le
+      // tabelle soloMaster, così la sfida resta al Master
+      const ser = serata();
+      if (!TIRO_GEN || TIRO_GEN.rivelato || !ser || ser.fine) return;
+      const visti = TIRO_GEN.pezzi.filter(x => !x.soloMaster).map(x => x.titoli.join(', poi '));
+      if (!visti.length) return;
+      salva('config', { id: 'seg-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), valore: { quando: Date.now(), tipo: 'nota', testo: TIRO_GEN.gruppo + ': ' + visti.join(' · '), chi: chiSono() }, segreto: 0 });
+      TIRO_GEN.rivelato = true;
+      avviso('Rivelato: adesso è tra i segnalibri della serata');
+      break;
+    }
     case 'tav-reg-rivela': {
       // il risultato diventa un segnalibro della serata (pubblico): lo vedono tutti e va nel diario con l'import.
       // Una volta sola per tiro
@@ -14664,9 +15486,13 @@ function datiViaggio(v) {
   // della Fase in cui è stata scelta, come Rafforzare legami
   const c = cfg('compagnia', {}) || {}, f = cfg('fase', null);
   const mappe = !!(c.mappe && f && Number(c.mappe) === Number(f.inizio));
+  // 1.5: il vantaggio di Elrond scelto incontrandolo (Gran Burrone p.7), anche lui fino alla prossima Fase: i due +1 si
+  // sommano (sono due modificatori diversi). piuEventi è quello che si aggiunge al dado impresa degli eventi
+  const patronoEventi = !!(c.patronoEventi && f && Number(c.patronoEventi) === Number(f.inizio));
+  const piuEventi = (mappe ? 1 : 0) + (patronoEventi ? 1 : 0);
   const guida = (ruoli.guida || []).map(id => DB.voci[id]).filter(p => p && visibile(p))[0] || null;
   return { R, passi, distanza, fatto, rimasti: Math.max(0, distanza - fatto), arrivo, fase, eventi, ultimo, daFare: daFare[0] || null,
-    marce, riduzioni, ricerche, trovato, fatica, giorniExtra, eroi, vivi, ruoli, mappe, guida };
+    marce, riduzioni, ricerche, trovato, fatica, giorniExtra, eroi, vivi, ruoli, mappe, patronoEventi, piuEventi, guida };
 }
 
 // I giorni di viaggio (Base p.111; Moria p.37): un giorno per esagono e uno in più per ogni esagono di terreno
@@ -14758,7 +15584,7 @@ function sezioneViaggio() {
   const tasto = (a, testo, dati, cls) => `<button type="button" class="btn ${cls || 'btn--piccolo'}" data-a="${a}" ${Object.entries(dati || {}).map(([k, x]) => `data-${k}="${esc(x)}"`).join(' ')}>${testo}</button>`;
   // in testa: da dove a dove, a che punto siamo; al Master anche la regione con il dado degli eventi e l'Occhio
   h += `<section class="sezione viaggio-testa"><h2>${ico('viaggio')}${esc(luogo(v.da, v.daNome))} → ${esc(luogo(v.a, v.aNome))}</h2>
-    <div class="chips"><span class="chip">${moria ? 'Moria, in chilometri' : 'Eriador, in esagoni'}</span>${v.stagione ? `<span class="chip">${esc(cap(v.stagione))}</span>` : ''}${v.forzata ? '<span class="chip chip--fatica">Marcia forzata</span>' : ''}${v.aCavallo ? '<span class="chip">A cavallo</span>' : ''}${master && v.regione ? `<span class="chip chip--ombra">${esc(v.regione)}${modoDado ? ': eventi ' + esc(modoDado) : ''}</span>` : ''}${master && D.mappe ? '<span class="chip chip--oro">Studiare mappe: +1 agli eventi</span>' : ''}</div>
+    <div class="chips"><span class="chip">${moria ? 'Moria, in chilometri' : 'Eriador, in esagoni'}</span>${v.stagione ? `<span class="chip">${esc(cap(v.stagione))}</span>` : ''}${v.forzata ? '<span class="chip chip--fatica">Marcia forzata</span>' : ''}${v.aCavallo ? '<span class="chip">A cavallo</span>' : ''}${master && v.regione ? `<span class="chip chip--ombra">${esc(v.regione)}${modoDado ? ': eventi ' + esc(modoDado) : ''}</span>` : ''}${master && D.piuEventi ? `<span class="chip chip--oro">${[D.mappe ? 'Studiare mappe' : '', D.patronoEventi ? 'il patrono' : ''].filter(Boolean).join(' e ')}: +${D.piuEventi} agli eventi</span>` : ''}</div>
     <div class="barra-viaggio" style="--pieno:${pct}%" role="img" aria-label="${esc(D.fatto + ' su ' + quanto(D.distanza, moria))}"><span></span></div>
     <p class="fioco piccolo viaggio-conto">${D.fatto} su ${esc(quanto(D.distanza, moria))}${D.arrivo ? ' · arrivati' : ' · ne mancano ' + esc(quanto(D.rimasti, moria))}${D.giorniExtra ? ` · ${D.giorniExtra > 0 ? '+' : '−'}${Math.abs(D.giorniExtra)} ${Math.abs(D.giorniExtra) === 1 ? 'giorno' : 'giorni'} dagli eventi` : ''}${D.eventi.length ? ' · ' + D.eventi.length + (D.eventi.length === 1 ? ' evento' : ' eventi') : ''}</p>
     ${master ? rigaOcchio() : ''}</section>`;
@@ -14777,7 +15603,7 @@ function sezioneViaggio() {
   } else if (D.fase === 'evento') {
     carta += `<h3>Un evento lungo la strada</h3><p>Dopo ${esc(quanto(D.daFare && D.daFare.dove !== undefined ? D.daFare.dove : D.fatto, moria))} ${D.daFare && D.daFare.tipo === 'ricerca' ? 'la Ricerca non ha trovato il luogo, e' : 'la compagnia si ferma:'} succede qualcosa (${moria ? 'Moria p.37' : 'Base p.112'}).</p>`;
     carta += master ? `<div class="azioni">${tasto('via-evento', ico('evento') + "Tira l'evento", {}, 'btn--primario')}${tasto('via-evento-scegli', 'Scegli tu', {})}</div>
-      <p class="fioco piccolo">Il bersaglio con un dado successo, l'evento con il dado impresa${modoDado ? ' ' + esc(modoDado) : ''}${v.regione ? ' (' + esc(v.regione) + ')' : ''}${D.mappe ? ', +1 per Studiare mappe' : ''}.</p>` : '<p class="fioco">Lo prepara il Master.</p>';
+      <p class="fioco piccolo">Il bersaglio con un dado successo, l'evento con il dado impresa${modoDado ? ' ' + esc(modoDado) : ''}${v.regione ? ' (' + esc(v.regione) + ')' : ''}${D.piuEventi ? `, +${D.piuEventi} (${[D.mappe ? 'Studiare mappe' : '', D.patronoEventi ? 'il patrono' : ''].filter(Boolean).join(' e ')})` : ''}.</p>` : '<p class="fioco">Lo prepara il Master.</p>';
   } else if (D.fase === 'prova' || D.fase === 'esito') {
     const r = ruolo(e.ev.ruolo), chi = eroiDi(e.ev.ruolo), abil = e.ev.abilita || r.abilita;
     const tra = chi.length ? chi : D.eroi;
@@ -14796,7 +15622,7 @@ function sezioneViaggio() {
     if (master) {
       const rg = e.det && e.det.riga;
       const c = conseguenzeEvento(D, e);
-      carta += `<div class="segreto-master">${ico('nascosto')}<div class="corpo">${rg ? `<strong>${esc(rg.titolo || 'Evento')}</strong> <span class="fioco piccolo">${esc(e.det.dettaglio || '')}${e.det.mappe ? ' · +1 Studiare mappe' : ''}</span>
+      carta += `<div class="segreto-master">${ico('nascosto')}<div class="corpo">${rg ? `<strong>${esc(rg.titolo || 'Evento')}</strong> <span class="fioco piccolo">${esc(e.det.dettaglio || '')}${Number(e.det.piu) > 1 ? ` · +${e.det.piu} Studiare mappe e il patrono` : Number(e.det.piu) === 1 && !e.det.mappe ? ' · +1 il patrono' : e.det.mappe ? ' · +1 Studiare mappe' : ''}</span>
         ${rg.testo ? `<p>${esc(rg.testo)}</p>` : ''}${rg.fatica !== undefined ? `<p class="fioco piccolo">Fatica ${esc(rg.fatica)} a tutti${rg.spunti ? '. Spunti: ' + esc(rg.spunti) : ''}</p>` : ''}` : '<p class="fioco">Evento scelto a mano: racconta tu che cosa succede.</p>'}
         ${c ? `<p class="piccolo"><strong>Conseguenze:</strong></p><ul class="elenco-breve">${c.frasi.concat(c.segrete).map(x => `<li>${esc(x)}</li>`).join('') || '<li>Nessuna</li>'}</ul>
           <div class="azioni">${tasto('via-applica', ico('check') + 'Applica', {}, 'btn--primario btn--piccolo')}${tasto('via-esito-cambia', Number(e.esito.riuscito) ? 'Era fallito' : 'Era riuscito', {})}</div>`
@@ -15130,14 +15956,15 @@ async function azioneViaggio(a, el, form) {
       const xB = tiraTabella(tB, ''), rB = xB && xB.riga >= 0 ? tB.righe[xB.riga][3] || {} : {};
       const modo = ['favorito', 'sfavorito'].includes(R.eventoDado[v.regione]) ? R.eventoDado[v.regione] : '';
       const xE = tiraTabella(tE, modo);
-      // Studiare mappe: +1 al dado (l'Occhio diventa 1, il 10 resta 10: la runa la dà solo il dado)
+      // Studiare mappe: +1 al dado (l'Occhio diventa 1, il 10 resta 10: la runa la dà solo il dado); dalla 1.5 anche il
+      // +1 di Elrond, che si somma
       let n = xE.n;
-      if (D.mappe && n !== RUNA) n = Math.min(10, n + 1);
+      if (D.piuEventi && n !== RUNA) n = Math.min(10, n + D.piuEventi);
       const iE = tE.righe.findIndex(x => n >= x[0] && n <= x[1]);
       const id = nuovoIdConfig('vpa-');
       const ruolo = rB.ruolo || RUOLI_VIAGGIO[1 + Math.floor(Math.random() * 3)];
       salva('config', { id, valore: { viaggio: v.id, quando: Date.now(), chi: chiSono(), tipo: 'evento', marcia, extra, dove, ruolo, abilita: rB.abilita || '', bersaglio: xB ? xB.n : '', terreno: v.terreno || '' } });
-      salva('config', { id: nuovoIdConfig('vps-'), valore: { viaggio: v.id, evento: id, quando: Date.now(), tabella: tE.id, dado: xE.n, n, modo, mappe: D.mappe ? 1 : 0, dettaglio: xE.dettaglio + (n !== xE.n ? ' +1' : ''), riga: iE >= 0 ? tE.righe[iE][3] : { titolo: 'Nessuna riga per ' + numeroRiga(n, 'impresa') } }, segreto: 1 });
+      salva('config', { id: nuovoIdConfig('vps-'), valore: { viaggio: v.id, evento: id, quando: Date.now(), tabella: tE.id, dado: xE.n, n, modo, mappe: D.mappe ? 1 : 0, piu: D.piuEventi, dettaglio: xE.dettaglio + (n !== xE.n ? ' +' + (n - xE.n) : ''), riga: iE >= 0 ? tE.righe[iE][3] : { titolo: 'Nessuna riga per ' + numeroRiga(n, 'impresa') } }, segreto: 1 });
       break;
     }
     case 'via-evento-scegli': {
@@ -15860,7 +16687,16 @@ document.addEventListener('click', async e => {
         <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
       break;
     }
-    case 'mappa-zoom': mappaZoom(Number(el.dataset.f)); break;
+    case 'mappa-zoom': if (RILIEVO.attivo) rilievoMuovi(0, 0, Number(el.dataset.f)); else mappaZoom(Number(el.dataset.f)); break;
+    // 1.5: Pianta · Sezione · Rilievo. Pianta e Sezione tornano alla mappa piatta e ci vanno sopra (come "Vai a")
+    case 'mappa-vista': {
+      if (el.dataset.k === 'rilievo') { rilievoImposta(true); break; }
+      const m = DB.mappe[MAPPA.id];
+      MAPPA.vistaScelta = Number(el.dataset.k) || 0;
+      rilievoImposta(false);
+      mappaVaiRiquadro(((m && m.riquadri) || [])[Number(el.dataset.k)]);
+      break;
+    }
     case 'mappa-gruppo': {
       const pos = posizioneGruppo();
       const pin = pos ? antenatoSuMappa(pos, MAPPA.id) : null;
@@ -15888,6 +16724,8 @@ document.addEventListener('click', async e => {
     case 'mappa-riquadro': {
       const m = DB.mappe[MAPPA.id];
       document.getElementById('menu-mappa').hidden = true;
+      if (RILIEVO.attivo) rilievoImposta(false);
+      MAPPA.vistaScelta = Number(el.dataset.i) || 0;
       mappaVaiRiquadro(((m && m.riquadri) || [])[Number(el.dataset.i)]);
       break;
     }
@@ -16119,6 +16957,8 @@ document.addEventListener('input', e => {
   switch (el.dataset.a) {
     case 'reg-anteprima': { const f = el.form, box = document.getElementById('anteprima-tabella'); if (f && box) box.innerHTML = anteprimaTabella(f.querySelector('[name="dado"]').value, f.querySelector('[name="testo"]').value); break; }
     case 'tav-priv-testo': if (NOTE_APERTE[el.dataset.id]) NOTE_APERTE[el.dataset.id].bozza = el.value; break;
+    // 1.5: la ricerca scritta degli avversari, che filtra la tendina mentre si scrive (8-scontro.js)
+    case 'scc-cerca': azioneScontro(el.dataset.a, el, el.form, null); break;
     case 'wiki-cerca': {
       filtraWiki(el.value);
       const q = new URLSearchParams();
