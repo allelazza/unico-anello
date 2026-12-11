@@ -1452,6 +1452,16 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .mappa.con-righello .palco { cursor: crosshair; }
 /* il filtro dei livelli sta in basso a sinistra, sopra la bussola: in alto si scontrava con la pillola dell'ora
    (con la stagione è più larga) e con i banner del cartografo e del righello; lì sotto è anche più comodo per il pollice */
+/* 1.5.1: la fama dei luoghi di Moria (Moria p.72): un pallino oro (famoso), brina (sconosciuto) o cera (nascosto),
+   in alto a destra del segnaposto, nella scheda del luogo e nella legenda */
+.fama-pallino, .pin-fama { display: inline-block; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--abisso); }
+.fama--famoso { background: var(--oro); }
+.fama--sconosciuto { background: var(--brina); }
+.fama--nascosto { background: var(--cera); }
+.pin-fama { position: absolute; left: 7px; top: -17px; pointer-events: none; }
+.pin--stampato .pin-fama { left: 8px; top: -15px; }
+.riga-fama { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; margin: 4px 0; }
+.riga-fama .fama-pallino { flex: none; transform: translateY(1px); }
 /* 1.5: Pianta · Sezione · Rilievo, sulle mappe con il rilievo (Moria). Si parte sempre dal piatto. Sul telefono l'ora
    della compagnia scende di una riga per lasciargli posto; con il banner del cartografo o del righello i tasti si
    tolgono (stanno nello stesso punto) */
@@ -1828,7 +1838,7 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.5';
+const VERSIONE = '1.5.1';
 // Code.gs: Unico Anello vuole la 4, quella che non manda ai giocatori nemmeno l'id delle righe nate segrete
 // (il pacchetto del Master ha luoghi e scene segreti con id parlanti). Con uno script più vecchio l'app avvisa
 // "Lo script del foglio è vecchio" e tiene in coda le modifiche della tabella commercio (il tesoro)
@@ -2838,14 +2848,23 @@ function notaPrimaCampagna(v) {
   if (!p || p === 'false' || p === 'FALSE') return '';
   return p === true || /^true$/i.test(String(p)) ? 'Lo sapete voi, non i vostri Nani: viene dalla prima campagna.' : String(p);
 }
-// Riquadro di un luogo: livello di Moria, rivali, pagina del manuale. Vuoto se il luogo non ha nessuna di queste
-// informazioni. Lo usano la scheda del luogo e quella sulla mappa.
+// La fama dei luoghi storici di Moria (1.5.1, Moria p.72), dal pacchetto: il nome e cosa vuol dire al tavolo.
+// Il colore è lo stesso del pallino sulla mappa e nel rilievo
+const FAMA_LUOGO = {
+  famoso: ['Luogo famoso', 'Ogni Nano lo conosce; chiunque altro superi un tiro di SAPIENZA sa in che zona di Moria si trova.'],
+  sconosciuto: ['Luogo sconosciuto', 'Dimenticato da secoli: lo si trova per caso, o se ne viene a sapere con una diceria.'],
+  nascosto: ['Luogo nascosto', 'Lo si scopre solo con le avventure, seguendo un indizio, o se lo decide il Maestro del Sapere.']
+};
+// Riquadro di un luogo: livello di Moria, fama, rivali, pagina del manuale. Vuoto se il luogo non ha nessuna di
+// queste informazioni. Lo usano la scheda del luogo e quella sulla mappa.
 function infoLuogoHTML(v) {
   if (!v) return '';
   const liv = v.livello ? String(v.livello) : '';
-  if (!liv && !v.rivali && !v.fonte) return '';
+  const fama = FAMA_LUOGO[v.fama];
+  if (!liv && !v.rivali && !v.fonte && !fama) return '';
   let h = '<div class="info-luogo">';
   if (liv) h += `<p class="riga-livello">${ico('livelli')}<strong>${esc(liv)}</strong></p>`;
+  if (fama) h += `<p class="riga-fama"><span class="fama-pallino fama--${esc(v.fama)}" aria-hidden="true"></span><strong>${fama[0]}</strong> <span class="fioco">${fama[1]} (Moria p.72)</span></p>`;
   if (v.rivali) h += `<p><strong>Rivali:</strong> ${testoRicco(v.rivali, 'riga')}</p>`;
   if (v.fonte) h += `<p class="fioco piccolo">Nel manuale: ${esc(v.fonte)}</p>`;
   return h + '</div>';
@@ -5062,7 +5081,9 @@ function mappaCostruisciPin() {
       el.dataset.id = v.id;
       if (pt.secondo) el.dataset.punto = '2';
       el.setAttribute('aria-label', v.nome + (nMissioni ? ', ' + nMissioni + ' missioni in corso' : '') + (oroQui.length ? ', ' + (oroQui.length === 1 ? 'un orologio' : oroQui.length + ' orologi') : '') + (evtQui.length ? ', ' + (evtQui.length === 1 ? 'un evento' : evtQui.length + ' eventi') : ''));
+      // 1.5.1: il pallino della fama (famoso, sconosciuto, nascosto: Moria p.72) in alto a destra del segnaposto
       el.innerHTML = `<span class="pin-med">${ico(iconaVoce(v))}</span><span class="pin-nome">${esc(v.nome)}</span>${nMissioni ? `<span class="badge">${nMissioni}</span>` : ''}` +
+        (FAMA_LUOGO[v.fama] ? `<span class="pin-fama fama--${esc(v.fama)}" title="${FAMA_LUOGO[v.fama][0]}"></span>` : '') +
         (oroQui.length ? `<span class="pin-orologio${oroQui.every(o => o.segreto) ? ' segreto' : ''}">${cerchioOrologio(oroQui[0], 18)}</span>` : '') +
         (evtQui.length ? `<span class="pin-evento${evtQui.every(e => e.segreto) ? ' segreto' : ''}">${ico('evento')}</span>` : '');
       MAPPA.pins.push({ v, el, x: pt.x, y: pt.y, secondo: pt.secondo, vista: pt.vista, imp, stampato, attenuato, lw: 0, ordine: (MAPPA.sel === v.id ? 0 : imp) * 10 - Math.min(9, (I.sessioniDi[v.id] || []).length) });
@@ -5595,6 +5616,9 @@ function apriLegendaMappa() {
     <section class="legenda-sez"><h3 class="t3">Distanze, zone e livelli</h3><p class="fioco" style="margin:6px 0 0">Con il righello misurate le distanze: sulla mappa dell'Eriador in esagoni (si conta l'esagono di arrivo, non quello di partenza), a Moria in chilometri, con le vie tortuose che allungano il cammino (Moria p.36).</p>
       <p class="fioco" style="margin:6px 0 0">Sulle mappe divise in zone, come Moria, il menù <strong>Zone</strong> in basso a sinistra accende una zona alla volta, con i nomi della legenda della mappa: i suoi luoghi restano accesi, gli altri si attenuano, e il numero dice quanti luoghi ci sono. Il livello di un luogo sta nella sua scheda, quando il manuale lo dice: i Livelli sopra il Cancello Orientale, gli Abissi sotto (Moria p.71).</p>
       <p class="fioco" style="margin:6px 0 0">Sulla mappa di Moria la pianta e la sezione stanno nella stessa immagine, con la stessa scala da est a ovest: un luogo può avere un segnaposto in tutte e due. La lanterna della compagnia e il percorso compaiono in tutte e due le viste; le distanze si misurano nella stessa vista.</p></section>
+    ${elenco('voci', v => v.mappa === MAPPA.id && FAMA_LUOGO[v.fama]).length ? `<section class="legenda-sez"><h3 class="t3">La fama dei luoghi</h3>
+      <ul class="legenda">${Object.entries(FAMA_LUOGO).map(([k, f]) => `<li><span class="leg-segno"><span class="fama-pallino fama--${k}"></span></span><div><strong>${f[0]}</strong><span class="fioco">${f[1]} (Moria p.72)</span></div></li>`).join('')}</ul>
+      <p class="fioco piccolo" style="margin:6px 0 0">I luoghi nascosti li vede solo il Master, finché non li rivela.</p></section>` : ''}
     ${ril ? `<section class="legenda-sez"><h3 class="t3">Il rilievo</h3>
       <p class="fioco" style="margin:6px 0 0">Il tasto <strong>Rilievo</strong>, in alto, mette la pianta a terra e la sezione in piedi come una parete. Un dito gira la scena (a destra e a sinistra) e la inclina (in su e in giù), due dita la avvicinano e la spostano; un tocco su un segno apre la scheda del luogo. <strong>Pianta</strong> o <strong>Sezione</strong> riportano alla mappa piatta, da cui si riparte sempre.</p>
       <ul class="legenda">${[
@@ -6269,6 +6293,9 @@ function rilievoDisegna(tela, S, V, opz) {
     }
     // segreto (solo il Master lo vede): un secondo anello color cera
     if (l.v.segreto) { g.beginPath(); g.arc(p[0], p[1], r + 3, 0, Math.PI * 2); g.strokeStyle = '#E0644B'; g.lineWidth = 1.4; g.stroke(); }
+    // la fama (1.5.1): lo stesso pallino della mappa piatta, in alto a destra del segno
+    const fc = { famoso: '#D4AF5A', sconosciuto: '#8DA2A6', nascosto: '#E0644B' }[l.v.fama];
+    if (fc) { g.beginPath(); g.arc(p[0] + r * .85, p[1] - r * .85, 2.8 * t, 0, Math.PI * 2); g.fillStyle = fc; g.fill(); g.strokeStyle = '#070B0D'; g.lineWidth = 1.2; g.stroke(); }
     g.globalAlpha = 1;
     out.segni.push({ id: l.v.id, x: p[0], y: p[1] });
     // il nome: prima quello del luogo dove siete (accanto a "Siete qui"), poi lo scelto, poi i luoghi sui paletti
