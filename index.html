@@ -1462,7 +1462,7 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .pin--stampato .pin-fama { left: 8px; top: -15px; }
 .riga-fama { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; margin: 4px 0; }
 .riga-fama .fama-pallino { flex: none; transform: translateY(1px); }
-/* 1.5: Pianta · Sezione · Rilievo, sulle mappe con il rilievo (Moria). Si parte sempre dal piatto. Sul telefono l'ora
+/* 1.5: Pianta · Sezione · 3D (dalla 1.6), sulle mappe con il rilievo (Moria). Si parte sempre dal piatto. Sul telefono l'ora
    della compagnia scende di una riga per lasciargli posto; con il banner del cartografo o del righello i tasti si
    tolgono (stanno nello stesso punto) */
 .viste-mappa { position: absolute; top: 62px; left: 10px; display: flex; gap: 2px; padding: 3px; border-radius: 999px; }
@@ -1470,19 +1470,26 @@ details.altre-segrete > summary { cursor: pointer; font-size: 14.5px; color: var
 .viste-mappa button.on { background: rgba(var(--lanterna-rgb), .16); color: var(--lanterna); box-shadow: inset 0 0 0 1px rgba(var(--lanterna-rgb), .55); }
 .banner-carto:not([hidden]) ~ .viste-mappa { display: none; }
 @media (max-width: 700px) { .mappa.con-viste .ora-mappa { top: 108px; } }
-/* il rilievo: la sua tela al posto della mappa piatta, dei segnaposto e delle tracce; niente righello né "Aggiungi un
-   luogo" (lavorano sull'immagine piatta). La bussola gira con la scena */
+/* il 3D: la sua tela (WebGL) al posto della mappa piatta, dei segnaposto e delle tracce, con sopra la tela dei nomi
+   (2D, non si tocca: i gesti li prende il palco); niente righello né "Aggiungi un luogo" (lavorano sull'immagine
+   piatta). La bussola gira con la scena */
 .mappa:not(.in-rilievo) .tela-rilievo { display: none; }
-.tela-rilievo { background: radial-gradient(120% 85% at 50% 45%, #1B2529, var(--abisso)); }
+.tela-rilievo { background: #0B1013; }
+.tela-rilievo-et { background: none; pointer-events: none; }
 .mappa.in-rilievo #mappa-tela, .mappa.in-rilievo .vignetta, .mappa.in-rilievo .strato, .mappa.in-rilievo .mappa-aggiungi, .mappa.in-rilievo .mappa-lato [data-a=righello] { display: none; }
 .leg-paletto { position: relative; width: 14px; height: 30px; }
-.leg-paletto::before { content: ''; position: absolute; left: 6px; top: 10px; width: 2px; height: 18px; background: rgba(var(--avorio-rgb), .75); }
+.leg-paletto::before { content: ''; position: absolute; left: 6px; top: 10px; width: 2px; height: 18px; background: rgba(217, 164, 65, .6); }
 .leg-paletto::after { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--segno); box-shadow: 0 0 0 1.5px var(--abisso); }
 .leg-anello--tratto { border-style: dashed; background: rgba(var(--notte-rgb), .6); box-shadow: none; }
 .leg-vetro { width: 32px; height: 16px; border: 1px solid rgba(var(--lanterna-rgb), .6); background: rgba(var(--lanterna-rgb), .12); transform: skewX(-30deg); }
-.leg-via--rilievo path { stroke-dasharray: none; stroke: var(--segno-2); }
-/* il rilievo in proiezione: si gira trascinando con il mouse */
-.pr-rilievo canvas { display: block; width: 100%; height: min(62vh, 640px); border-radius: 14px; background: radial-gradient(120% 85% at 50% 45%, #1B2529, var(--abisso)); touch-action: none; cursor: grab; }
+.leg-via--rilievo path { stroke-dasharray: none; stroke: var(--segno); stroke-width: 3; }
+/* 1.6: le gallerie del 3D, colorate per altezza (viola giù, avorio al vetro, oro su) */
+.leg-gallerie { width: 34px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #9980D6, #E3EDEB 50%, #F0CC7D); }
+/* il 3D in proiezione: si gira trascinando con il mouse; sopra, la tela dei nomi */
+.pr-3d { position: relative; height: min(62vh, 640px); border-radius: 14px; overflow: hidden; background: #0B1013; }
+.pr-3d canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+#pr-rilievo { touch-action: none; cursor: grab; }
+#pr-rilievo-et { pointer-events: none; }
 .filtro-zona { position: absolute; left: 10px; bottom: 96px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 14px; pointer-events: auto; transition: opacity .2s; }
 .mappa.scheda-aperta .filtro-zona { opacity: 0; pointer-events: none; }
 .filtro-zona select { background: transparent; color: var(--avorio); border: 0; font: inherit; font-size: 15px; max-width: 46vw; }
@@ -1838,7 +1845,7 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.5.1';
+const VERSIONE = '1.6';
 // Code.gs: Unico Anello vuole la 4, quella che non manda ai giocatori nemmeno l'id delle righe nate segrete
 // (il pacchetto del Master ha luoghi e scene segreti con id parlanti). Con uno script più vecchio l'app avvisa
 // "Lo script del foglio è vecchio" e tiene in coda le modifiche della tabella commercio (il tesoro)
@@ -3142,8 +3149,10 @@ function render() {
   document.querySelector('.barra-top .marchio').innerHTML = ico('anello') + '<span>' + esc(cfg('campagna', 'Unico Anello')) + '</span>';
   document.title = cfg('campagna', 'Unico Anello');
   clearInterval(TIMER_VISTA);
-  // 1.5: uscendo dalla mappa il rilievo si chiude: tornando si riparte dalla vista piatta (scelta del Master)
+  // 1.5: uscendo dalla mappa il 3D si chiude: tornando si riparte dalla vista piatta (scelta del Master)
   if (!inMappa && RILIEVO.attivo) rilievoImposta(false);
+  // 1.6: uscendo dalla proiezione il suo 3D si chiude (libera il contesto WebGL)
+  if (r.vista !== 'proiezione') rilievoProiezioneChiudi();
   if (inMappa) {
     // ?righello=viaggio: il modulo del viaggio aspetta una misura (Stasera → Viaggio, "Misura sulla mappa")
     mappaApri(r.a || null, r.q.get('luogo')).then(() => { if (r.q.get('righello') === 'viaggio' && RIGHELLO.perViaggio && !RIGHELLO.attivo) impostaRighello(true); });
@@ -3207,7 +3216,7 @@ function dopoRender(r) {
     if (ser && !ser.fine) aggiornaCronometro(ser);
   }
   if (r.vista === 'wiki' && r.q.get('q')) filtraWiki(r.q.get('q'));
-  if (r.vista === 'proiezione') rilievoProiezione();   // 1.5: il rilievo di Moria, se la compagnia è lì
+  if (r.vista === 'proiezione') rilievoProiezione();   // 1.5: il 3D di Moria (dalla 1.6 WebGL), se la compagnia è lì
   // nella revisione dell'import le righe da scrivere (fatti, gesta, frasi di stasera) sono alte quanto il testo
   if (r.vista === 'importa') document.querySelectorAll('#vista textarea.breve').forEach(altezzaTesto);
   // la scheda Serata di Stasera è lo stesso cruscotto: anche lì il cronometro corre
@@ -4128,12 +4137,12 @@ function vistaProiezione() {
     h += `<section class="sezione viaggio-testa"><h2>${ico('viaggio')}${esc(nomeDi(v.da) || v.daNome || '?')} → ${esc(nomeDi(v.a) || v.aNome || '?')}</h2>
       <div class="barra-viaggio" style="--pieno:${pct}%"><span></span></div><p class="viaggio-conto">${D.fatto} su ${esc(quanto(D.distanza, moria))}${D.arrivo ? ' · arrivati' : ' · ne mancano ' + esc(quanto(D.rimasti, moria))}</p>${adesso ? `<h3>${adesso}</h3>` : ''}</section>`;
   } else h += `<section class="sezione"><h2>${esc(cfg('campagna', 'Unico Anello'))}</h2><p class="fioco">Nessuna scena e nessun viaggio in corso.</p></section>`;
-  // 1.5: il rilievo della mappa dove si trova la compagnia (Moria), solo con quello che vedono tutti. Lo disegna
-  // rilievoProiezione, da dopoRender; con il mouse si gira e si avvicina
+  // 1.5: il 3D della mappa dove si trova la compagnia (Moria), solo con quello che vedono tutti (dalla 1.6 WebGL). Lo
+  // disegna rilievoProiezione, da dopoRender; con il mouse si gira e si avvicina. Sulla tela sopra, i nomi
   const pos = posizioneGruppo();
   const mr = pos ? elenco('mappe', m => !m.segreto && m.rilievo && typeof m.rilievo === 'object' && Array.isArray(m.riquadri) && m.riquadri.length >= 2)
     .find(m => { const a = antenatoSuMappa(pos, m.id); return a && !a.segreto; }) : null;
-  if (mr) h += `<section class="sezione pr-rilievo"><h2>${ico('mappa')}${esc(mr.nome || 'Rilievo')}</h2><canvas id="pr-rilievo" data-mappa="${esc(mr.id)}" role="img" aria-label="${esc((mr.nome || 'La mappa') + ' in rilievo, con la compagnia')}"></canvas></section>`;
+  if (mr) h += `<section class="sezione pr-rilievo"><h2>${ico('mappa')}${esc(mr.nome || 'In 3D')}</h2><div class="pr-3d"><canvas id="pr-rilievo" data-mappa="${esc(mr.id)}" role="img" aria-label="${esc((mr.nome || 'La mappa') + ' in 3D, con la compagnia')}"></canvas><canvas id="pr-rilievo-et" aria-hidden="true"></canvas></div></section>`;
   // gli eroi, sempre: Resistenza, Speranza, Ombra e Fatica (le schede le vedono tutti)
   const eroi = personaggi().filter(p => p.stato !== 'morto' && datiScheda(p).pronta);
   if (eroi.length) h += `<section class="sezione"><div class="pr-eroi">${eroi.map(p => { const S = datiScheda(p); return `<div class="pr-eroe"><strong>${esc(p.nome)}</strong><div class="chips"><span class="chip">Resistenza ${S.resistenza}/${S.resistenzaMax}</span><span class="chip">Speranza ${S.speranza}/${S.speranzaMax}</span>${S.ombra ? `<span class="chip chip--ombra">Ombra ${S.ombra}</span>` : ''}${S.fatica ? `<span class="chip chip--fatica">Fatica ${S.fatica}</span>` : ''}${S.condizioni.map(c => `<span class="chip chip--${c.cl}">${esc(c.nome)}</span>`).join('')}</div></div>`; }).join('')}</div></section>`;
@@ -4587,6 +4596,7 @@ function mappaMonta() {
     <div class="palco" id="palco">
       <canvas class="tela" id="mappa-tela" aria-hidden="true"></canvas>
       <canvas class="tela tela-rilievo" id="rilievo-tela" aria-hidden="true"></canvas>
+      <canvas class="tela tela-rilievo tela-rilievo-et" id="rilievo-et" aria-hidden="true"></canvas>
       <div class="vignetta"></div>
       <svg class="strato tracce" id="tracce" aria-hidden="true"><path class="via-ombra"/><path class="via"/><g></g><path class="viaggio-resto"/><path class="viaggio-fatto"/><g class="viaggio-eventi"></g><path class="righello"/><g class="righello-punti"></g></svg>
       <div class="strato strato-pin" id="strato-pin"></div>
@@ -4601,7 +4611,7 @@ function mappaMonta() {
       <div class="menu-mappa vetro" id="menu-mappa" hidden></div>
       <div class="banner-carto vetro" id="banner-carto" hidden></div>
       <div class="banner-carto banner-righello vetro" id="banner-righello" hidden></div>
-      <div class="viste-mappa vetro" id="viste-mappa" role="group" aria-label="Pianta, sezione o rilievo" hidden></div>
+      <div class="viste-mappa vetro" id="viste-mappa" role="group" aria-label="Pianta, sezione o 3D" hidden></div>
       <div class="filtro-zona vetro" id="filtro-zona" hidden></div>
       <div class="mappa-vuota" id="mappa-vuota" hidden></div>
       <button class="btn btn--primario mappa-aggiungi" data-a="carto-uno">${ico('segnaposto')}Aggiungi un luogo</button>
@@ -4961,10 +4971,10 @@ async function mappaApri(mapId, luogoFocus) {
     if (MAPPA.gruppoEl2) MAPPA.gruppoEl2.hidden = !(MAPPA.viaggio ? MAPPA.viaggio.pts2 : MAPPA.gruppoPin2);
   }
   mappaDisegna();
-  // i tasti Pianta · Sezione · Rilievo (1.5) e, se si sta guardando il rilievo, la scena rifatta con i dati nuovi
-  // (mappaApri torna a girare a ogni sincronizzazione)
+  // i tasti Pianta · Sezione · 3D (1.5, dalla 1.6 in 3D) e, se si sta guardando il 3D, la scena rifatta con i dati
+  // nuovi (mappaApri torna a girare a ogni sincronizzazione)
   mappaViste();
-  if (RILIEVO.attivo) { RILIEVO.scena = null; rilievoRichiedi(); }
+  if (RILIEVO.attivo) rilievoRichiedi();
 
   if (idFocus) {
     const pin = antenatoSuMappa(idFocus, mapId);
@@ -4999,8 +5009,7 @@ function mappaMisura(mantieniCentro) {
   MAPPA.dpr = Math.min(2, window.devicePixelRatio || 1);
   const cw = Math.round(MAPPA.W * MAPPA.dpr), ch = Math.round(MAPPA.H * MAPPA.dpr);
   if (tela && (tela.width !== cw || tela.height !== ch)) { tela.width = cw; tela.height = ch; }
-  const ril = document.getElementById('rilievo-tela');
-  if (ril && (ril.width !== cw || ril.height !== ch)) { ril.width = cw; ril.height = ch; }
+  // (la tela del 3D si misura da sola, quando disegna)
   if (!MAPPA.w || !MAPPA.W) return;
   const contieni = Math.min(MAPPA.W / MAPPA.w, MAPPA.H / MAPPA.h);
   const copri = Math.max(MAPPA.W / MAPPA.w, MAPPA.H / MAPPA.h);
@@ -5306,7 +5315,7 @@ function mappaGesti(palco) {
     MAPPA.puntatori.set(e.pointerId, { x: e.clientX, y: e.clientY });
     cancelAnimationFrame(MAPPA.anim); MAPPA.anim = 0;
     document.getElementById('menu-mappa').hidden = true;
-    // 1.5: nel rilievo un dito gira e inclina, due dita avvicinano e spostano (vedi pointermove)
+    // nel 3D (1.5, dalla 1.6 WebGL) un dito gira e inclina, due dita avvicinano e spostano (vedi pointermove)
     if (RILIEVO.attivo) {
       const loc = locale(e);
       if (MAPPA.puntatori.size === 1) RILIEVO.gesto = { tipo: 'gira', inizio: loc, ultimo: loc, mosso: false };
@@ -5336,13 +5345,13 @@ function mappaGesti(palco) {
     if (!MAPPA.puntatori.has(e.pointerId)) return;
     MAPPA.puntatori.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (RILIEVO.attivo) {
-      const rg = RILIEVO.gesto, V = RILIEVO.V;
-      if (!rg || !V) return;
+      const rg = RILIEVO.gesto, c = RILIEVO.c;
+      if (!rg || !c) return;
       if (rg.tipo === 'pinch') {
         if (MAPPA.puntatori.size < 2) return;
         const [a, b] = [...MAPPA.puntatori.values()], r = palco.getBoundingClientRect();
         const m = { x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }, d = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
-        rilievoMuovi(m.x - rg.m.x, m.y - rg.m.y, d / rg.d, m.x, m.y);
+        c.muovi(m.x - rg.m.x, m.y - rg.m.y, d / rg.d, m.x, m.y);
         rg.m = m; rg.d = d;
         return;
       }
@@ -5350,10 +5359,8 @@ function mappaGesti(palco) {
       if (!rg.mosso && Math.hypot(loc.x - rg.inizio.x, loc.y - rg.inizio.y) > 7) { rg.mosso = true; palco.classList.add('trascina'); }
       if (!rg.mosso) return;
       // a destra la scena gira come un tavolo che si spinge a destra; in giù si guarda più dall'alto
-      V.yaw -= (loc.x - rg.ultimo.x) * .45;
-      V.pitch = clamp(V.pitch + (loc.y - rg.ultimo.y) * .35, 10, 80);
+      c.gira(loc.x - rg.ultimo.x, loc.y - rg.ultimo.y);
       rg.ultimo = loc;
-      rilievoRichiedi();
       return;
     }
     const g = MAPPA.gesto;
@@ -5403,11 +5410,11 @@ function mappaGesti(palco) {
       if (MAPPA.puntatori.size) return;
       RILIEVO.gesto = null;
       if (!rg || rg.mosso || e.type === 'pointercancel') return;
-      // un tocco: il segno più vicino (entro 24 px) apre la scheda del luogo, come sulla mappa piatta; fuori dai segni
-      // la scheda si chiude
+      // un tocco: il segno più vicino apre la scheda del luogo, come sulla mappa piatta, e il 3D ci vola sopra (1.6);
+      // fuori dai segni la scheda si chiude
       const loc = locale(e);
-      const vicino = RILIEVO.segni.reduce((m, q) => { const d = Math.hypot(q.x - loc.x, q.y - loc.y); return d < 24 && (!m || d < m.d) ? { id: q.id, d } : m; }, null);
-      if (vicino) mappaSeleziona(vicino.id, false);
+      const id = RILIEVO.c ? RILIEVO.c.tocca(loc.x, loc.y) : null;
+      if (id) mappaSeleziona(id, true);
       else if (MAPPA.sel) mappaSeleziona(null);
       return;
     }
@@ -5476,7 +5483,7 @@ function mappaGesti(palco) {
   palco.addEventListener('pointercancel', fine);
   palco.addEventListener('wheel', e => {
     e.preventDefault();
-    if (RILIEVO.attivo) { const loc = locale(e); rilievoMuovi(0, 0, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), loc.x, loc.y); return; }
+    if (RILIEVO.attivo) { const loc = locale(e); if (RILIEVO.c) RILIEVO.c.muovi(0, 0, Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), loc.x, loc.y); return; }
     cancelAnimationFrame(MAPPA.anim); MAPPA.anim = 0;
     mappaZoom(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0016)), locale(e), true);
   }, { passive: false });
@@ -5578,17 +5585,10 @@ function mappaSeleziona(id, vola, punto) {
   cont.classList.add('scheda-aperta');
   if (location.hash.indexOf('#/mappa') === 0) history.replaceState(null, '', '#/mappa/' + encodeURIComponent(MAPPA.id) + '?luogo=' + encodeURIComponent(id));
   if (RILIEVO.attivo) {
-    // 1.5: nel rilievo il luogo cercato (o quello della compagnia) va al centro; sul telefono la scheda copre la metà
-    // bassa, sul PC la destra: il segno si sposta dove resta libero
-    const S = RILIEVO.scena, V = RILIEVO.V, o = RILIEVO.ultimo, l = S ? S.luoghi.find(x => x.v.id === id) : null;
-    if (vola && l && V) V.T = Object.assign({}, V.T || S.C, l.pianta ? { x: l.pianta.X, z: l.pianta.Z } : { x: l.sezione.X, z: S.zN });
-    const q = !vola && RILIEVO.segni.find(x => x.id === id), largo = window.innerWidth >= 900;
-    if (o && (vola || q)) {
-      const y = vola ? o.Hc / 2 : q.y, x = vola ? o.Wc / 2 : q.x;
-      if (!largo && y > o.Hc * .45) rilievoMuovi(0, o.Hc * .27 - y, 1);
-      else if (largo && x > o.Wc - 420) rilievoMuovi((o.Wc - 404) / 2 - x, 0, 1);
-    }
+    // nel 3D il luogo toccato o cercato (o quello della compagnia) si accende e il 3D ci vola sopra (1.6): sul telefono
+    // la scheda copre la metà bassa, sul PC la destra, e il segno va dove resta libero
     rilievoRichiedi();
+    if (vola && RILIEVO.c) RILIEVO.c.vola(id, window.innerWidth >= 900 ? { x: (MAPPA.W - 404) / 2 } : { y: MAPPA.H * .27 });
     return;
   }
   if (vola) mappaVola(id, undefined, punto); else mappaRichiedi();
@@ -5597,6 +5597,7 @@ function mappaSeleziona(id, vola, punto) {
 // Legenda della mappa: simboli dei luoghi, stati dei segnaposto, distanze e livelli
 function apriLegendaMappa() {
   const mr = DB.mappe[MAPPA.id], ril = mr && mr.rilievo && typeof mr.rilievo === 'object' ? mr.rilievo : null;   // 1.5
+  const mod3 = ril ? !!modello3dDi(MAPPA.id) : false;   // 1.6: con il modello della mappa (Moria)
   const med = (icona, classe) => `<span class="leg-segno"><span class="leg-med ${classe || ''}">${ico(icona)}</span></span>`;
   const righe = [
     [med('locanda'), 'Luogo visitato', 'Ci siete stati: il bordo è pieno.'],
@@ -5619,13 +5620,15 @@ function apriLegendaMappa() {
     ${elenco('voci', v => v.mappa === MAPPA.id && FAMA_LUOGO[v.fama]).length ? `<section class="legenda-sez"><h3 class="t3">La fama dei luoghi</h3>
       <ul class="legenda">${Object.entries(FAMA_LUOGO).map(([k, f]) => `<li><span class="leg-segno"><span class="fama-pallino fama--${k}"></span></span><div><strong>${f[0]}</strong><span class="fioco">${f[1]} (Moria p.72)</span></div></li>`).join('')}</ul>
       <p class="fioco piccolo" style="margin:6px 0 0">I luoghi nascosti li vede solo il Master, finché non li rivela.</p></section>` : ''}
-    ${ril ? `<section class="legenda-sez"><h3 class="t3">Il rilievo</h3>
-      <p class="fioco" style="margin:6px 0 0">Il tasto <strong>Rilievo</strong>, in alto, mette la pianta a terra e la sezione in piedi come una parete. Un dito gira la scena (a destra e a sinistra) e la inclina (in su e in giù), due dita la avvicinano e la spostano; un tocco su un segno apre la scheda del luogo. <strong>Pianta</strong> o <strong>Sezione</strong> riportano alla mappa piatta, da cui si riparte sempre.</p>
+    ${ril ? `<section class="legenda-sez"><h3 class="t3">Il 3D</h3>
+      <p class="fioco" style="margin:6px 0 0">Il tasto <strong>3D</strong>, in alto, mostra ${mod3 ? 'la montagna come un modello: il guscio trasparente, le gallerie ricavate dalla pianta all\'altezza che dice la sezione, le sale, il Ponte e il Baratro' : 'la mappa come un blocco, con i luoghi alla loro altezza'}. Un dito gira la scena (a destra e a sinistra) e la inclina (in su e in giù), due dita la avvicinano e la spostano; un tocco su un segno apre la scheda del luogo e lo porta in vista. <strong>Pianta</strong> o <strong>Sezione</strong> riportano alla mappa piatta, da cui si riparte sempre.</p>
       <ul class="legenda">${[
-        ['<span class="leg-segno"><span class="leg-paletto"></span></span>', 'Un luogo su un paletto', 'Ha il punto in pianta e quello in sezione: sta dove dice la pianta, all\'altezza che dice la sezione. Pieno se ci siete stati.'],
-        ['<span class="leg-segno"><span class="leg-anello leg-anello--tratto"></span></span>', 'Un punto solo', 'Il luogo è segnato solo in pianta (a terra) o solo in sezione (sulla parete). Il Master può segnare l\'altro punto con il cartografo.'],
+        ['<span class="leg-segno"><span class="leg-paletto"></span></span>', 'Un luogo su un paletto', 'Ha il punto in pianta e quello in sezione: sta dove dice la pianta, all\'altezza che dice la sezione; il paletto scende fino al vetro. Pieno se ci siete stati.'],
+        ['<span class="leg-segno"><span class="leg-anello leg-anello--tratto"></span></span>', 'Un punto solo', mod3 ? 'Il luogo è segnato solo in pianta o solo in sezione: la misura che manca è stimata (solo in sezione: il nord-sud dal centro delle gallerie; solo in pianta: l\'altezza delle gallerie lì). Il Master può segnare l\'altro punto con il cartografo.' : 'Il luogo è segnato solo in pianta (sta sul vetro) o solo in sezione (sta a metà della pianta). Il Master può segnare l\'altro punto con il cartografo.'],
         ['<span class="leg-segno"><span class="leg-vetro"></span></span>', esc(ril.piano || 'Il piano'), `Il vetro all'altezza ${ril.luogo && DB.voci[ril.luogo] ? 'di ' + esc(nomeDi(ril.luogo)) : 'di riferimento'}${ril.sopra && ril.sotto ? ': sopra ' + esc(ril.sopra) + ', sotto ' + esc(ril.sotto) : ''}${ril.fonte ? ' (' + esc(ril.fonte) + ')' : ''}.`],
-        ['<span class="leg-segno"><svg class="leg-via leg-via--rilievo" viewBox="0 0 40 10" aria-hidden="true"><path d="M2 7 L14 3 L26 6 L38 2"/></svg></span>', 'Il percorso che sale e scende', 'Dove una tappa ha un punto solo, la misura che manca viene dalle tappe vicine: quel tratto è tratteggiato.']
+        ...(mod3 ? [['<span class="leg-segno"><span class="leg-gallerie"></span></span>', 'Le gallerie', 'Il colore dice l\'altezza: chiare all\'altezza del vetro, viola andando giù, oro andando su. Le tratteggiate si vedono solo nella sezione: dove stiano da nord a sud non si sa, sono un\'ipotesi.']] : []),
+        ['<span class="leg-segno"><svg class="leg-via leg-via--rilievo" viewBox="0 0 40 10" aria-hidden="true"><path d="M2 7 L14 3 L26 6 L38 2"/></svg></span>', 'Il percorso che sale e scende', 'Da tappa a tappa, alla loro altezza; tratteggiato dove una tappa ha un punto solo.'],
+        [`<span class="leg-segno leg-lanterna">${ico('lanterna')}</span>`, 'Siete qui', 'La lanterna con una colonna di luce che esce dalla montagna: si trova anche da lontano.']
       ].map(([segno, x, d]) => `<li>${segno}<div><strong>${x}</strong><span class="fioco">${d}</span></div></li>`).join('')}</ul></section>` : ''}`);
 }
 
@@ -6056,24 +6059,31 @@ function salvaTaraScala(f) {
 }
 
 // ---------------------------------------------------------------------
-// IL RILIEVO (1.5). Sulle mappe con la pianta e la sezione nella stessa immagine (Moria) e il campo "rilievo"
-// { piano, luogo, sopra, sotto, fonte } c'è una terza vista, in tre dimensioni: la pianta a terra, la sezione come
-// parete in piedi sul bordo nord (stesso asse est-ovest, stessa scala), i luoghi con i due punti su un paletto alla
-// loro altezza, il vetro del piano di riferimento (a Moria il Primo Livello, all'altezza del Cancello Orientale:
-// sopra i Livelli, sotto gli Abissi, Moria p.71), "Siete qui" e il percorso della serata che sale e scende.
-// Canvas 2D e proiezione ortogonale, niente WebGL né librerie: in ortogonale una figura piana resta una figura
-// piana, quindi le due immagini si disegnano con setTransform e basta.
-// Il mondo è in pixel dell'immagine intera: X da ovest a est (la x dell'immagine), Z da nord a sud (la y della
-// pianta), Y in su dal fondo della sezione. Aprendo la mappa si parte sempre dalla vista piatta (scelta del Master):
-// al rilievo si arriva con il tasto Rilievo, e uscendo dalla mappa si torna al piatto.
+// IL 3D (1.6, al posto del rilievo disegnato in 2D della 1.5). Sulle mappe con la pianta e la sezione nella stessa
+// immagine (Moria) e il campo "rilievo" { piano, luogo, sopra, sotto, fonte } c'è una terza vista, in tre dimensioni:
+// la disegna disegna3d (4-rilievo3d.js, WebGL) con il modello ricavato dalla mappa (righe 'g3d-<mappa>', dal campo
+// modello3d del pacchetto A: gallerie, guscio della montagna, sale, Ponte e Baratro), i luoghi alla loro altezza, il
+// vetro del piano di riferimento (a Moria il Primo Livello, all'altezza del Cancello Orientale: sopra i Livelli, sotto
+// gli Abissi, Moria p.71), "Siete qui" e il percorso della serata che sale e scende. Senza modello (la Miniera dei
+// dati di esempio) si vede un blocco semplice con i luoghi.
+// Qui c'è solo la colla con la mappa: la scena dai dati, i gesti della mappa che diventano gira/muovi/tocca, la scheda
+// del luogo, la bussola. Aprendo la mappa si parte sempre dalla vista piatta (scelta del Master): al 3D si arriva con
+// il tasto 3D, e uscendo dalla mappa si torna al piatto.
 // ---------------------------------------------------------------------
-// V = la vista: yaw e pitch in gradi, z lo zoom (1 = tutta la scena), T il punto del mondo al centro dello schermo.
-// ultimo = i conti dell'ultimo disegno (scala e direzioni), che servono ai gesti; segni = i segni toccabili a schermo.
-// pr = la stessa cosa per la proiezione dal PC
-const RILIEVO = { attivo: false, V: null, scena: null, segni: [], ultimo: null, raf: 0, gesto: null, immagini: new WeakMap(), pr: { V: null } };
-const RILIEVO_PARTENZA = { yaw: 40, pitch: 42 };   // da sud-est e un po' dall'alto, come nello schizzo approvato
+// c = il disegno 3D sulla tela della mappa (disegna3d), mappa e firma = per quale mappa e quale scena è stato fatto;
+// V = l'ultima vista per mappa (si riparte da lì); pr = la stessa cosa per la proiezione dal PC
+const RILIEVO = { attivo: false, c: null, mappa: '', firma: '', gesto: null, V: {}, pr: { c: null, mappa: '', V: null }, webgl: null, modelli: {} };
 
-// I tasti Pianta · Sezione · Rilievo, sulle mappe che hanno il rilievo. Nel piatto è acceso quello della vista che sta
+// Il 3D ha bisogno di WebGL: lo controllo una volta sola (su un telefono vecchio il tasto non compare)
+function webgl3d() {
+  if (RILIEVO.webgl === null) {
+    try { const c = document.createElement('canvas'); RILIEVO.webgl = !!(window.WebGLRenderingContext && c.getContext('webgl')); }
+    catch (e) { RILIEVO.webgl = false; }
+  }
+  return RILIEVO.webgl;
+}
+
+// I tasti Pianta · Sezione · 3D, sulle mappe che hanno il rilievo. Nel piatto è acceso quello della vista che sta
 // al centro dello schermo (MAPPA.vistaCentro, aggiornato in mappaDisegna)
 function mappaViste() {
   const el = document.getElementById('viste-mappa'), m = DB.mappe[MAPPA.id];
@@ -6085,16 +6095,20 @@ function mappaViste() {
   if (!si) return;
   const acceso = RILIEVO.attivo ? 'rilievo' : String(MAPPA.vistaCentro || 0);
   const nome = i => { const n = nomeVista(m, i); return n.charAt(0).toUpperCase() + n.slice(1); };
-  el.innerHTML = [['0', nome(0)], ['1', nome(1)], ['rilievo', 'Rilievo']].map(([k, t]) =>
+  const tasti = [['0', nome(0)], ['1', nome(1)]];
+  if (webgl3d()) tasti.push(['rilievo', '3D']);
+  el.innerHTML = tasti.map(([k, t]) =>
     `<button type="button" data-a="mappa-vista" data-k="${k}" class="${k === acceso ? 'on' : ''}" aria-pressed="${k === acceso ? 'true' : 'false'}">${esc(t)}</button>`).join('');
 }
 
-// Entrare nel rilievo o uscirne. Entrando si spengono cartografo e righello (lavorano sull'immagine piatta) e si
-// riparte dall'ultima vista del rilievo di questa mappa, o da quella di partenza
+// Entrare nel 3D o uscirne. Entrando si spengono cartografo e righello (lavorano sull'immagine piatta) e si riparte
+// dall'ultima vista di questa mappa; uscendo la vista si ricorda
 function rilievoImposta(attivo) {
   const m = DB.mappe[MAPPA.id], cont = document.getElementById('mappa');
   if (attivo && !(m && m.rilievo && MAPPA.livelli)) return;
+  if (attivo && !webgl3d()) { avviso('Il 3D non si apre su questo dispositivo: manca WebGL'); attivo = false; }
   const prima = RILIEVO.attivo;
+  if (prima && !attivo && RILIEVO.c) RILIEVO.V[RILIEVO.mappa] = RILIEVO.c.stato();
   RILIEVO.attivo = !!attivo;
   if (cont) cont.classList.toggle('in-rilievo', RILIEVO.attivo);
   const bussola = document.querySelector('.mappa .bussola');
@@ -6102,8 +6116,6 @@ function rilievoImposta(attivo) {
     if (MAPPA.cartografo) impostaCartografo(false);
     if (RIGHELLO.attivo) impostaRighello(false);
     document.getElementById('menu-mappa').hidden = true;
-    if (!RILIEVO.V || RILIEVO.V.mappa !== MAPPA.id) RILIEVO.V = { mappa: MAPPA.id, yaw: RILIEVO_PARTENZA.yaw, pitch: RILIEVO_PARTENZA.pitch, z: 1, T: null };
-    RILIEVO.scena = null;
     rilievoRichiedi();
   } else {
     RILIEVO.gesto = null;
@@ -6113,83 +6125,74 @@ function rilievoImposta(attivo) {
   mappaViste();
 }
 
+// Rifà la scena dai dati e la passa al disegno: la prima volta (o con un'altra mappa, o un modello nuovo) crea il
+// disegno sulla tela, poi aggiorna solo luoghi, Siete qui, percorso e scelto (costa poco: sono pochi nastri)
 function rilievoRichiedi() {
-  if (RILIEVO.raf) return;
-  RILIEVO.raf = requestAnimationFrame(() => {
-    RILIEVO.raf = 0;
-    if (!RILIEVO.attivo) return;
-    if (!RILIEVO.scena) RILIEVO.scena = rilievoScena(MAPPA.id, false, MAPPA.livelli);
-    const tela = document.getElementById('rilievo-tela');
-    const o = rilievoDisegna(tela, RILIEVO.scena, RILIEVO.V, { sel: MAPPA.sel, zona: MAPPA.zona, dpr: MAPPA.dpr || 1 });
-    RILIEVO.ultimo = o;
-    RILIEVO.segni = o.segni;
-    // la bussola gira con la scena: la punta va dove sta il nord
-    const bussola = document.querySelector('.mappa .bussola');
-    if (bussola) bussola.style.transform = o.nord === undefined ? '' : `rotate(${o.nord.toFixed(1)}deg)`;
-  });
+  if (!RILIEVO.attivo) return;
+  const S = rilievoScena(MAPPA.id, false);
+  if (!S) return;
+  const opz = { master: true, qui: S.qui, percorso: S.tappe, sel: MAPPA.sel || '', luoghi: S.luoghi };
+  if (RILIEVO.c && RILIEVO.mappa === MAPPA.id && RILIEVO.firma === S.firma) { RILIEVO.c.aggiorna(opz); return; }
+  if (RILIEVO.c) { RILIEVO.V[RILIEVO.mappa] = RILIEVO.c.stato(); RILIEVO.c.chiudi(true); RILIEVO.c = null; }
+  // la mappa i gesti li ha già (mappaGesti): il disegno non mette i suoi; la bussola è quella della mappa, che gira
+  // con la scena
+  RILIEVO.c = disegna3d(document.getElementById('rilievo-tela'), S, Object.assign(opz, {
+    gesti: false, bussola: false, etichette: document.getElementById('rilievo-et'), vista: RILIEVO.V[MAPPA.id] || null,
+    dopo: info => { const b = document.querySelector('.mappa .bussola'); if (b && RILIEVO.attivo) b.style.transform = `rotate(${info.nord.toFixed(1)}deg)`; }
+  }));
+  RILIEVO.mappa = MAPPA.id; RILIEVO.firma = S.firma;
+  if (!RILIEVO.c) { avviso('Il 3D non si apre su questo dispositivo'); RILIEVO.webgl = false; rilievoImposta(false); }
 }
 
-// Sposta il rilievo di (dx, dy) pixel e lo avvicina di f intorno al punto (cx, cy) dello schermo: il punto del mondo
-// che sta lì resta lì. Lo spostamento scorre sul piano orizzontale (con la vista di taglio va più veloce); il centro
-// della vista non esce dalla pianta, così non si perde la scena
-function rilievoMuovi(dx, dy, f, cx, cy) {
-  const V = RILIEVO.V, o = RILIEVO.ultimo, S = RILIEVO.scena;
-  if (!V || !o || !o.s || !S) return;
-  const T = Object.assign({}, V.T || S.C);
-  const passo = (qx, qy, k) => { T.x += (qx * o.r[0] + qy / o.sp * o.f[0]) * k; T.z += (qx * o.r[2] + qy / o.sp * o.f[2]) * k; };
-  passo(-dx, -dy, 1 / o.s);
-  if (f && f !== 1) {
-    const z1 = clamp(V.z * f, .6, 12), s1 = o.s / V.z * z1;
-    passo((cx === undefined ? o.Wc / 2 : cx) - o.Wc / 2, (cy === undefined ? o.Hc / 2 : cy) - o.Hc / 2, 1 / o.s - 1 / s1);
-    V.z = z1;
-  }
-  T.x = clamp(T.x, S.fx0, S.fx1);
-  T.z = clamp(T.z, S.zN, S.zS);
-  V.T = T;
-  rilievoRichiedi();
+// Il modello 3D di una mappa: sta in righe config pubbliche 'g3d-<mappa>', '-2', '-3'… (una cella del foglio non lo
+// contiene), scritte dall'import del pacchetto A; qui si rimettono insieme e si leggono una volta sola (la firma dice
+// se le righe sono cambiate). null se la mappa non ce l'ha
+function modello3dDi(mapId) {
+  const val = x => { if (typeof x === 'string') { try { return JSON.parse(x); } catch (e) { return null; } } return x && typeof x === 'object' ? x : null; };
+  const prima = val(cfg('g3d-' + mapId, null));
+  if (!prima || !prima.di || typeof prima.testo !== 'string') return null;
+  const pezzi = [prima];
+  for (let i = 2; i <= Number(prima.di); i++) { const p = val(cfg('g3d-' + mapId + '-' + i, null)); if (!p || typeof p.testo !== 'string') return null; pezzi.push(p); }
+  const firma = pezzi.map(p => p.testo.length + ':' + p.testo.slice(0, 12) + p.testo.slice(-12)).join('|');
+  const c = RILIEVO.modelli[mapId];
+  if (c && c.firma === firma) return c.geo;
+  let geo = null;
+  try { geo = JSON.parse(pezzi.map(p => p.testo).join('')); } catch (e) { console.warn('Modello 3D non leggibile', mapId, e); }
+  RILIEVO.modelli[mapId] = { firma, geo };
+  return geo;
 }
 
-// I dati del rilievo di una mappa: le due immagini ritagliate (una volta per immagine), i luoghi nel mondo, il piano,
-// la compagnia e il percorso. pubblico: solo quello che vedono tutti (la proiezione dal PC, anche con la chiave del
-// Master). null se la mappa non ha il rilievo o l'immagine non c'è ancora
-function rilievoScena(mapId, pubblico, livelli) {
+// La scena del 3D di una mappa, per disegna3d: misure, riquadri, piano, modello e i luoghi con i loro punti (frazioni
+// dell'immagine). pubblico: solo quello che vedono tutti (la proiezione dal PC, anche con la chiave del Master).
+// null se la mappa non ha il rilievo
+function rilievoScena(mapId, pubblico) {
   const m = DB.mappe[mapId], q = m && Array.isArray(m.riquadri) ? m.riquadri : [];
   const ril = m && m.rilievo && typeof m.rilievo === 'object' ? m.rilievo : null;
-  if (!ril || q.length < 2 || !livelli || !livelli.length) return null;
-  const W = livelli[0].w, H = livelli[0].h, P = q[0], Q = q[1], n = x => Number(x) || 0;
+  const W = Number(m && m.w) || (mapId === MAPPA.id && MAPPA.livelli && MAPPA.livelli[0] ? MAPPA.livelli[0].w : 0);
+  const H = Number(m && m.h) || (mapId === MAPPA.id && MAPPA.livelli && MAPPA.livelli[0] ? MAPPA.livelli[0].h : 0);
+  if (!ril || q.length < 2 || !W || !H) return null;
+  const P = q[0], Q = q[1], n = x => Number(x) || 0;
   // la pianta arriva fino a dove comincia la sezione: a Moria i due riquadri si sovrappongono un poco (la cima della
   // montagna, in sezione, entra nel riquadro della pianta)
-  const fx0 = n(P.x) * W, fx1 = (n(P.x) + n(P.w)) * W, zN = n(P.y) * H, zS = Math.min(n(P.y) + n(P.h), n(Q.y)) * H;
-  const wx0 = n(Q.x) * W, wx1 = (n(Q.x) + n(Q.w)) * W, yTop = n(Q.y) * H, yBot = (n(Q.y) + n(Q.h)) * H;
-  if (!(fx1 > fx0 && zS > zN && wx1 > wx0 && yBot > yTop)) return null;
-  // i ritagli, al massimo 2560 px di larghezza: si rifanno solo se cambiano l'immagine (i livelli) o i riquadri
-  const chiave = JSON.stringify([P, Q]);
-  let img = RILIEVO.immagini.get(livelli);
-  if (!img || img.chiave !== chiave) {
-    const k = Math.min(1, 2560 / Math.max(fx1 - fx0, wx1 - wx0));
-    const ritaglia = (sx, sy, sw, sh) => {
-      const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
-      const g = c.getContext('2d');
-      g.imageSmoothingQuality = 'high';
-      g.drawImage(livelli[0].src, sx, sy, sw, sh, 0, 0, c.width, c.height);
-      return c;
-    };
-    img = { chiave, k, pavimento: ritaglia(fx0, zN, fx1 - fx0, zS - zN), parete: ritaglia(wx0, yTop, wx1 - wx0, yBot - yTop) };
-    RILIEVO.immagini.set(livelli, img);
-  }
+  const pianta = [n(P.x) * W, (n(P.x) + n(P.w)) * W, n(P.y) * H, Math.min(n(P.y) + n(P.h), n(Q.y)) * H];
+  const sezione = [n(Q.x) * W, (n(Q.x) + n(Q.w)) * W, n(Q.y) * H, (n(Q.y) + n(Q.h)) * H];
+  if (!(pianta[1] > pianta[0] && pianta[3] > pianta[2] && sezione[1] > sezione[0] && sezione[3] > sezione[2])) return null;
   // visitati come sulla mappa piatta: i luoghi del percorso della compagnia e quelli che li contengono
   const visitati = new Set();
   percorsoGruppo().forEach(p => {
     let v = DB.voci[p.id];
     for (let g = 0; v && g < 12; g++) { visitati.add(v.id); const su = risolvi(v.luogo, 'luogo'); if (!su || su === v.id) break; v = DB.voci[su]; }
   });
-  // i luoghi: le regioni non hanno segno (sono i nomi delle zone, già scritti sull'immagine). Con i due punti la pianta
-  // dà dove sta (X, Z) e la sezione l'altezza (Y); con un punto solo si sa solo quello
+  const radice = zoneSuMappa(mapId).length ? risolvi(m.luogo, 'luogo') : null, zona = mapId === MAPPA.id ? MAPPA.zona : null;
+  // i luoghi: le regioni non hanno segno (sono i nomi delle zone, già scritti sull'immagine). Ogni punto va nella sua
+  // vista (pianta o sezione); un luogo con la colonna (campo della voce, dal pacchetto) la porta con sé
   const luoghi = elenco('voci', v => v.tipo === 'luogo' && v.mappa === mapId && v.x !== undefined && v.x !== '' && v.icona !== 'regione' && !(pubblico && v.segreto)).map(v => {
     const pts = puntiLuogo(v), a = pts.find(p => p.vista === 0), b = pts.find(p => p.vista === 1);
-    return { v, visitato: visitati.has(v.id) || v.scoperta === 'visitato', imp: IMPORTANZA[v.icona] || 2,
-      pianta: a ? { X: a.x * W, Z: a.y * H } : null, sezione: b ? { X: b.x * W, Y: yBot - b.y * H } : null };
+    let col = v.colonna;
+    if (typeof col === 'string') { try { col = JSON.parse(col); } catch (e) { col = null; } }
+    return { id: v.id, nome: v.nome, icona: v.icona, fama: v.fama, segreto: !!v.segreto, aperto: v.aperto === true || v.aperto === 1 || v.aperto === '1' || v.aperto === 'true',
+      colonna: Array.isArray(col) && col.length === 2 ? col.map(Number) : null, visitato: visitati.has(v.id) || v.scoperta === 'visitato',
+      fioco: !!(zona && radice && zonaDi(v.id, radice) !== zona), pianta: a ? [a.x, a.y] : null, sezione: b ? [b.x, b.y] : null };
   }).filter(l => l.pianta || l.sezione);
   // il piano di riferimento: l'altezza del punto in sezione del luogo scritto nel rilievo (anche se fosse segreto:
   // l'altezza di un piano non dice niente della trama)
@@ -6202,225 +6205,741 @@ function rilievoScena(mapId, pubblico, livelli) {
     const a = antenatoSuMappa(id, mapId);
     if (a && !(pubblico && a.segreto) && tappe[tappe.length - 1] !== a.id) tappe.push(a.id);
   });
-  return { mapId, fx0, fx1, zN, zS, wx0, wx1, alto: yBot - yTop, img, luoghi, ril, tappe,
-    Yp: prif ? yBot - prif.y * H : null, qui: dove && !(pubblico && dove.segreto) ? dove.id : '',
-    radice: zoneSuMappa(mapId).length ? risolvi(m.luogo, 'luogo') : null,
-    C: { x: (fx0 + fx1) / 2, y: (yBot - yTop) * .3, z: (zN + zS) / 2 }, diag: Math.hypot(fx1 - fx0, zS - zN) };
+  const geo = modello3dDi(mapId), ref = prif ? prif.y * H : null;
+  return { w: W, h: H, pianta, sezione, ref, geo, luoghi, tappe, qui: dove && !(pubblico && dove.segreto) ? dove.id : '',
+    piano: { nome: ril.piano || '', sopra: ril.sopra || '', sotto: ril.sotto || '' },
+    // cambia solo se cambiano misure, riquadri, piano o modello: allora il disegno si rifà da capo
+    firma: JSON.stringify([W, H, pianta, sezione, ref, ril.piano, ril.sopra, ril.sotto, geo ? (RILIEVO.modelli[mapId] || {}).firma : 0]) };
 }
 
-// Il disegno del rilievo su una tela (quella della mappa o quella della proiezione). opz: sel (il luogo scelto), zona
-// (la zona accesa: le altre si attenuano), dpr, testo (la grandezza delle scritte: più grandi in proiezione).
-// Restituisce i conti che servono ai gesti (scala, direzioni sul piano) e i segni toccabili
-function rilievoDisegna(tela, S, V, opz) {
-  const dpr = opz.dpr || 1, Wc = tela.width / dpr, Hc = tela.height / dpr, t = opz.testo || 1;
-  const g = tela.getContext('2d');
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, tela.width, tela.height);
-  const out = { segni: [] };
-  if (!S || !V || !Wc || !Hc) return out;
-  const rad = x => x * Math.PI / 180;
-  const cy = Math.cos(rad(V.yaw)), sy = Math.sin(rad(V.yaw)), cp = Math.cos(rad(V.pitch)), sp = Math.sin(rad(V.pitch));
-  // con z = 1 tutta la scena sta nello schermo a ogni rotazione (conta la diagonale della pianta), all'inclinazione di
-  // partenza: così girando la scena non si allarga né si stringe
-  const p0 = rad(RILIEVO_PARTENZA.pitch);
-  const s = Math.min((Wc - 24) / S.diag, (Hc - 24) / (S.diag * Math.sin(p0) + S.alto * Math.cos(p0))) * (V.z || 1);
-  const T = V.T || S.C;
-  // [x, y a schermo, profondità]: più grande = più vicino a chi guarda
-  const P = (X, Y, Z) => {
-    const dx = X - T.x, dy = Y - T.y, dz = Z - T.z, ax = dx * cy - dz * sy, az = dx * sy + dz * cy;
-    return [Wc / 2 + ax * s, Hc / 2 + (az * sp - dy * cp) * s, az * cp + dy * sp];
-  };
-  Object.assign(out, { s, sp: Math.max(sp, .2), r: [cy, 0, -sy], f: [sy, 0, cy], Wc, Hc });
-  // un'immagine su un piano del mondo: o è il suo pixel (0,0), du e dv i passi di un pixel. In ortogonale la
-  // proiezione è lineare, quindi bastano tre punti per setTransform
-  const immagine = (c, o, du, dv, alfa) => {
-    const a = P(o[0], o[1], o[2]), b = P(o[0] + du[0], o[1] + du[1], o[2] + du[2]), d = P(o[0] + dv[0], o[1] + dv[1], o[2] + dv[2]);
-    g.save();
-    g.globalAlpha = alfa;
-    g.setTransform(dpr * (b[0] - a[0]), dpr * (b[1] - a[1]), dpr * (d[0] - a[0]), dpr * (d[1] - a[1]), dpr * a[0], dpr * a[1]);
-    g.imageSmoothingEnabled = true;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(c, 0, 0);
-    g.restore();
-  };
-  const u = 1 / S.img.k;
-  const parete = alfa => immagine(S.img.parete, [S.wx0, S.alto, S.zN], [u, 0, 0], [0, -u, 0], alfa);
-  const linea = (pts, colore, lw, tratti) => {
-    g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]));
-    g.setLineDash(tratti || []); g.strokeStyle = colore; g.lineWidth = lw; g.stroke(); g.setLineDash([]);
-  };
-  // la parete è davanti quando si guarda da nord: allora si fa trasparente e si disegna per ultima
-  const davanti = P(S.C.x, S.alto / 2, S.zN)[2] > P(S.C.x, S.alto / 2, S.C.z)[2];
-  if (!davanti) parete(1);
-  immagine(S.img.pavimento, [S.fx0, 0, S.zN], [u, 0, 0], [0, 0, u], 1);
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const bordo = [[S.fx0, S.zN], [S.fx1, S.zN], [S.fx1, S.zS], [S.fx0, S.zS], [S.fx0, S.zN]];
-  linea(bordo.map(p => P(p[0], 0, p[1])), 'rgba(227,237,235,.35)', 1);
-  const Yp = S.Yp, qui = S.qui, etichette = [];
-  // i segni: quello che sta sotto il piano si disegna prima del vetro (che lo vela), il resto dopo; dentro ogni strato
-  // dal più lontano al più vicino. Con un punto solo: a terra (solo pianta) o sulla parete (solo sezione)
-  const sotto = [], sopra = [];
-  S.luoghi.forEach(l => {
-    const att = !!(opz.zona && S.radice && zonaDi(l.v.id, S.radice) !== opz.zona);
-    if (l.pianta && l.sezione) {
-      const o = { l, att, b: P(l.pianta.X, 0, l.pianta.Z), t: P(l.pianta.X, l.sezione.Y, l.pianta.Z), w: P(l.sezione.X, l.sezione.Y, S.zN) };
-      (Yp !== null && l.sezione.Y < Yp ? sotto : sopra).push(o);
-    } else if (l.pianta) sotto.push({ l, att, t: P(l.pianta.X, 0, l.pianta.Z), tratto: true });
-    else {
-      const o = { l, att, t: P(l.sezione.X, l.sezione.Y, S.zN), tratto: true };
-      (davanti ? sopra : sotto).push(o);
-    }
-  });
-  const segno = o => {
-    const { l, b, t: p, w, att } = o, sel = opz.sel === l.v.id;
-    g.globalAlpha = att && !sel ? .35 : 1;
-    if (b) {
-      // il paletto con il suo piede a terra; per il luogo scelto e per quello dove siete un filo fino al punto della
-      // sezione sulla parete, alla stessa altezza
-      if (sel || l.v.id === qui) linea([p, w], 'rgba(95,212,200,.6)', 1, [2, 3]);
-      linea([b, p], 'rgba(227,237,235,.75)', 1.4);
-      g.fillStyle = 'rgba(227,237,235,.8)'; g.beginPath(); g.ellipse(b[0], b[1], 2.6, 1.6, 0, 0, Math.PI * 2); g.fill();
-    }
-    const r = (o.tratto ? 5 : 6) * t;
-    g.beginPath(); g.arc(p[0], p[1], r, 0, Math.PI * 2);
-    if (o.tratto) {
-      g.fillStyle = 'rgba(13,18,21,.6)'; g.fill();
-      g.setLineDash([2.5, 2.5]); g.strokeStyle = sel ? '#5FD4C8' : '#EFCB7C'; g.lineWidth = 1.6; g.stroke(); g.setLineDash([]);
-    } else {
-      // visitato: pieno; noto: solo l'anello
-      g.fillStyle = sel ? '#5FD4C8' : l.visitato ? '#D9A441' : 'rgba(13,18,21,.75)'; g.fill();
-      g.strokeStyle = sel ? '#05221F' : l.visitato ? '#070B0D' : '#D9A441'; g.lineWidth = l.visitato || sel ? 1.6 : 2; g.stroke();
-    }
-    // segreto (solo il Master lo vede): un secondo anello color cera
-    if (l.v.segreto) { g.beginPath(); g.arc(p[0], p[1], r + 3, 0, Math.PI * 2); g.strokeStyle = '#E0644B'; g.lineWidth = 1.4; g.stroke(); }
-    // la fama (1.5.1): lo stesso pallino della mappa piatta, in alto a destra del segno
-    const fc = { famoso: '#D4AF5A', sconosciuto: '#8DA2A6', nascosto: '#E0644B' }[l.v.fama];
-    if (fc) { g.beginPath(); g.arc(p[0] + r * .85, p[1] - r * .85, 2.8 * t, 0, Math.PI * 2); g.fillStyle = fc; g.fill(); g.strokeStyle = '#070B0D'; g.lineWidth = 1.2; g.stroke(); }
-    g.globalAlpha = 1;
-    out.segni.push({ id: l.v.id, x: p[0], y: p[1] });
-    // il nome: prima quello del luogo dove siete (accanto a "Siete qui"), poi lo scelto, poi i luoghi sui paletti
-    if (!att || sel) etichette.push({ testo: l.v.nome, x: p[0] + 9 * t, y: p[1], peso: l.v.id === qui ? -1.5 : sel ? 0 : o.tratto ? (l.imp === 1 ? 3 : 4) : (l.imp === 1 ? 1 : 2), fioca: o.tratto });
-  };
-  // il percorso della serata: segue le altezze. A una tappa con un punto solo manca una misura (solo in sezione la
-  // profondità, solo in pianta l'altezza): la prendo dai vicini del percorso che ce l'hanno (la media dei due, o quella
-  // dell'unico che c'è) e i tratti che la toccano sono tratteggiati, con un filo fino al suo segno
-  const perId = {};
-  S.luoghi.forEach(l => { perId[l.v.id] = l; });
-  const tappe = S.tappe.map(id => perId[id]).filter(Boolean).map(l => ({ l, X: l.pianta ? l.pianta.X : l.sezione.X, Y: l.sezione ? l.sezione.Y : undefined, Z: l.pianta ? l.pianta.Z : undefined, stima: !(l.pianta && l.sezione) }));
-  tappe.forEach((x, i) => ['Y', 'Z'].forEach(k => {
-    if (x[k] !== undefined) return;
-    const vicino = dir => { for (let j = i + dir; j >= 0 && j < tappe.length; j += dir) if (!tappe[j].stima) return tappe[j][k]; return undefined; };
-    const a = vicino(-1), b = vicino(1);
-    x[k] = a !== undefined && b !== undefined ? (a + b) / 2 : a !== undefined ? a : b !== undefined ? b : k === 'Y' ? (Yp !== null ? Yp : 0) : S.zN;
-  }));
-  const tratti = [];
-  for (let i = 1; i < tappe.length; i++) {
-    const a = tappe[i - 1], b = tappe[i], stima = a.stima || b.stima;
-    // un tratto che attraversa il vetro si spezza lì: la parte sotto si vede velata
-    if (Yp !== null && (a.Y - Yp) * (b.Y - Yp) < 0) {
-      const k = (Yp - a.Y) / (b.Y - a.Y), mm = [a.X + (b.X - a.X) * k, Yp, a.Z + (b.Z - a.Z) * k];
-      tratti.push({ da: [a.X, a.Y, a.Z], a: mm, giu: a.Y < Yp, stima }, { da: mm, a: [b.X, b.Y, b.Z], giu: b.Y < Yp, stima });
-    } else tratti.push({ da: [a.X, a.Y, a.Z], a: [b.X, b.Y, b.Z], giu: Yp !== null && a.Y < Yp, stima });
-  }
-  const via = elenco => elenco.forEach(x => {
-    const p = P(...x.da), q = P(...x.a);
-    g.lineCap = 'round';
-    linea([p, q], 'rgba(7,11,13,.75)', 5);
-    linea([p, q], '#EFCB7C', 2.4, x.stima ? [5, 4] : []);
-  });
-  sotto.sort((a, b) => a.t[2] - b.t[2]).forEach(segno);
-  via(tratti.filter(x => x.giu));
-  if (Yp !== null) {
-    // il vetro del piano di riferimento, la sua riga sulla parete e, all'estremo più vicino della parete, cosa sta sopra
-    // e cosa sotto
-    const c = [[S.fx0, S.zN], [S.fx1, S.zN], [S.fx1, S.zS], [S.fx0, S.zS]].map(p => P(p[0], Yp, p[1]));
-    g.beginPath(); c.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
-    g.fillStyle = 'rgba(95,212,200,.09)'; g.fill();
-    linea(c.concat([c[0]]), 'rgba(95,212,200,.6)', 1.2);
-    linea([P(S.wx0, Yp, S.zN), P(S.wx1, Yp, S.zN)], 'rgba(95,212,200,.85)', 1.4);
-    if (S.ril.piano) {
-      const vicini = c.slice().sort((a, b) => b[2] - a[2]), e = vicini[0][0] < vicini[1][0] ? vicini[0] : vicini[1];
-      etichette.push({ testo: String(S.ril.piano), x: e[0] + 4, y: e[1] + 14 * t, peso: -1, piano: true });
-    }
-    const xe = P(S.wx0, Yp, S.zN)[2] > P(S.wx1, Yp, S.zN)[2] ? S.wx0 + (S.wx1 - S.wx0) * .03 : S.wx1 - (S.wx1 - S.wx0) * .11;
-    const su = P(xe, Yp + S.alto * .08, S.zN), giu = P(xe, Yp - S.alto * .08, S.zN);
-    if (S.ril.sopra) etichette.push({ testo: '↑ ' + S.ril.sopra, x: su[0], y: su[1], peso: -1, piano: true, piccola: true });
-    if (S.ril.sotto) etichette.push({ testo: '↓ ' + S.ril.sotto, x: giu[0], y: giu[1], peso: -1, piano: true, piccola: true });
-  }
-  sopra.sort((a, b) => a.t[2] - b.t[2]).forEach(segno);
-  via(tratti.filter(x => !x.giu));
-  tappe.filter(x => x.stima).forEach(x => {
-    const q = P(x.X, x.Y, x.Z), l = x.l, m = l.sezione ? P(l.sezione.X, l.sezione.Y, S.zN) : P(l.pianta.X, 0, l.pianta.Z);
-    linea([q, m], 'rgba(239,203,124,.5)', 1, [1.5, 3]);
-    g.fillStyle = '#0D1215'; g.beginPath(); g.arc(q[0], q[1], 3.5, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#EFCB7C'; g.lineWidth = 1.5; g.stroke();
-  });
-  if (davanti) { parete(.28); g.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  // la lanterna: siete qui
-  const lq = qui ? perId[qui] : null;
-  if (lq) {
-    const p = lq.pianta && lq.sezione ? P(lq.pianta.X, lq.sezione.Y, lq.pianta.Z) : lq.pianta ? P(lq.pianta.X, 0, lq.pianta.Z) : P(lq.sezione.X, lq.sezione.Y, S.zN);
-    const alone = g.createRadialGradient(p[0], p[1], 2, p[0], p[1], 22 * t);
-    alone.addColorStop(0, 'rgba(95,212,200,.9)'); alone.addColorStop(1, 'rgba(95,212,200,0)');
-    g.fillStyle = alone; g.beginPath(); g.arc(p[0], p[1], 22 * t, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#5FD4C8'; g.beginPath(); g.arc(p[0], p[1], 6.5 * t, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#05221F'; g.lineWidth = 2; g.stroke();
-    etichette.push({ testo: 'Siete qui', x: p[0], y: p[1] - 26 * t, peso: -2, qui: true });
-  }
-  // i nomi, per ultimi: prima i più importanti; uno che si sovrappone a un nome già scritto si salta
-  g.textBaseline = 'middle';
-  g.lineJoin = 'round';
-  const presi = [];
-  etichette.sort((a, b) => a.peso - b.peso).forEach(e => {
-    g.font = e.qui ? `700 ${14 * t}px 'Alegreya Sans', sans-serif` : e.piccola ? `500 ${11.5 * t}px 'Alegreya Sans', sans-serif` : e.piano ? `italic 500 ${13 * t}px 'Alegreya Sans', sans-serif` : `500 ${12.5 * t}px 'Alegreya Sans', sans-serif`;
-    const w = g.measureText(e.testo).width, x = e.qui ? e.x - w / 2 : e.x, y = e.y, h = 9 * t;
-    const box = [x - 3, y - h, x + w + 3, y + h];
-    if (presi.some(q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1])) return;
-    presi.push(box);
-    g.strokeStyle = 'rgba(7,11,13,.92)'; g.lineWidth = 3.5; g.strokeText(e.testo, x, y);
-    g.fillStyle = e.qui ? '#5FD4C8' : e.piano ? '#A6EEE5' : e.fioca ? '#C9D5D3' : '#E3EDEB';
-    g.fillText(e.testo, x, y);
-  });
-  // dove sta il nord a schermo (gradi, per far girare la bussola: 0 = in alto)
-  const n0 = P(S.C.x, 0, S.C.z), n1 = P(S.C.x, 0, S.C.z - 1000);
-  out.nord = Math.atan2(n1[0] - n0[0], n0[1] - n1[1]) * 180 / Math.PI;
-  return out;
-}
-
-// Il rilievo in proiezione (#/proiezione, dopoRender): la stessa scena, ma solo quello che vedono tutti, con le scritte
-// più grandi. Il mouse lo gira trascinando e la rotella lo avvicina; la vista resta tra un aggiornamento e l'altro
-// (la proiezione si ridisegna quando arrivano i dati, e la tela è nuova ogni volta)
-async function rilievoProiezione() {
+// Il 3D in proiezione (#/proiezione, dopoRender): la stessa scena, ma solo quello che vedono tutti, con le scritte
+// più grandi; il mouse lo gira trascinando, la rotella lo avvicina, un clic su un luogo lo porta al centro. La vista
+// resta tra un aggiornamento e l'altro (la proiezione si ridisegna quando arrivano i dati, e la tela è nuova ogni
+// volta: il disegno vecchio si chiude, così il suo contesto WebGL non resta aperto)
+function rilievoProiezione() {
   const tela = document.getElementById('pr-rilievo');
   const m = tela ? DB.mappe[tela.dataset.mappa] : null;
+  rilievoProiezioneChiudi();
   if (!m) return;
-  const url = await urlImmagineMappa(m);
-  const livelli = url ? await livelliImmagine(url) : null;
-  if (!tela.isConnected) return;
-  const S = livelli ? rilievoScena(m.id, true, livelli) : null;
-  if (!S) { tela.closest('section').hidden = true; return; }
+  const S = webgl3d() ? rilievoScena(m.id, true) : null;
   const PR = RILIEVO.pr;
-  if (!PR.V || PR.V.mappa !== m.id) PR.V = { mappa: m.id, yaw: RILIEVO_PARTENZA.yaw, pitch: RILIEVO_PARTENZA.pitch, z: 1, T: null };
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const disegna = () => {
-    const w = Math.round(tela.clientWidth * dpr), h = Math.round(tela.clientHeight * dpr);
-    if (tela.width !== w || tela.height !== h) { tela.width = w; tela.height = h; }
-    rilievoDisegna(tela, S, PR.V, { dpr, testo: 1.35 });
+  const c = S ? disegna3d(tela, S, { master: false, qui: S.qui, percorso: S.tappe, testo: 1.35, gesti: true, bussola: true,
+    etichette: document.getElementById('pr-rilievo-et'), vista: PR.mappa === m.id ? PR.V : null }) : null;
+  if (!c) { tela.closest('section').hidden = true; return; }
+  PR.c = c; PR.mappa = m.id;
+}
+// chiude il 3D della proiezione (uscendo dalla proiezione o prima di rifarlo), ricordando la vista
+function rilievoProiezioneChiudi() {
+  const PR = RILIEVO.pr;
+  if (!PR.c) return;
+  PR.V = PR.c.stato();
+  PR.c.chiudi();
+  PR.c = null;
+}
+
+// ---------------------------------------------------------------------
+// IL 3D (1.6). La terza vista delle mappe con la pianta e la sezione nella stessa immagine (Moria), al posto del
+// rilievo disegnato in 2D della 1.5. WebGL 1 scritto a mano, senza librerie; non dipende dal resto dell'app (solo
+// dalle variabili CSS dei colori), così si prova anche da solo.
+//
+// disegna3d(canvas, scena, opzioni) → { aggiorna, vista, stato, gira, muovi, tocca, vola, dove, nord, ridisegna, chiudi }
+//   (null se il dispositivo non ha WebGL)
+//   scena.w, scena.h   la misura dell'immagine della mappa (px)
+//   scena.pianta       [x0, x1, z0, z1] il riquadro della pianta, in px dell'immagine
+//   scena.sezione      [x0, x1, y0, y1] il riquadro della sezione, in px dell'immagine
+//   scena.ref          la y (px) del piano di riferimento in sezione (a Moria il Cancello Orientale: il Primo Livello)
+//   scena.piano        { nome, sopra, sotto } i nomi del piano e di cosa sta sopra e sotto
+//   scena.geo          il modello ricavato dalla mappa (campo modello3d del pacchetto A): gallerie, guscio della
+//                      montagna, sale, Baratro, Ponte e due tabelle per i luoghi. Senza, si vede un blocco semplice.
+//   scena.luoghi       [{ id, nome, pianta:[fx,fy], sezione:[fx,fy], segreto, fama, icona, aperto, colonna, visitato, fioco }]
+//                      punti in frazioni dell'immagine, come nella voce. Un luogo con la colonna la porta con sé:
+//                      così ciò che è segreto arriva solo con la voce segreta.
+//   opzioni            { master, qui, percorso:[id], sel, testo, gesti, bussola, etichette, vista, tocco(id), dopo(info) }
+//                      gesti: false se i gesti li gestisce chi chiama (la mappa) con gira, muovi e tocca
+//
+// Il mondo: 1 unità = 1 pixel dell'immagine (a Moria 19,5 m). X verso est, Z verso sud (la y della pianta), Y in su,
+// con Y = 0 al piano di riferimento: sopra i Livelli, sotto gli Abissi (Moria p.71). Le altezze sono quelle della
+// sezione, senza esagerazioni; solo la larghezza delle gallerie e l'altezza delle sale sono ingrandite, altrimenti
+// sparirebbero. Si disegna solo quando serve (un gesto, un'opzione nuova, la tela che cambia misura): niente giro
+// continuo, che sul telefono consumerebbe la batteria.
+// ---------------------------------------------------------------------
+function disegna3d(canvas, scena, opzioni) {
+  const opz = Object.assign({ master: false, qui: '', percorso: [], sel: '', testo: 1, gesti: true, bussola: true, tocco: null, dopo: null, vista: null }, opzioni || {});
+  const gl = canvas.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: !!opz.conserva });
+  if (!gl) return null;
+  const W = Number(scena.w) || 1, H = Number(scena.h) || 1;
+  const PI = scena.pianta || [0, W, 0, H], SZ = scena.sezione || [0, W, 0, H];
+
+  // ---------- 1. il modello della mappa: decodificato una volta sola, il risultato resta attaccato al modello ----------
+  let g = scena.geo && scena.geo.v === 2 && Number(scena.geo.w) === W && Number(scena.geo.h) === H ? scena.geo : null;
+  let D = g ? g._d : null;
+  if (g && !D) {
+    const vi = s => {
+      // varint zigzag in base64 → numeri interi (il formato di impacchetta.py del kit)
+      const t = atob(s), o = []; let v = 0, m = 1;
+      for (let i = 0; i < t.length; i++) {
+        const b = t.charCodeAt(i); v += (b & 127) * m; m *= 128;
+        if (!(b & 128)) { o.push(v % 2 ? -(v + 1) / 2 : v / 2); v = 0; m = 1; }
+      }
+      return o;
+    };
+    const somma = (d, k) => { const o = [], acc = new Array(k).fill(0); for (let i = 0; i < d.length; i += k) { const p = []; for (let j = 0; j < k; j++) { acc[j] += d[i + j]; p.push(acc[j]); } o.push(p); } return o; };
+    try {
+      D = { linee: [], sale: [], contorni: [], LX: g.livello.map(p => p[0]), LY: g.livello.map(p => p[1]) };
+      const conte = vi(g.gallerie.conte), xz = somma(vi(g.gallerie.xz), 2), xyz = somma(vi(g.gallerie.xyz), 3), np = g.gallerie.pianta;
+      // le gallerie della pianta hanno solo (x, z): l'altezza è il livello principale a quella x, interpolato dai luoghi
+      // con i due punti (la stessa regola con cui il kit ha fatto le ipotesi)
+      let a = 0, b = 0;
+      conte.forEach((n, i) => {
+        if (i < np) { D.linee.push({ p: xz.slice(a, a + n).map(p => [p[0], interp3d(p[0], D.LX, D.LY), p[1]]), ip: false }); a += n; }
+        else { D.linee.push({ p: xyz.slice(b, b + n), ip: true }); b += n; }
+      });
+      const M = g.monte, nq = M.nx * M.nz, qd = vi(M.quota), bits = atob(M.dentro);
+      D.quota = new Float32Array(nq); D.dentro = new Uint8Array(nq);
+      for (let i = 0, s = 0; i < nq; i++) { s += qd[i]; D.quota[i] = s; D.dentro[i] = (bits.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1; }
+      M.contorni.forEach(c => D.contorni.push(somma(vi(c.d), 2)));
+      const s = vi(g.sale);
+      for (let i = 0; i < s.length;) { const n = s[i + 3], poly = []; for (let j = 0; j < n; j++) poly.push([s[i + 4 + 2 * j], s[i + 5 + 2 * j]]); D.sale.push({ ip: s[i], y: s[i + 1], h: s[i + 2], poly }); i += 4 + 2 * n; }
+      D.baratro = somma(vi(g.baratro.linea), 2);
+      D.zip = somma(vi(g.zip.z), 1).map(p => p[0]);
+      // la superficie (per i luoghi all'aperto): bilineare sulla griglia delle quote
+      D.superficie = (x, z) => {
+        const fj = Math.min(M.nx - 1.001, Math.max(0, (x - M.x0) / M.passo)), fi = Math.min(M.nz - 1.001, Math.max(0, (z - M.z0) / M.passo)), j = Math.floor(fj), i = Math.floor(fi), u = fj - j, v = fi - i, q = D.quota, nx = M.nx;
+        return q[i * nx + j] * (1 - u) * (1 - v) + q[i * nx + j + 1] * u * (1 - v) + q[(i + 1) * nx + j] * (1 - u) * v + q[(i + 1) * nx + j + 1] * u * v;
+      };
+      g._d = D;
+    } catch (e) { console.warn('Modello 3D non leggibile: si vede il blocco semplice', e); g = null; D = null; }
+  }
+  // il piano di riferimento: con il modello vale la sua misura (le gallerie sono state messe alla quota da lì)
+  const REF = g ? g.ref : (scena.ref !== null && scena.ref !== undefined ? Number(scena.ref) : (SZ[2] + SZ[3]) / 2);
+  const BASSO = g ? g.monte.base : REF - SZ[3], ALTO = g ? 330 : REF - SZ[2];
+  // la scatola da inquadrare: il contorno della montagna o, senza modello, il riquadro della pianta
+  const BB = { x0: PI[0], x1: PI[1], z0: PI[2], z1: PI[3] };
+  if (D) { BB.x0 = BB.z0 = Infinity; BB.x1 = BB.z1 = -Infinity; D.contorni.forEach(c => c.forEach(p => { BB.x0 = Math.min(BB.x0, p[0]); BB.x1 = Math.max(BB.x1, p[0]); BB.z0 = Math.min(BB.z0, p[1]); BB.z1 = Math.max(BB.z1, p[1]); })); }
+  // tutto si sposta attorno al centro: numeri piccoli, niente sorprese di precisione sui telefoni
+  const O = [(BB.x0 + BB.x1) / 2, 0, (BB.z0 + BB.z1) / 2];
+
+  // i colori dell'app (variabili CSS), con i valori della 1.1 se la pagina non li ha
+  const css = (nome, riserva) => {
+    let v = '';
+    try { v = (getComputedStyle(document.documentElement).getPropertyValue(nome) || '').trim(); } catch (e) { v = ''; }
+    if (!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(v)) v = riserva;
+    if (v.length === 4) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+    return { hex: v, rgb: [1, 3, 5].map(i => parseInt(v.substr(i, 2), 16) / 255) };
   };
-  disegna();
-  let da = null;
-  tela.addEventListener('pointerdown', e => { da = { x: e.clientX, y: e.clientY }; try { tela.setPointerCapture(e.pointerId); } catch (x) { /* niente */ } });
-  tela.addEventListener('pointermove', e => {
-    if (!da) return;
-    PR.V.yaw -= (e.clientX - da.x) * .45;
-    PR.V.pitch = clamp(PR.V.pitch + (e.clientY - da.y) * .35, 10, 80);
-    da = { x: e.clientX, y: e.clientY };
-    disegna();
-  });
-  const fine = () => { da = null; };
-  tela.addEventListener('pointerup', fine);
-  tela.addEventListener('pointercancel', fine);
-  tela.addEventListener('wheel', e => { e.preventDefault(); PR.V.z = clamp(PR.V.z * Math.exp(-e.deltaY * .0016), .6, 12); disegna(); }, { passive: false });
+  const C = { lanterna: css('--lanterna', '#5FD4C8'), segno: css('--segno', '#D9A441'), segno2: css('--segno-2', '#EFCB7C'), avorio: css('--avorio', '#E3EDEB'),
+    brina: css('--brina', '#8DA2A6'), cera: css('--cera', '#E0644B'), oro: css('--oro', '#D4AF5A') };
+
+  // ---------- 2. programmi e geometria fissa (si rifanno se il telefono toglie il contesto e poi lo ridà) ----------
+  canvas.style.touchAction = 'none';  // i gesti sono nostri: la pagina non deve scorrere né ingrandirsi
+  // stili dei nastri, per tipo: [larghezza nel mondo, minimo in px, tratteggio, tubo]
+  //  0 galleria della pianta  1 ipotesi dalla sezione  2 colonna  3 Ponte  4 griglia del piano
+  //  5 paletto  6 paletto stimato  7 percorso  8 percorso stimato  9 faro di "Siete qui"
+  const STILI = [[5, 1.5, 0, 1], [4, 1.3, 1, 1], [10, 3.2, 0, 1], [7, 3, 0, 1], [1, 0.8, 0, 0], [2, 1.1, 0, 0], [2, 1.1, 1, 0], [9, 3.6, 0, 1], [9, 3.6, 1, 1], [7, 3, 0, 0]];
+  const TINTE = [[1, 1, 1, 1], [1, 1, 1, 0.8], C.cera.rgb.concat(1), C.segno2.rgb.concat(1), C.lanterna.rgb.concat(0.13), C.segno.rgb.concat(0.5),
+    C.segno.rgb.concat(0.5), C.segno.rgb.concat(1), C.segno.rgb.concat(1), C.lanterna.rgb.concat(0.9)];
+  const STILI_F = new Float32Array([].concat(...STILI)), TINTE_F = new Float32Array([].concat(...TINTE));
+  let P = null, risorse = [];
+  const prepara = () => {
+    const derivate = !!gl.getExtension('OES_standard_derivatives'), u32 = !!gl.getExtension('OES_element_index_uint');
+    risorse = [];
+    const programma = (vs, fs) => {
+      const p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([t, src]) => {
+        const sh = gl.createShader(t); gl.shaderSource(sh, src); gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+        gl.attachShader(p, sh); risorse.push(['s', sh]);
+      });
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      risorse.push(['p', p]);
+      const u = {}, a = {};
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); }
+      for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_ATTRIBUTES); i++) { const n = gl.getActiveAttrib(p, i).name; a[n] = gl.getAttribLocation(p, n); }
+      return { p, u, a };
+    };
+    const ALTA = '#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+    P = { u32 };
+    // il guscio: trasparente, più denso dove lo si guarda di taglio (fresnel), con le curve di livello ogni 50 px (a
+    // Moria circa 1 km) sul tetto e gli strati sulle pareti: si legge come un volume senza nascondere le gallerie.
+    // Tetto e fondo si fermano sul contorno liscio (distanza col segno, interpolata): niente scalini della griglia
+    P.monte = programma(
+      'attribute vec3 a_p; attribute vec3 a_n; attribute float a_t; attribute float a_d; uniform mat4 u_m; varying vec3 v_p; varying vec3 v_n; varying float v_t; varying float v_d;' +
+      'void main(){ v_p = a_p; v_n = a_n; v_t = a_t; v_d = a_d; gl_Position = u_m * vec4(a_p, 1.0); }',
+      (derivate ? '#extension GL_OES_standard_derivatives : enable\n' : '') + ALTA +
+      'uniform vec3 u_occhio; uniform vec3 u_luce; uniform float u_alfa; varying vec3 v_p; varying vec3 v_n; varying float v_t; varying float v_d;' +
+      'void main(){ if (v_t != 1.0 && v_d < 0.0) discard; vec3 n = normalize(v_n); if (!gl_FrontFacing) n = -n; vec3 vd = normalize(u_occhio - v_p);' +
+      ' float fr = pow(1.0 - abs(dot(n, vd)), 2.0); float di = max(dot(n, u_luce), 0.0);' +
+      ' vec3 roccia = v_t < 0.5 ? vec3(0.52, 0.48, 0.43) : vec3(0.40, 0.35, 0.31); vec3 c = roccia * (0.38 + 0.72 * di);' +
+      ' float q = v_p.y / 50.0; float w = ' + (derivate ? 'fwidth(q)' : '0.03') + ';' +
+      ' float riga = v_t > 1.5 ? 0.0 : 1.0 - smoothstep(0.0, 1.2 * w, abs(fract(q + 0.5) - 0.5));' +
+      ' c = mix(c, vec3(0.86, 0.90, 0.88), riga * (v_t < 0.5 ? 0.6 : 0.25));' +
+      ' float a = u_alfa * (v_t < 0.5 ? 0.11 + 0.6 * fr + riga * 0.22 : 0.05 + 0.3 * fr + riga * 0.08);' +
+      ' gl_FragColor = vec4(c, a); }');
+    // i nastri: ogni tratto è un rettangolo allargato sullo schermo (in WebGL le linee sono larghe 1 px e basta).
+    // Larghezza = quella del mondo vista da qui, mai sotto un minimo: da lontano le gallerie resterebbero puntini.
+    // Le gallerie prendono il colore dalla quota: avorio al piano, viola verso gli Abissi, oro verso la vetta
+    P.nastri = programma(
+      'attribute vec3 a_a; attribute vec3 a_b; attribute vec2 a_t; attribute vec2 a_s; attribute float a_k;' +
+      'uniform mat4 u_m; uniform vec2 u_v; uniform float u_f; uniform float u_dpr; uniform vec4 u_col[10]; uniform vec4 u_sti[10];' +
+      'varying vec4 v_c; varying float v_v; varying float v_s; varying float v_tr; varying float v_tu;' +
+      'void main(){ int k = int(a_k + 0.5); vec4 st = u_sti[k]; vec4 col = u_col[k];' +
+      ' vec4 ca = u_m * vec4(a_a, 1.0); vec4 cb = u_m * vec4(a_b, 1.0);' +
+      ' if (ca.w <= 0.0 || cb.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }' +
+      ' vec2 sa = ca.xy / ca.w * u_v * 0.5; vec2 sb = cb.xy / cb.w * u_v * 0.5; vec2 d = sb - sa; float l = length(d);' +
+      ' d = l > 0.0001 ? d / l : vec2(1.0, 0.0); vec2 n = vec2(-d.y, d.x); vec4 c = a_t.y < 0.5 ? ca : cb;' +
+      ' float w = max(st.y * u_dpr, st.x * u_f * u_v.y * 0.5 / c.w);' +
+      ' c.xy += (n * a_t.x + d * (a_t.y * 2.0 - 1.0)) * w * 0.5 / (u_v * 0.5) * c.w; gl_Position = c;' +
+      ' if (k <= 1) { float y = mix(a_a.y, a_b.y, a_t.y); vec3 av = vec3(0.89, 0.93, 0.92);' +
+      '  col.rgb = y < 0.0 ? mix(av, vec3(0.60, 0.50, 0.84), clamp(-y / 420.0, 0.0, 1.0)) : mix(av, vec3(0.94, 0.80, 0.49), clamp(y / 300.0, 0.0, 1.0)); }' +
+      ' if (k == 9) col.a *= 1.0 - a_t.y * 0.97;' +
+      ' v_c = col; v_v = a_t.x; v_s = mix(a_s.x, a_s.y, a_t.y); v_tr = st.z; v_tu = st.w; }',
+      ALTA + 'uniform float u_passo; varying vec4 v_c; varying float v_v; varying float v_s; varying float v_tr; varying float v_tu;' +
+      'void main(){ if (v_tr > 0.5 && fract(v_s / u_passo) > 0.58) discard;' +
+      ' float t = sqrt(max(0.0, 1.0 - v_v * v_v));' +
+      ' gl_FragColor = vec4(v_c.rgb * (v_tu > 0.5 ? 0.42 + 0.62 * t : 1.0), v_c.a * (v_tu > 0.5 ? 1.0 : 1.0 - smoothstep(0.5, 1.0, abs(v_v)))); }');
+    // tinte piene con una luce semplice: sale, Baratro, vetro del piano (colore e trasparenza per vertice)
+    P.tinta = programma(
+      'attribute vec3 a_p; attribute vec3 a_n; attribute vec4 a_c; uniform mat4 u_m; uniform vec3 u_luce; varying vec4 v_c;' +
+      'void main(){ float l = length(a_n) > 0.5 ? 0.55 + 0.5 * max(dot(a_n, u_luce), 0.0) : 1.0; v_c = vec4(a_c.rgb * l, a_c.a); gl_Position = u_m * vec4(a_p, 1.0); }',
+      ALTA + 'varying vec4 v_c; void main(){ gl_FragColor = v_c; }');
+    const buffer = (dati, indici) => { const b = gl.createBuffer(), t = indici ? gl.ELEMENT_ARRAY_BUFFER : gl.ARRAY_BUFFER; gl.bindBuffer(t, b); gl.bufferData(t, dati, gl.STATIC_DRAW); risorse.push(['b', b]); return b; };
+    const indici = (I, n) => (n > 65535 && u32) ? new Uint32Array(I) : new Uint16Array(I);
+
+    // il guscio: con il modello, il tetto della griglia delle quote, le pareti lungo il contorno liscio dell'impronta
+    // fino alla base, il fondo; senza, un blocco: il riquadro della pianta alto quanto la sezione
+    {
+      const pos = [], nor = [], tip = [], dis = [], idx = [];
+      if (D) {
+        const M = g.monte, nx = M.nx, nz = M.nz, q = D.quota, dn = D.dentro, ps = M.passo;
+        const X = j => M.x0 + j * ps - O[0], Z = i => M.z0 + i * ps - O[2];
+        // distanza col segno dal contorno liscio, esatta solo vicino al bordo (lontano basta sapere se è dentro)
+        const sd = new Float32Array(nx * nz);
+        for (let i = 0; i < nz; i++) for (let j = 0; j < nx; j++) {
+          const k = i * nx + j, v = dn[k];
+          let misto = false;
+          for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const ii = i + a, jj = j + b; if (ii >= 0 && jj >= 0 && ii < nz && jj < nx && dn[ii * nx + jj] !== v) misto = true; }
+          if (!misto) { sd[k] = v ? 60 : -60; continue; }
+          const x = M.x0 + j * ps, z = M.z0 + i * ps;
+          let meglio = Infinity, dentro = false;
+          D.contorni.forEach(poli => {
+            for (let a = 0, b = poli.length - 1; a < poli.length; b = a++) {
+              const p0 = poli[b], p1 = poli[a], ex = p1[0] - p0[0], ez = p1[1] - p0[1], l2 = ex * ex + ez * ez || 1;
+              const t = Math.max(0, Math.min(1, ((x - p0[0]) * ex + (z - p0[1]) * ez) / l2));
+              meglio = Math.min(meglio, Math.hypot(x - p0[0] - t * ex, z - p0[1] - t * ez));
+              if ((p1[1] > z) !== (p0[1] > z) && x < (p0[0] - p1[0]) * (z - p1[1]) / (p0[1] - p1[1]) + p1[0]) dentro = !dentro;
+            }
+          });
+          sd[k] = dentro ? meglio : -meglio;
+        }
+        for (let i = 0; i < nz; i++) for (let j = 0; j < nx; j++) {
+          const yl = q[i * nx + Math.max(0, j - 1)], yr = q[i * nx + Math.min(nx - 1, j + 1)], yu = q[Math.max(0, i - 1) * nx + j], yd = q[Math.min(nz - 1, i + 1) * nx + j];
+          const n = [-(yr - yl) / (2 * ps), 1, -(yd - yu) / (2 * ps)], l = Math.hypot(n[0], n[1], n[2]);
+          pos.push(X(j), q[i * nx + j], Z(i)); nor.push(n[0] / l, n[1] / l, n[2] / l); tip.push(0); dis.push(sd[i * nx + j]);
+        }
+        // una cella si disegna se tocca l'impronta; il taglio preciso lo fa la distanza col segno nello shader
+        const cella = (i, j) => Math.max(sd[i * nx + j], sd[i * nx + j + 1], sd[(i + 1) * nx + j], sd[(i + 1) * nx + j + 1]) > -2;
+        for (let i = 0; i < nz - 1; i++) for (let j = 0; j < nx - 1; j++) if (cella(i, j)) { const a = i * nx + j; idx.push(a, a + nx, a + 1, a + 1, a + nx, a + nx + 1); }  // davanti in su
+        const f0 = pos.length / 3;
+        for (let i = 0; i < nz; i++) for (let j = 0; j < nx; j++) { pos.push(X(j), M.base, Z(i)); nor.push(0, -1, 0); tip.push(2); dis.push(sd[i * nx + j]); }
+        for (let i = 0; i < nz - 1; i++) for (let j = 0; j < nx - 1; j++) if (cella(i, j)) { const a = f0 + i * nx + j; idx.push(a, a + 1, a + nx, a + 1, a + nx + 1, a + nx); }  // in giù
+        // pareti sul contorno liscio (sugli scalini della griglia, viste di taglio, farebbero righe verticali); la
+        // normale deve uscire dall'impronta: se il punto appena fuori sta dentro il poligono, la giro
+        D.contorni.forEach(poli => {
+          for (let i = 0; i < poli.length; i++) {
+            const p0 = poli[i], p1 = poli[(i + 1) % poli.length], ex = p1[0] - p0[0], ez = p1[1] - p0[1], l = Math.hypot(ex, ez) || 1;
+            let ox = ez / l, oz = -ex / l, dentro = false;
+            const tx = (p0[0] + p1[0]) / 2 + ox * 3, tz = (p0[1] + p1[1]) / 2 + oz * 3;
+            for (let a = 0, b = poli.length - 1; a < poli.length; b = a++) if ((poli[a][1] > tz) !== (poli[b][1] > tz) && tx < (poli[b][0] - poli[a][0]) * (tz - poli[a][1]) / (poli[b][1] - poli[a][1]) + poli[a][0]) dentro = !dentro;
+            if (dentro) { ox = -ox; oz = -oz; }
+            const v = pos.length / 3;
+            pos.push(p0[0] - O[0], D.superficie(p0[0], p0[1]), p0[1] - O[2], p0[0] - O[0], M.base, p0[1] - O[2], p1[0] - O[0], M.base, p1[1] - O[2], p1[0] - O[0], D.superficie(p1[0], p1[1]), p1[1] - O[2]);
+            for (let r = 0; r < 4; r++) { nor.push(ox, 0, oz); tip.push(1); dis.push(0); }
+            // (p0 alto, p0 basso, p1 alto) ha la normale come (-ez, 0, ex): se va dentro, giro l'ordine
+            if (-ez * ox + ex * oz > 0) idx.push(v, v + 1, v + 3, v + 3, v + 1, v + 2); else idx.push(v, v + 3, v + 1, v + 3, v + 2, v + 1);
+          }
+        });
+      } else {
+        // il blocco: otto angoli, sei facce, ognuna con la sua normale (le facce davanti guardano fuori)
+        const x0 = PI[0] - O[0], x1 = PI[1] - O[0], z0 = PI[2] - O[2], z1 = PI[3] - O[2], y0 = BASSO, y1 = ALTO;
+        const faccia = (a, b, c, d, n, t) => { const v = pos.length / 3; [a, b, c, d].forEach(p => { pos.push(p[0], p[1], p[2]); nor.push(n[0], n[1], n[2]); tip.push(t); dis.push(60); }); idx.push(v, v + 1, v + 2, v, v + 2, v + 3); };
+        faccia([x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [0, 1, 0], 0);
+        faccia([x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], 2);
+        faccia([x0, y1, z1], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [0, 0, 1], 1);
+        faccia([x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [0, 0, -1], 1);
+        faccia([x1, y1, z1], [x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [1, 0, 0], 1);
+        faccia([x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [-1, 0, 0], 1);
+      }
+      const n = pos.length / 3;
+      P.gMonte = { p: buffer(new Float32Array(pos)), n: buffer(new Float32Array(nor)), t: buffer(new Float32Array(tip)), d: buffer(new Float32Array(dis)),
+        i: buffer(indici(idx, n), true), conta: idx.length, u32: n > 65535 && u32 };
+    }
+    // i nastri fissi: prima i pieni (gallerie della pianta, Ponte), poi i veli (ipotesi tratteggiate, griglia)
+    {
+      const A = [], B = [], T = [], S = [], K = [], I = [];
+      const linea = (p, k) => {
+        let s = 0;
+        for (let i = 1; i < p.length; i++) {
+          const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), v = A.length / 3;
+          for (const [lato, capo] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { A.push(a[0] - O[0], a[1], a[2] - O[2]); B.push(b[0] - O[0], b[1], b[2] - O[2]); T.push(lato, capo); S.push(s, s + l); K.push(k); }
+          I.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); s += l;
+        }
+      };
+      if (D) {
+        D.linee.forEach(l => { if (!l.ip) linea(l.p, 0); });
+        const pn = g.ponte; linea([[pn[0], pn[3] + 1.5, pn[2]], [pn[1], pn[3] + 1.5, pn[2]]], 3);
+      }
+      P.pieni = I.length;
+      if (D) D.linee.forEach(l => { if (l.ip) linea(l.p, 1); });
+      // la griglia del piano: circa otto righe sulla larghezza, a un passo tondo (a Moria 500 px, circa 10 km)
+      const tondo = v => { const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * e; };
+      const pg = tondo((PI[1] - PI[0]) / 8);
+      for (let x = Math.ceil(PI[0] / pg) * pg; x <= PI[1]; x += pg) linea([[x, 0, PI[2]], [x, 0, PI[3]]], 4);
+      for (let z = Math.ceil(PI[2] / pg) * pg; z <= PI[3]; z += pg) linea([[PI[0], 0, z], [PI[1], 0, z]], 4);
+      const n = A.length / 3;
+      P.gNastri = { a: buffer(new Float32Array(A)), b: buffer(new Float32Array(B)), t: buffer(new Float32Array(T)), s: buffer(new Float32Array(S)), k: buffer(new Float32Array(K)),
+        i: buffer(indici(I, n), true), conta: I.length, u32: n > 65535 && u32 };
+    }
+    // tinte: le sale come prismi alla loro quota (colore della quota; le ipotesi velate), il Baratro come una tenda
+    // rossa che sfuma verso il basso (è senza fondo), il vetro del piano
+    {
+      const pieni = { P: [], N: [], C: [], I: [] }, veli = { P: [], N: [], C: [], I: [] };
+      const vertice = (o, p, n, c) => { o.P.push(p[0] - O[0], p[1], p[2] - O[2]); o.N.push(n[0], n[1], n[2]); o.C.push(c[0], c[1], c[2], c[3]); };
+      if (D) {
+        D.sale.forEach(s => {
+          const o = s.ip ? veli : pieni, y0 = s.y, y1 = s.y + s.h, ym = (y0 + y1) / 2, av = [0.89, 0.93, 0.92];
+          const altro = ym < 0 ? [0.60, 0.50, 0.84] : [0.94, 0.80, 0.49], t = ym < 0 ? Math.min(1, -ym / 420) : Math.min(1, ym / 300);
+          const col = av.map((v, i) => v + (altro[i] - v) * t).concat(s.ip ? 0.32 : 1);
+          let cx = 0, cz = 0; s.poly.forEach(p => { cx += p[0]; cz += p[1]; }); cx /= s.poly.length; cz /= s.poly.length;
+          // tetto a ventaglio (il poligono è convesso) e pareti, ogni faccia nei due versi: il prisma velato si vede
+          // anche da dentro, e per quelli pieni non serve sapere da che parte gira il poligono
+          const v0 = o.P.length / 3; vertice(o, [cx, y1, cz], [0, 1, 0], col);
+          s.poly.forEach(p => vertice(o, [p[0], y1, p[1]], [0, 1, 0], col));
+          for (let i = 0; i < s.poly.length; i++) { const a = v0 + 1 + i, b = v0 + 1 + (i + 1) % s.poly.length; o.I.push(v0, a, b, v0, b, a); }
+          for (let i = 0; i < s.poly.length; i++) {
+            const p = s.poly[i], q = s.poly[(i + 1) % s.poly.length], ex = q[0] - p[0], ez = q[1] - p[1], l = Math.hypot(ex, ez) || 1, v = o.P.length / 3;
+            [[p[0], y1, p[1]], [p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]]].forEach(pp => vertice(o, pp, [ez / l, 0, -ex / l], col));
+            o.I.push(v, v + 1, v + 2, v, v + 2, v + 3, v, v + 2, v + 1, v, v + 3, v + 2);
+          }
+        });
+        const v0 = veli.P.length / 3;
+        D.baratro.forEach((p, i) => {
+          vertice(veli, [p[0], g.baratro.y1, p[1]], [0, 0, 0], [0.80, 0.26, 0.16, 0.55]);
+          vertice(veli, [p[0], g.baratro.y0, p[1]], [0, 0, 0], [0.38, 0.06, 0.04, 0.22]);
+          vertice(veli, [p[0], g.monte.base, p[1]], [0, 0, 0], [0.2, 0.02, 0.02, 0.0]);
+          if (i) { const a = v0 + (i - 1) * 3, b = v0 + i * 3; veli.I.push(a, a + 1, b, b, a + 1, b + 1, a + 1, a + 2, b + 1, b + 1, a + 2, b + 2); }
+        });
+      }
+      const v0 = veli.P.length / 3;
+      [[PI[0], PI[2]], [PI[1], PI[2]], [PI[1], PI[3]], [PI[0], PI[3]]].forEach(p => vertice(veli, [p[0], 0, p[1]], [0, 0, 0], C.lanterna.rgb.concat(0.08)));
+      veli.I.push(v0, v0 + 1, v0 + 2, v0, v0 + 2, v0 + 3);
+      const fai = o => ({ p: buffer(new Float32Array(o.P)), n: buffer(new Float32Array(o.N)), c: buffer(new Float32Array(o.C)), i: buffer(new Uint16Array(o.I), true), conta: o.I.length });
+      P.gSale = fai(pieni); P.gVeli = fai(veli);
+    }
+    P.dinamici = { a: gl.createBuffer(), b: gl.createBuffer(), t: gl.createBuffer(), s: gl.createBuffer(), k: gl.createBuffer(), i: gl.createBuffer(), conta: 0 };
+    Object.values(P.dinamici).forEach(b => { if (typeof b === 'object') risorse.push(['b', b]); });
+  };
+  try { prepara(); } catch (e) { console.warn('3D non disponibile', e); return null; }
+
+  // ---------- 3. i luoghi in 3D e i nastri che dipendono dalle opzioni (paletti, colonne, percorso, faro) ----------
+  // Con i due punti la posizione è esatta; con la sola sezione manca il nord-sud (con il modello: il centro delle
+  // gallerie a quella x, e attorno alla vetta il centro dei Livelli Superiori; senza: il centro della pianta); con la
+  // sola pianta l'altezza è quella del livello principale, o la superficie se il luogo è all'aperto (senza modello: il
+  // piano). Le stesse regole con cui il kit ha messo le ipotesi.
+  let L = [], percorso = [];
+  const costruisci = () => {
+    L = [];
+    (scena.luoghi || []).forEach(l => {
+      if (l.segreto && !opz.master) return;
+      const q = { id: l.id, nome: l.nome, fama: l.fama, segreto: !!l.segreto, visitato: !!l.visitato, fioco: !!l.fioco, stima: true };
+      if (l.pianta && l.sezione) { q.x = l.pianta[0] * W; q.z = l.pianta[1] * H; q.y = REF - l.sezione[1] * H; q.stima = false; }
+      else if (l.sezione) {
+        q.x = l.sezione[0] * W; q.y = REF - l.sezione[1] * H; q.z = (PI[2] + PI[3]) / 2;
+        if (D) {
+          const zp = g.zip, f = Math.max(0, Math.min(zp.n - 1.001, (q.x - zp.x0) / zp.passo)), i = Math.floor(f);
+          q.z = D.zip[i] + (D.zip[i + 1] - D.zip[i]) * (f - i);
+          const wx = Math.max(0, Math.min(1, (q.x - zp.da) / zp.rampa, (zp.a - q.x) / zp.rampa)), wy = Math.max(0, Math.min(1, (q.y - interp3d(q.x, D.LX, D.LY) - zp.tol) / 40));
+          q.z += (zp.alto[1] - q.z) * wx * wy;
+        }
+      } else if (l.pianta) {
+        q.x = l.pianta[0] * W; q.z = l.pianta[1] * H;
+        q.y = !D ? 0 : (l.aperto || l.icona === 'valle' || l.icona === 'lago') ? D.superficie(q.x, q.z) : interp3d(q.x, D.LX, D.LY);
+      } else return;
+      if (Array.isArray(l.colonna) && l.colonna.length === 2) q.colonna = [REF - Number(l.colonna[1]) * H, REF - Number(l.colonna[0]) * H];
+      L.push(q);
+    });
+    const perId = {}; L.forEach(q => { perId[q.id] = q; });
+    percorso = (opz.percorso || []).map(id => perId[id]).filter(Boolean);
+    const qui = perId[opz.qui];
+    const A = [], B = [], T = [], S = [], K = [], I = [];
+    const linea = (p, k) => {
+      let s = 0;
+      for (let i = 1; i < p.length; i++) {
+        const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), v = A.length / 3;
+        for (const [lato, capo] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) { A.push(a[0] - O[0], a[1], a[2] - O[2]); B.push(b[0] - O[0], b[1], b[2] - O[2]); T.push(lato, capo); S.push(s, s + l); K.push(k); }
+        I.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); s += l;
+      }
+    };
+    // i paletti dal luogo al vetro del piano: dicono a colpo d'occhio quanto sta sopra o sotto
+    L.forEach(q => { if (Math.abs(q.y) >= 8 && !q.fioco) linea([[q.x, q.y, q.z], [q.x, 0, q.z]], q.stima ? 6 : 5); });
+    L.forEach(q => { if (q.colonna) linea([[q.x, q.colonna[0], q.z], [q.x, q.colonna[1], q.z]], 2); });
+    // il percorso: dritto da tappa a tappa (sale e scende con loro); tratteggiato dove una delle due è stimata
+    for (let i = 1; i < percorso.length; i++) { const a = percorso[i - 1], b = percorso[i]; if (a !== b) linea([[a.x, a.y, a.z], [b.x, b.y, b.z]], a.stima || b.stima ? 8 : 7); }
+    // il faro di "Siete qui": una colonna turchese che esce dalla montagna, così si trova anche da lontano
+    if (qui) linea([[qui.x, qui.y, qui.z], [qui.x, ALTO + 90, qui.z]], 9);
+    const d = P.dinamici;
+    [[d.a, A], [d.b, B], [d.t, T], [d.s, S], [d.k, K]].forEach(([b, v]) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, d.i); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(I), gl.DYNAMIC_DRAW);
+    d.conta = I.length;
+  };
+  costruisci();
+
+  // ---------- 4. camera e disegno ----------
+  // Orbita attorno a un centro; la distanza base inquadra la montagna nella vista di partenza, lo zoom la divide.
+  // Sul telefono in verticale la montagna (lunga est-ovest) va messa di sbieco, così riempie l'altezza
+  const FOV = 30 * Math.PI / 180;
+  const iniziale = () => { const r = (canvas.clientWidth || 1) / (canvas.clientHeight || 1); return r < 0.85 ? { yaw: -64, pitch: 44, zoom: 1.3 } : { yaw: -32, pitch: 34, zoom: 1 }; };
+  const V = { yaw: -32, pitch: 34, zoom: 1, centro: [0, (BASSO + ALTO) / 4, 0], dist0: 0, anim: 0 };
+  const mat = {
+    mul: (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+    prosp: (f, asp, n, l) => { const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (l + n) / (n - l); o[11] = -1; o[14] = 2 * l * n / (n - l); return o; },
+    guarda: (e, c) => {
+      let z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]], l = Math.hypot(z[0], z[1], z[2]); z = z.map(v => v / l);
+      let x = [z[2], 0, -z[0]]; l = Math.hypot(x[0], x[2]) || 1; x = x.map(v => v / l);
+      const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+      return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -(x[0] * e[0] + x[1] * e[1] + x[2] * e[2]), -(y[0] * e[0] + y[1] * e[1] + y[2] * e[2]), -(z[0] * e[0] + z[1] * e[1] + z[2] * e[2]), 1]);
+    }
+  };
+  const tieni = () => {
+    // il centro non scappa dalla montagna (si perderebbe la vista); inclinazione e zoom nei loro limiti
+    V.pitch = Math.max(6, Math.min(88, V.pitch)); V.zoom = Math.max(0.6, Math.min(40, V.zoom));
+    V.centro[0] = Math.max(BB.x0 - O[0], Math.min(BB.x1 - O[0], V.centro[0]));
+    V.centro[1] = Math.max(BASSO, Math.min(ALTO, V.centro[1]));
+    V.centro[2] = Math.max(BB.z0 - O[2], Math.min(BB.z1 - O[2], V.centro[2]));
+  };
+  const imposta = v => {
+    if (!v) return;
+    if (v.yaw !== undefined) V.yaw = Number(v.yaw); if (v.pitch !== undefined) V.pitch = Number(v.pitch); if (v.zoom !== undefined) V.zoom = Number(v.zoom);
+    if (Array.isArray(v.centro)) V.centro = [v.centro[0] - O[0], v.centro[1], v.centro[2] - O[2]];
+    if (v.yaw !== undefined || v.pitch !== undefined) V.dist0 = 0;  // girata la vista, si rifà l'inquadratura di base
+    tieni();
+  };
+  imposta(opz.vista || iniziale());
+  let et = opz.etichette || null, etMia = false, ultimo = null, marcati = [];
+  if (!et && canvas.parentNode) { et = document.createElement('canvas'); etMia = true; et.style.cssText = 'position:absolute;pointer-events:none'; canvas.parentNode.insertBefore(et, canvas.nextSibling); }
+  const proietta = (M, x, y, z, cw, ch) => {
+    const p = [x - O[0], y, z - O[2], 1], o = [0, 0, 0, 0];
+    for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[r] += M[k * 4 + r] * p[k];
+    return o[3] > 1 ? [(o[0] / o[3] + 1) / 2 * cw, (1 - o[1] / o[3]) / 2 * ch, o[3]] : null;
+  };
+  const ridisegna = () => {
+    // una tela nascosta (la mappa piatta, un'altra vista) non si disegna: misure zero rifarebbero l'inquadratura
+    if (gl.isContextLost() || !P || !canvas.clientWidth || !canvas.clientHeight) return null;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), cw = canvas.clientWidth, ch = canvas.clientHeight;
+    const w = Math.max(1, Math.round(cw * dpr)), h = Math.max(1, Math.round(ch * dpr)), asp = w / h;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; V.dist0 = 0; }
+    const yaw = V.yaw * Math.PI / 180, pit = V.pitch * Math.PI / 180, dir = [Math.cos(pit) * Math.sin(yaw), Math.sin(pit), Math.cos(pit) * Math.cos(yaw)];
+    if (!V.dist0) {
+      // proietto gli 8 angoli della scatola con una camera di prova e scalo: in prospettiva l'ingombro sullo schermo è
+      // quasi inverso alla distanza
+      const prova = 9000, e0 = dir.map((v, i) => V.centro[i] + prova * v), M0 = mat.mul(mat.prosp(FOV, asp, 10, 1e6), mat.guarda(e0, V.centro));
+      let ext = 0;
+      [BB.x0, BB.x1].forEach(x => [BASSO, ALTO].forEach(y => [BB.z0, BB.z1].forEach(z => {
+        const p = [x - O[0], y, z - O[2], 1], o = [0, 0, 0, 0];
+        for (let r = 0; r < 4; r++) for (let k = 0; k < 4; k++) o[r] += M0[k * 4 + r] * p[k];
+        ext = Math.max(ext, Math.abs(o[0] / o[3]), Math.abs(o[1] / o[3]));
+      })));
+      V.dist0 = prova * ext / 0.9;
+    }
+    const dist = V.dist0 / V.zoom, occhio = dir.map((v, i) => V.centro[i] + dist * v);
+    const Pm = mat.prosp(FOV, asp, Math.max(4, dist * 0.04), dist + 9000), Vm = mat.guarda(occhio, V.centro), M = mat.mul(Pm, Vm);
+    ultimo = { M, Vm, w, h, dpr, dist, cw, ch };
+    const luce = [-0.45, 0.8, -0.35].map(v => v / Math.hypot(0.45, 0.8, 0.35));
+    gl.viewport(0, 0, w, h);
+    gl.clearColor(0.043, 0.063, 0.075, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    const lega = (prog, nome, buf, n) => { const a = prog.a[nome]; if (a === undefined || a < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, n, gl.FLOAT, false, 0, 0); };
+    const spegni = () => { for (let i = 0; i < 8; i++) gl.disableVertexAttribArray(i); };
+    const nastri = (gb, da, quanti) => {
+      // un gruppo di nastri: stesso programma, cambiano solo buffer e intervallo di indici
+      if (!quanti) return;
+      gl.useProgram(P.nastri.p); spegni();
+      gl.uniformMatrix4fv(P.nastri.u.u_m, false, M); gl.uniform2f(P.nastri.u.u_v, w, h); gl.uniform1f(P.nastri.u.u_f, Pm[5]); gl.uniform1f(P.nastri.u.u_dpr, dpr);
+      gl.uniform1f(P.nastri.u.u_passo, dist * 0.012);  // il tratteggio resta di circa 10 px a ogni zoom
+      gl.uniform4fv(P.nastri.u.u_col, TINTE_F); gl.uniform4fv(P.nastri.u.u_sti, STILI_F);
+      lega(P.nastri, 'a_a', gb.a, 3); lega(P.nastri, 'a_b', gb.b, 3); lega(P.nastri, 'a_t', gb.t, 2); lega(P.nastri, 'a_s', gb.s, 2); lega(P.nastri, 'a_k', gb.k, 1);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gb.i);
+      gl.drawElements(gl.TRIANGLES, quanti, gb.u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, da * (gb.u32 ? 4 : 2));
+    };
+    const tinte = gb => {
+      if (!gb.conta) return;
+      gl.useProgram(P.tinta.p); spegni();
+      gl.uniformMatrix4fv(P.tinta.u.u_m, false, M); gl.uniform3fv(P.tinta.u.u_luce, luce);
+      lega(P.tinta, 'a_p', gb.p, 3); lega(P.tinta, 'a_n', gb.n, 3); lega(P.tinta, 'a_c', gb.c, 4);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gb.i); gl.drawElements(gl.TRIANGLES, gb.conta, gl.UNSIGNED_SHORT, 0);
+    };
+    // 1) i pieni scrivono la profondità: gallerie della pianta, Ponte, sale
+    gl.depthMask(true);
+    nastri(P.gNastri, 0, P.pieni);
+    tinte(P.gSale);
+    // 2) i veli la leggono ma non la scrivono: ipotesi, griglia, sale ipotetiche, Baratro, vetro
+    gl.depthMask(false);
+    nastri(P.gNastri, P.pieni, P.gNastri.conta - P.pieni);
+    tinte(P.gVeli);
+    // 3) il guscio: prima le facce di dietro (l'interno lontano, più tenue), poi quelle davanti
+    gl.useProgram(P.monte.p); spegni();
+    gl.uniformMatrix4fv(P.monte.u.u_m, false, M); gl.uniform3fv(P.monte.u.u_occhio, occhio); gl.uniform3fv(P.monte.u.u_luce, luce);
+    lega(P.monte, 'a_p', P.gMonte.p, 3); lega(P.monte, 'a_n', P.gMonte.n, 3); lega(P.monte, 'a_t', P.gMonte.t, 1); lega(P.monte, 'a_d', P.gMonte.d, 1);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, P.gMonte.i); gl.enable(gl.CULL_FACE);
+    const tipoM = P.gMonte.u32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT;
+    gl.cullFace(gl.FRONT); gl.uniform1f(P.monte.u.u_alfa, D ? 0.55 : 0.35); gl.drawElements(gl.TRIANGLES, P.gMonte.conta, tipoM, 0);
+    gl.cullFace(gl.BACK); gl.uniform1f(P.monte.u.u_alfa, D ? 1.0 : 0.6); gl.drawElements(gl.TRIANGLES, P.gMonte.conta, tipoM, 0);
+    gl.disable(gl.CULL_FACE);
+    // 4) sopra il guscio, senza velo: paletti, colonne, percorso, faro (sono le cose da trovare al tavolo)
+    nastri(P.dinamici, 0, P.dinamici.conta);
+    gl.depthMask(true);
+
+    // 5) segnaposto, nomi, numeri delle tappe, il piano e la bussola su una tela 2D sopra (WebGL non scrive testo)
+    marcati = [];
+    const info = { nord: 0 };
+    const c0 = proietta(M, V.centro[0] + O[0], 0, V.centro[2] + O[2], cw, ch), cn = proietta(M, V.centro[0] + O[0], 0, V.centro[2] + O[2] - 400, cw, ch);
+    // dove sta il nord sullo schermo, in gradi (0 = in alto): per la bussola della mappa
+    if (c0 && cn) info.nord = Math.atan2(cn[0] - c0[0], c0[1] - cn[1]) * 180 / Math.PI;
+    if (et) {
+      if (etMia) { et.style.left = canvas.offsetLeft + 'px'; et.style.top = canvas.offsetTop + 'px'; et.style.width = cw + 'px'; et.style.height = ch + 'px'; }
+      if (et.width !== w || et.height !== h) { et.width = w; et.height = h; }
+      const c2 = et.getContext('2d'), ts = Number(opz.testo) || 1;
+      c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.clearRect(0, 0, cw, ch);
+      const fama = { famoso: C.oro.hex, sconosciuto: C.brina.hex, nascosto: C.cera.hex };
+      const tappa = {}; percorso.forEach((q, i) => { (tappa[q.id] = tappa[q.id] || []).push(i + 1); });
+      const vis = L.map(q => ({ q, p: proietta(M, q.x, q.y, q.z, cw, ch) })).filter(o => o.p && o.p[0] > -40 && o.p[1] > -40 && o.p[0] < cw + 40 && o.p[1] < ch + 40);
+      vis.sort((a, b) => b.p[2] - a.p[2]);  // dal più lontano al più vicino: i vicini restano sopra
+      vis.forEach(({ q, p }) => {
+        // più vicino = un po' più grande: aiuta a leggere la profondità senza dirlo
+        const k = Math.max(0.8, Math.min(1.45, dist / p[2])), r = (q.stima ? 4 : 4.6) * k * ts;
+        const qui = q.id === opz.qui, sel = q.id === opz.sel;
+        c2.globalAlpha = q.fioco && !sel && !qui ? 0.35 : 1;
+        c2.lineWidth = 1.5;
+        if (qui) {
+          const alone = c2.createRadialGradient(p[0], p[1], 2, p[0], p[1], 20 * ts);
+          alone.addColorStop(0, 'rgba(95,212,200,.85)'); alone.addColorStop(1, 'rgba(95,212,200,0)');
+          c2.fillStyle = alone; c2.beginPath(); c2.arc(p[0], p[1], 20 * ts, 0, 7); c2.fill();
+        }
+        c2.beginPath(); c2.arc(p[0], p[1], r, 0, 7);
+        if (q.stima) { c2.fillStyle = 'rgba(13,18,21,.7)'; c2.fill(); c2.setLineDash([2, 2]); c2.strokeStyle = qui ? C.lanterna.hex : sel ? C.lanterna.hex : C.segno2.hex; c2.stroke(); c2.setLineDash([]); }
+        else if (qui || sel || q.visitato) { c2.fillStyle = qui || sel ? C.lanterna.hex : C.segno.hex; c2.fill(); c2.strokeStyle = '#070B0D'; c2.stroke(); }
+        else { c2.fillStyle = 'rgba(13,18,21,.75)'; c2.fill(); c2.strokeStyle = C.segno.hex; c2.lineWidth = 2; c2.stroke(); }
+        // segreto (solo il Master lo vede): un secondo anello color cera
+        if (q.segreto) { c2.beginPath(); c2.arc(p[0], p[1], r + 2.6, 0, 7); c2.strokeStyle = C.cera.hex; c2.lineWidth = 1.4; c2.stroke(); }
+        if (sel) { c2.beginPath(); c2.arc(p[0], p[1], r + 5, 0, 7); c2.strokeStyle = C.avorio.hex; c2.lineWidth = 2; c2.stroke(); }
+        // la fama (Moria p.72): lo stesso pallino della mappa piatta, in alto a destra del segno
+        if (fama[q.fama]) { c2.beginPath(); c2.arc(p[0] + r * 0.85, p[1] - r * 0.85, 2.3 * ts, 0, 7); c2.fillStyle = fama[q.fama]; c2.fill(); c2.strokeStyle = '#070B0D'; c2.lineWidth = 1; c2.stroke(); }
+        c2.globalAlpha = 1;
+        marcati.push({ id: q.id, x: p[0], y: p[1], r, w: p[2] });
+      });
+      // i nomi: prima quelli che contano (Siete qui, scelto, tappe, famosi), poi gli altri finché c'è posto
+      const peso = q => (q.id === opz.qui ? 0 : q.id === opz.sel ? 1 : tappa[q.id] ? 2 : q.fama === 'famoso' ? 3 : 4);
+      const presi = [];
+      c2.textBaseline = 'middle'; c2.lineJoin = 'round';
+      const scrivi = (t, x0, y, font, colore) => {
+        c2.font = font; c2.strokeStyle = 'rgba(7,11,13,.92)'; c2.lineWidth = 3.5; c2.strokeText(t, x0, y); c2.fillStyle = colore; c2.fillText(t, x0, y);
+      };
+      // il piano: il nome all'angolo del vetro più vicino, con cosa sta sopra e sotto
+      if (scena.piano && scena.piano.nome) {
+        const ang = [[PI[0], PI[2]], [PI[1], PI[2]], [PI[1], PI[3]], [PI[0], PI[3]]].map(a => ({ a, p: proietta(M, a[0], 0, a[1], cw, ch) })).filter(o => o.p && o.p[0] > 0 && o.p[0] < cw && o.p[1] > 0 && o.p[1] < ch);
+        if (ang.length) {
+          const e = ang.sort((a, b) => a.p[2] - b.p[2])[0], fs = Math.round(13 * ts);
+          c2.font = 'italic 500 ' + fs + 'px "Alegreya Sans", sans-serif';
+          const t = String(scena.piano.nome), wt = c2.measureText(t).width, x0 = Math.min(cw - wt - 6, Math.max(6, e.p[0] - wt / 2)), y = Math.min(ch - 10, e.p[1] + 14 * ts);
+          scrivi(t, x0, y, c2.font, '#A6EEE5'); presi.push([x0 - 2, y - 9 * ts, x0 + wt + 2, y + 9 * ts]);
+          [[scena.piano.sopra, 120, '↑ '], [scena.piano.sotto, -120, '↓ ']].forEach(([n, dy, freccia]) => {
+            const p = n ? proietta(M, e.a[0], dy, e.a[1], cw, ch) : null;
+            if (!p || p[0] < 0 || p[0] > cw || p[1] < 0 || p[1] > ch) return;
+            c2.font = '500 ' + Math.round(11.5 * ts) + 'px "Alegreya Sans", sans-serif';
+            const tt = freccia + n, wtt = c2.measureText(tt).width, xx = Math.min(cw - wtt - 6, Math.max(6, p[0] - wtt / 2));
+            const b = [xx - 2, p[1] - 8 * ts, xx + wtt + 2, p[1] + 8 * ts];
+            if (presi.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1])) return;
+            scrivi(tt, xx, p[1], c2.font, '#A6EEE5'); presi.push(b);
+          });
+        }
+      }
+      vis.slice().sort((a, b) => peso(a.q) - peso(b.q) || a.p[2] - b.p[2]).forEach(({ q, p }) => {
+        const pp = peso(q);
+        if (p[0] < 0 || p[0] > cw || p[1] < 0 || p[1] > ch) return;  // segnaposto fuori dalla tela: il nome sarebbe tagliato
+        if (q.fioco && pp > 1) return;
+        if (pp >= 4 && V.zoom < 2.2) return;  // da lontano solo i nomi importanti: sul telefono sarebbe un muro di scritte
+        let t = q.nome; if (tappa[q.id]) t = tappa[q.id].join('·') + '  ' + t;
+        const font = (pp <= 1 ? '700 ' : '500 ') + Math.round(12.5 * ts) + 'px "Alegreya Sans", sans-serif';
+        c2.font = font;
+        // il nome va a destra del segnaposto; se esce dalla tela o tocca un nome già scritto prova a sinistra, poi
+        // sopra e sotto. Quelli importanti (Siete qui, scelto) si scrivono comunque
+        const wt = c2.measureText(t).width, hh = 8 * ts;
+        const posti = [[p[0] + 9 * ts, p[1]], [p[0] - 9 * ts - wt, p[1]], [p[0] - wt / 2, p[1] - 16 * ts], [p[0] - wt / 2, p[1] + 16 * ts]];
+        const libero = ([x, y]) => x > 4 && x + wt < cw - 4 && !presi.some(o => x - 2 < o[2] && x + wt + 2 > o[0] && y - hh < o[3] && y + hh > o[1]);
+        let posto = posti.find(libero);
+        if (!posto) { if (pp > 1) return; posto = posti[0]; }
+        presi.push([posto[0] - 2, posto[1] - hh, posto[0] + wt + 2, posto[1] + hh]);
+        scrivi(t, posto[0], posto[1], font, pp === 0 ? C.lanterna.hex : q.stima ? '#C9D5D3' : C.avorio.hex);
+        if (pp === 0) {
+          // "Siete qui" sopra la lanterna, come sulla mappa piatta (e nessun altro nome ci va sopra)
+          c2.font = '700 ' + Math.round(14 * ts) + 'px "Alegreya Sans", sans-serif';
+          const tq = 'Siete qui', wq = c2.measureText(tq).width, xq = Math.max(4, Math.min(cw - wq - 4, p[0] - wq / 2)), yq = p[1] - 24 * ts;
+          scrivi(tq, xq, yq, c2.font, C.lanterna.hex);
+          presi.push([xq - 2, yq - 9 * ts, xq + wq + 2, yq + 9 * ts]);
+        }
+      });
+      if (opz.bussola) {
+        // la bussola: il nord sullo schermo, che gira con la vista
+        const a = (info.nord - 90) * Math.PI / 180, bx = cw - 28, by = 30;
+        c2.beginPath(); c2.arc(bx, by, 19, 0, 7); c2.fillStyle = 'rgba(20,27,31,.88)'; c2.fill(); c2.strokeStyle = '#2a3539'; c2.lineWidth = 1; c2.stroke();
+        c2.save(); c2.translate(bx, by); c2.rotate(a + Math.PI / 2);
+        c2.beginPath(); c2.moveTo(0, -8); c2.lineTo(3.5, 0); c2.lineTo(-3.5, 0); c2.closePath(); c2.fillStyle = C.segno.hex; c2.fill();
+        c2.beginPath(); c2.moveTo(0, 8); c2.lineTo(3.5, 0); c2.lineTo(-3.5, 0); c2.closePath(); c2.fillStyle = C.brina.hex; c2.fill();
+        c2.restore();
+        c2.font = '700 10px "Alegreya Sans", sans-serif'; c2.fillStyle = C.segno2.hex; c2.textAlign = 'center';
+        c2.fillText('N', bx + Math.cos(a) * 13.5, by + Math.sin(a) * 13.5); c2.textAlign = 'start';
+      }
+    }
+    if (typeof opz.dopo === 'function') opz.dopo(info);
+    return ultimo;
+  };
+  let inAttesa = 0;
+  const chiedi = () => { if (inAttesa) return; inAttesa = requestAnimationFrame(() => { inAttesa = 0; ridisegna(); }); };
+
+  // ---------- 5. gesti ----------
+  // gira: a destra la scena gira come un tavolo che si spinge a destra, in giù si guarda più dall'alto.
+  // muovi: sposta di (dx, dy) px e avvicina di f attorno al punto (cx, cy) dello schermo, che resta fermo.
+  // tocca: il luogo più vicino al punto toccato (entro una ventina di px), o null.
+  const ferma = () => { if (V.anim) { cancelAnimationFrame(V.anim); V.anim = 0; } };
+  const gira = (dx, dy) => { ferma(); V.yaw -= dx * 0.45; V.pitch += dy * 0.35; tieni(); chiedi(); };
+  const muovi = (dx, dy, f, cx, cy) => {
+    ferma();
+    if (!ultimo) ridisegna();
+    if (!ultimo) return;
+    const Vm = ultimo.Vm, k = 2 * ultimo.dist * Math.tan(FOV / 2) / ultimo.ch;
+    const r = [Vm[0], Vm[4], Vm[8]], su = [Vm[1], Vm[5], Vm[9]];
+    let k1 = k;
+    if (f && f !== 1) {
+      const z1 = Math.max(0.6, Math.min(40, V.zoom * f));
+      k1 = k * V.zoom / z1;
+      const ox = (cx === undefined ? ultimo.cw / 2 : cx) - ultimo.cw / 2, oy = (cy === undefined ? ultimo.ch / 2 : cy) - ultimo.ch / 2;
+      for (let i = 0; i < 3; i++) V.centro[i] += (r[i] * ox - su[i] * oy) * (k - k1);
+      V.zoom = z1;
+    }
+    for (let i = 0; i < 3; i++) V.centro[i] += (-dx * r[i] + dy * su[i]) * k1;
+    tieni(); chiedi();
+  };
+  const tocca = (x, y) => {
+    let best = null, bd = Infinity;
+    marcati.forEach(m => { const d = Math.hypot(m.x - x, m.y - y) - m.r; if (d < 20 && (d < bd - 2 || (Math.abs(d - bd) <= 2 && best && m.w < best.w))) { best = m; bd = d; } });
+    return best ? best.id : null;
+  };
+  // vola: porta il luogo nel punto (x, y) dello schermo (di solito dove la scheda non copre) e si avvicina un po',
+  // in 0,7 secondi; con "riduci movimento" ci va subito
+  const vola = (id, punto) => {
+    const q = L.find(x => x.id === id);
+    if (!q) return false;
+    if (!ultimo) ridisegna();
+    if (!ultimo) return false;
+    ferma();
+    const z1 = Math.max(V.zoom, 2.6), dist1 = V.dist0 / z1, k = 2 * dist1 * Math.tan(FOV / 2) / ultimo.ch, Vm = ultimo.Vm;
+    const sx = (punto && punto.x !== undefined ? punto.x : ultimo.cw / 2) - ultimo.cw / 2, sy = (punto && punto.y !== undefined ? punto.y : ultimo.ch / 2) - ultimo.ch / 2;
+    const c1 = [0, 1, 2].map(i => [q.x - O[0], q.y, q.z - O[2]][i] - Vm[i * 4] * sx * k + Vm[i * 4 + 1] * sy * k);
+    const c0 = V.centro.slice(), z0 = V.zoom, t0 = performance.now(), dur = 700;
+    const fermo = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const passo = () => {
+      const t = fermo ? 1 : Math.min(1, (performance.now() - t0) / dur), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      V.centro = c0.map((v, i) => v + (c1[i] - v) * e); V.zoom = z0 * Math.pow(z1 / z0, e);
+      ridisegna();
+      V.anim = t < 1 ? requestAnimationFrame(passo) : 0;
+    };
+    passo();
+    return true;
+  };
+  // i gesti propri (la proiezione e le prove): un dito gira, due dita avvicinano e spostano, la rotella avvicina,
+  // il tasto destro o Maiusc spostano; un tocco su un luogo lo porta al centro e dà il suo id a opzioni.tocco
+  const dita = new Map(); let gesto = null;
+  const giu = e => {
+    try { canvas.setPointerCapture(e.pointerId); } catch (x) { /* alcuni browser non lo permettono */ }
+    dita.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (dita.size === 1) gesto = { x0: e.clientX, y0: e.clientY, t0: performance.now(), mosso: false, due: false, sposta: e.button === 2 || e.shiftKey };
+    else if (gesto) gesto.due = true;
+    e.preventDefault();
+  };
+  const muoviDito = e => {
+    const d = dita.get(e.pointerId); if (!d || !gesto) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (dita.size === 1) {
+      if (Math.hypot(e.clientX - gesto.x0, e.clientY - gesto.y0) > 6) gesto.mosso = true;
+      if (!gesto.mosso) return;
+      if (gesto.sposta) muovi(dx, dy, 1); else gira(dx, dy);
+      d.x = e.clientX; d.y = e.clientY;
+    } else if (dita.size === 2) {
+      const [a, b] = [...dita.values()], r = canvas.getBoundingClientRect(), m0 = [(a.x + b.x) / 2, (a.y + b.y) / 2], l0 = Math.hypot(a.x - b.x, a.y - b.y);
+      d.x = e.clientX; d.y = e.clientY;
+      const m1 = [(a.x + b.x) / 2, (a.y + b.y) / 2], l1 = Math.hypot(a.x - b.x, a.y - b.y);
+      muovi(m1[0] - m0[0], m1[1] - m0[1], l0 > 10 ? l1 / l0 : 1, m1[0] - r.left, m1[1] - r.top);
+      gesto.mosso = true;
+    }
+    e.preventDefault();
+  };
+  const su = e => {
+    if (!dita.has(e.pointerId)) return;
+    dita.delete(e.pointerId);
+    if (dita.size || !gesto) return;
+    if (!gesto.mosso && !gesto.due && e.type !== 'pointercancel' && performance.now() - gesto.t0 < 600) {
+      const r = canvas.getBoundingClientRect(), id = tocca(e.clientX - r.left, e.clientY - r.top);
+      if (id) { vola(id); if (typeof opz.tocco === 'function') opz.tocco(id); }
+    }
+    gesto = null;
+  };
+  const rotella = e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); muovi(0, 0, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0016)), e.clientX - r.left, e.clientY - r.top); };
+  const menu = e => e.preventDefault();
+  const perso = e => { e.preventDefault(); ferma(); };  // senza preventDefault il contesto non torna più
+  const tornato = () => { try { prepara(); costruisci(); chiedi(); } catch (x) { console.warn('3D non ripristinato', x); } };
+  if (opz.gesti) {
+    canvas.addEventListener('pointerdown', giu); canvas.addEventListener('pointermove', muoviDito);
+    canvas.addEventListener('pointerup', su); canvas.addEventListener('pointercancel', su);
+    canvas.addEventListener('wheel', rotella, { passive: false }); canvas.addEventListener('contextmenu', menu);
+  }
+  canvas.addEventListener('webglcontextlost', perso); canvas.addEventListener('webglcontextrestored', tornato);
+  const osserva = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(chiedi) : null;
+  if (osserva) osserva.observe(canvas);
+  ridisegna();
+
+  return {
+    // nuove opzioni (Siete qui, percorso, scelto, luoghi, master): si rifanno solo i nastri che dipendono da loro
+    aggiorna: o => { o = o || {}; if (o.luoghi) scena.luoghi = o.luoghi; Object.assign(opz, o); delete opz.luoghi; if (o.vista) imposta(o.vista); costruisci(); chiedi(); },
+    // la vista (gradi, zoom, centro in px della mappa); senza argomenti torna a quella di partenza
+    vista: v => { ferma(); imposta(v || Object.assign(iniziale(), { centro: [O[0], (BASSO + ALTO) / 4, O[2]] })); return ridisegna(); },
+    stato: () => ({ yaw: V.yaw, pitch: V.pitch, zoom: V.zoom, centro: [V.centro[0] + O[0], V.centro[1], V.centro[2] + O[2]] }),
+    gira, muovi, tocca, vola,
+    // dove sta un luogo sullo schermo, in px della tela (null se non si vede)
+    dove: id => { const m = marcati.find(q => q.id === id); return m ? { x: m.x, y: m.y } : null; },
+    luoghi: () => marcati.map(m => m.id),
+    conModello: !!D,
+    ridisegna, chiedi,
+    // tieni: la tela resta (si rifà una scena sulla stessa tela); senza, il contesto si chiude e libera la memoria
+    chiudi: tieniTela => {
+      ferma();
+      if (inAttesa) { cancelAnimationFrame(inAttesa); inAttesa = 0; }
+      canvas.removeEventListener('pointerdown', giu); canvas.removeEventListener('pointermove', muoviDito);
+      canvas.removeEventListener('pointerup', su); canvas.removeEventListener('pointercancel', su);
+      canvas.removeEventListener('wheel', rotella); canvas.removeEventListener('contextmenu', menu);
+      canvas.removeEventListener('webglcontextlost', perso); canvas.removeEventListener('webglcontextrestored', tornato);
+      if (osserva) osserva.disconnect();
+      if (etMia && et && et.parentNode) et.parentNode.removeChild(et);
+      if (!gl.isContextLost()) risorse.forEach(([t, x]) => { if (t === 'b') gl.deleteBuffer(x); else if (t === 'p') gl.deleteProgram(x); else gl.deleteShader(x); });
+      P = null;
+      if (!tieniTela) { const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); }
+    }
+  };
+}
+// l'interpolazione lineare a tratti (x crescenti), fuori dai capi il valore del capo
+function interp3d(x, xs, ys) {
+  if (x <= xs[0]) return ys[0];
+  for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]);
+  return ys[ys.length - 1];
 }
 
 // =====================================================================
@@ -7726,6 +8245,8 @@ function migraTaccuino() {
 //   - occhio in 'pac-occhio' (segreta), le tabelle nelle righe della Regia ('tab-…', segrete), le scene in 'sce-…' (segrete);
 //   - dalla 1.4 il catalogo degli avversari in 'pac-avversari' (segreta), con 'pac-avversari-2', '-3'… quando non sta in
 //     una cella del foglio (vedi sotto, e catalogoAvversari in 8-scontro.js).
+//   - dalla 1.6 il modello 3D di una mappa (campo modello3d, nel pacchetto A solo per Moria) in righe config pubbliche
+//     'g3d-<mappa>', '-2'… (vedi sotto e modello3dDi in 4-mappa.js).
 // Le immagini delle mappe vanno sul Drive del gruppo, tutto il resto nel foglio: basta che lo importi il Master,
 // collegato con la sua chiave. Reimportarlo non crea doppioni: una voce che esiste già (stesso id o stesso nome)
 // viene solo completata nei campi vuoti; le tabelle prendono le righe nuove ma tengono il testo scritto dal Master.
@@ -7977,6 +8498,16 @@ async function importaPacchetto(form) {
       // dalla 1.5 anche il rilievo (la terza vista di Moria)
       ['facciaDi', 'scala', 'riquadri', 'w', 'h', 'nomiStampati', 'rilievo'].forEach(k => { if (vuoto(es[k]) && !vuoto(rec[k])) patch[k] = rec[k]; });
       if (Object.keys(patch).length > 1) salva('mappe', patch);
+    }
+    // 1.6: il modello 3D della mappa (Moria: gallerie, guscio, sale, Ponte e Baratro, ricavati dall'immagine; vedi
+    // disegna3d) è troppo lungo per una cella del foglio: va in righe config pubbliche 'g3d-<mappa>', '-2', '-3'… di
+    // 30.000 caratteri (sotto i 36.000 delle altre righe divise). È del pacchetto: si riscrive a ogni import, e le righe
+    // avanzate da un modello più lungo si cancellano. Lo vedono tutti, come la mappa
+    if (m.modello3d && typeof m.modello3d === 'object') {
+      const testo = JSON.stringify(m.modello3d), pezzi = [];
+      for (let k = 0; k < testo.length; k += 30000) pezzi.push(testo.slice(k, k + 30000));
+      pezzi.forEach((t, k) => salva('config', { id: 'g3d-' + m.id + (k ? '-' + (k + 1) : ''), valore: { mappa: m.id, parte: k + 1, di: pezzi.length, testo: t }, segreto: 0, eliminato: 0 }));
+      Object.keys(DB.config).filter(id => id.indexOf('g3d-' + m.id + '-') === 0 && /^\d+$/.test(id.slice(('g3d-' + m.id + '-').length)) && Number(id.slice(('g3d-' + m.id + '-').length)) > pezzi.length && !DB.config[id].eliminato).forEach(id => elimina('config', id));
     }
     const ora = DB.mappe[m.id];
     if (ora.fileId || !m.immagine) continue;
@@ -16714,8 +17245,8 @@ document.addEventListener('click', async e => {
         <div class="foglio-piede"><button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
       break;
     }
-    case 'mappa-zoom': if (RILIEVO.attivo) rilievoMuovi(0, 0, Number(el.dataset.f)); else mappaZoom(Number(el.dataset.f)); break;
-    // 1.5: Pianta · Sezione · Rilievo. Pianta e Sezione tornano alla mappa piatta e ci vanno sopra (come "Vai a")
+    case 'mappa-zoom': if (RILIEVO.attivo) { if (RILIEVO.c) RILIEVO.c.muovi(0, 0, Number(el.dataset.f)); } else mappaZoom(Number(el.dataset.f)); break;
+    // 1.5: Pianta · Sezione · 3D (dalla 1.6). Pianta e Sezione tornano alla mappa piatta e ci vanno sopra (come "Vai a")
     case 'mappa-vista': {
       if (el.dataset.k === 'rilievo') { rilievoImposta(true); break; }
       const m = DB.mappe[MAPPA.id];
