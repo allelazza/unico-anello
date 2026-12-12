@@ -1799,6 +1799,67 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
   .proiezione .scontro .cronaca-scontro, .proiezione .scontro .lista--nemici { font-size: 1.15em; }
 }
 
+/* =====================================================================
+   1.7 — la barra della serata (Pausa, Riprendi, Concludi), la spia su Stasera, l'import a pezzi (da Taverna 1.9)
+   ===================================================================== */
+/* la spia della serata sopra l'icona di Stasera, a sinistra (a destra c'è il pallino degli avvisi del Master):
+   rossa e pulsante come un registratore acceso, grigia in pausa */
+.nav a .spia { display: none; position: absolute; top: 8px; right: calc(50% + 9px); width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(var(--notte-rgb), .95); }
+.nav a.serata-corso .spia { display: block; background: var(--cera); animation: registra 2s ease-in-out infinite; }
+.nav a.serata-pausa .spia { display: block; background: var(--brina); }
+@keyframes registra { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .nav a.serata-corso .spia, .barra-serata .rec { animation: none; } }
+
+/* la barra della serata: sopra le schede di Stasera è un riquadro suo, nel taccuino (Home e Serata) ne è la testa */
+.barra-serata { margin: -6px 0 16px; padding: 10px 14px; border-radius: 16px; border: 1px solid rgba(var(--lanterna-rgb), .3); background: linear-gradient(135deg, rgba(var(--lanterna-rgb), .12), rgba(var(--lanterna-rgb), .03)); }
+.barra-serata.bs-pausa { border-color: var(--brina-2); background: rgba(var(--brina-rgb), .08); }
+.taccuino .barra-serata { margin: 0; padding: 0; border: 0; background: none; }
+.bs-riga { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.bs-stato { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
+.bs-stato strong { font: 400 19px/1.15 var(--f-titolo); color: var(--lanterna-2); }
+.bs-conclusa .bs-stato { flex-direction: column; align-items: flex-start; }
+.bs-tasti { display: flex; gap: 8px; flex: none; }
+.bs-tasti .btn { min-height: 42px; padding: 0 14px; }
+.bs-altrove .bs-tasti .btn { min-height: 38px; padding: 0 12px; }
+.bs-altrove .cronometro { font-size: 24px; }
+.bs-tratto { display: inline-flex; align-items: center; gap: 6px; color: var(--avorio-2); font-size: 14px; }
+.bs-tratto .i { width: 15px; height: 15px; }
+.bs-tratto.in-pausa, .bs-pausa .cronometro { color: var(--brina); }
+.barra-serata .rec { width: 9px; height: 9px; border-radius: 50%; background: var(--cera); animation: registra 2s ease-in-out infinite; }
+.bs-correggi { margin: 6px 0 0; line-height: 1.6; }
+.bs-correggi .chip--mini { margin: 0 2px; min-height: 24px; padding: 0 8px; font-size: 13px; }
+.bs-nota { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--avorio-2); }
+.bs-nota b { color: var(--avorio); font-variant-numeric: tabular-nums; }
+.bs-tratti { margin-top: 4px; font-size: 14px; color: var(--brina); }
+.bs-tratti summary { cursor: pointer; }
+.bs-tratti ol { list-style: none; margin: 4px 0 0; padding: 0; font-variant-numeric: tabular-nums; color: var(--avorio-2); }
+.taccuino .bs-tratti li { display: block; padding: 2px 0; border: 0; }
+.bs-tratti b { display: inline-block; min-width: 18px; color: var(--lanterna-2); }
+.barra-serata > .btn--testo { margin-top: 2px; padding-left: 0; }
+/* nell'elenco dei segnalibri le pause e le riprese fanno da separatori */
+.taccuino li.seg-cambio { color: var(--brina); font-size: 13.5px; }
+.taccuino li.seg-cambio .seg-tipo, .taccuino li.seg-cambio .seg-tipo .i, .taccuino li.seg-cambio time { color: var(--brina); }
+/* la testa del taccuino dopo la barra, a serata conclusa */
+.taccuino .barra-serata + .testa { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(var(--avorio-rgb), .08); }
+/* nel cruscotto la barra sta in due righe basse: il cronometro con il tratto sotto, accanto i due tasti */
+.taccuino .bs-corso .bs-stato, .taccuino .bs-pausa .bs-stato { flex-direction: column; align-items: flex-start; gap: 0; }
+.taccuino .bs-riga { flex-wrap: nowrap; }
+.taccuino .bs-tasti .btn { min-height: 40px; padding: 0 12px; }
+.taccuino .bs-tratto { font-size: 13px; }
+
+/* l'import a pezzi: un riquadro per pezzo, quello da fare acceso, i fatti spuntati, quelli dopo in tono minore */
+.pezzi-import { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.pezzi-import > li { padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(var(--avorio-rgb), .1); background: var(--ardesia); }
+.pezzi-import .pz-prossimo { border-color: rgba(var(--lanterna-rgb), .5); background: linear-gradient(135deg, rgba(var(--lanterna-rgb), .1), rgba(var(--lanterna-rgb), .02)); }
+.pezzi-import .pz-dopo { background: transparent; border-style: dashed; }
+.pz-testa { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+.pz-testa strong { font-size: 16px; }
+.pz-testa > .i { width: 18px; height: 18px; color: var(--c-luogo); }
+.pz-num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--brina-2); font-size: 13px; color: var(--avorio-2); }
+.pz-prossimo .pz-num { border-color: var(--lanterna); color: var(--lanterna-2); }
+.pezzi-import p { margin: 6px 0 0; }
+.pezzi-import textarea { margin-top: 10px; }
+
 </style>
 </head>
 <body>
@@ -1845,7 +1906,7 @@ body.in-proiezione #vista { margin-left: 0; padding: 28px 40px 40px; max-width: 
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.6';
+const VERSIONE = '1.7';
 // Code.gs: Unico Anello vuole la 4, quella che non manda ai giocatori nemmeno l'id delle righe nate segrete
 // (il pacchetto del Master ha luoghi e scene segreti con id parlanti). Con uno script più vecchio l'app avvisa
 // "Lo script del foglio è vecchio" e tiene in coda le modifiche della tabella commercio (il tesoro)
@@ -1965,6 +2026,9 @@ const ICONE = {
   entra: 'M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4 M14 8l4 4-4 4 M18 12H9',
   teschio: 'M12 3a7 7 0 0 0-7 7c0 2.4 1.2 4 2.5 5v3.5h9V15c1.3-1 2.5-2.6 2.5-5a7 7 0 0 0-7-7z M8.5 11.5h2.5 M13 11.5h2.5 M10.5 18.5v2 M13.5 18.5v2',
   orologio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 7v5l3 2',
+  // la serata (1.7): pausa e ripresa della registrazione
+  pausa: 'M8.5 5v14 M15.5 5v14',
+  riprendi: 'M7.5 4.8v14.4L19 12z',
   info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M12 11v5.5 M12 7.6v.4',
   arma: 'M5 19l8.5-8.5 M13.5 10.5 19 5h1v1l-5.5 5.5 M4 16.5l3.5 3.5 M3.5 20.5l2-2',
   immagine: 'M4 5h16v14H4z M4 15l4.5-4.5 4 4 2.5-2.5L20 17 M15.5 9.5h.01',
@@ -3109,10 +3173,11 @@ function schedeDi(sezione) {
   return [];
 }
 // In cima a ogni pagina di una sezione: il nome della sezione con il suo motto sotto (in .titolo-sezione,
-// che porta anche il filetto d'oro), gli eventuali tasti a destra e le schede della sezione
-function testaSezione(sezione, attiva, destra) {
+// che porta anche il filetto d'oro), gli eventuali tasti a destra e le schede della sezione.
+// "sopra" va fra il titolo e le schede: nelle schede di Stasera è la barra della serata (1.7), la prima cosa da vedere
+function testaSezione(sezione, attiva, destra, sopra) {
   const s = SEZIONI[sezione];
-  return `<div class="testa-vista testa-sezione"><div class="titolo-sezione"><h1 class="t1">${esc(s.nome)}</h1>${s.motto ? `<p class="motto">${esc(s.motto)}</p>` : ''}</div>${destra ? `<div class="azioni">${destra}</div>` : ''}</div>
+  return `<div class="testa-vista testa-sezione"><div class="titolo-sezione"><h1 class="t1">${esc(s.nome)}</h1>${s.motto ? `<p class="motto">${esc(s.motto)}</p>` : ''}</div>${destra ? `<div class="azioni">${destra}</div>` : ''}</div>${sopra || ''}
     <nav class="schede-hub" aria-label="${esc(s.nome)}">${schedeDi(sezione).map(x => `<a href="${x.href}" class="${x.k === attiva ? 'attivo' : ''}${x.minore ? ' minore' : ''}"${x.k === attiva ? ' aria-current="page"' : ''}>${ico(x.ico)}${esc(x.nome)}</a>`).join('')}</nav>`;
 }
 
@@ -3127,9 +3192,16 @@ function render() {
   const sez = sezioneDi(r.vista);
   document.querySelectorAll('.nav a').forEach(a => { a.classList.toggle('attivo', a.dataset.sez === sez); if (a.dataset.sez === sez) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   // un pallino su Stasera quando il Master ha un avviso da guardare (un evento scaduto, un orologio pieno),
-  // anche se in quel momento è sulla mappa o nel diario
+  // anche se in quel momento è sulla mappa o nel diario. 1.7: la spia della serata, rossa e pulsante se si registra,
+  // grigia in pausa, così chi è sulla mappa o nel wiki vede che la serata è ferma (e si ricorda di riprenderla)
   const navStasera = document.querySelector('.nav a[data-sez="stasera"]');
-  if (navStasera) navStasera.classList.toggle('con-avviso', !!IMPOST.master && avvisiMaster() !== '');
+  if (navStasera) {
+    navStasera.classList.toggle('con-avviso', !!IMPOST.master && avvisiMaster() !== '');
+    const serNav = serata();
+    const regNav = serNav && !serNav.fine ? registrazioneSerata(serNav) : null;
+    navStasera.classList.toggle('serata-corso', !!regNav && !regNav.inPausa);
+    navStasera.classList.toggle('serata-pausa', !!regNav && regNav.inPausa);
+  }
   // la freccia indietro solo nelle pagine di dettaglio: le sezioni della barra sono già a un tocco
   document.querySelector('.barra-top .indietro').hidden = !['sessione', 'voce', 'missione', 'importa', 'impostazioni', 'scheda', 'riepilogo'].includes(r.vista);
   // in alto a destra il sigillo del mio personaggio porta alla sua scheda. Dalla 1.2 ai giocatori la scheda la dà la voce
@@ -3211,25 +3283,19 @@ function dopoRender(r) {
     mostraCopertina();
     const mm = document.getElementById('miniMappa');
     if (mm) riempiMiniMappa(mm);
-    const ser = serata();
-    // il cruscotto della serata: il cronometro ogni secondo
-    if (ser && !ser.fine) aggiornaCronometro(ser);
   }
   if (r.vista === 'wiki' && r.q.get('q')) filtraWiki(r.q.get('q'));
   if (r.vista === 'proiezione') rilievoProiezione();   // 1.5: il 3D di Moria (dalla 1.6 WebGL), se la compagnia è lì
   // nella revisione dell'import le righe da scrivere (fatti, gesta, frasi di stasera) sono alte quanto il testo
   if (r.vista === 'importa') document.querySelectorAll('#vista textarea.breve').forEach(altezzaTesto);
-  // la scheda Serata di Stasera è lo stesso cruscotto: anche lì il cronometro corre
-  if ((r.vista === 'tavolo' || r.vista === 'stasera') && (r.q.get('sez') || 'serata') === 'serata') {
-    const ser = serata();
-    if (ser && !ser.fine) aggiornaCronometro(ser);
+  // Il cronometro della serata (1.7), dovunque ci sia la barra (Home, Stasera): un timer solo per la vista
+  // (TIMER_VISTA, fermato a ogni render). data-audio = i ms d'audio al momento del disegno, data-da = quel momento;
+  // corre solo se c'è data-corre (in pausa e a serata conclusa sta fermo). Conta solo il tempo registrato
+  if (document.querySelector('.cronometro[data-corre]')) {
+    TIMER_VISTA = setInterval(() => {
+      document.querySelectorAll('.cronometro[data-corre]').forEach(c => { c.textContent = durata(Number(c.dataset.audio) + Date.now() - Number(c.dataset.da)); });
+    }, 1000);
   }
-}
-function aggiornaCronometro(ser) {
-  TIMER_VISTA = setInterval(() => {
-    const c = document.querySelector('.cronometro');
-    if (c) c.textContent = durata(Date.now() - (Number(ser.registrazione) || Number(ser.inizio)));
-  }, 1000);
 }
 
 function altezzaTesto(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
@@ -3353,10 +3419,64 @@ function vistaHome() {
   return h;
 }
 
-// Taccuino della serata (condiviso, vedi "LA SERATA" in 5-importa.js): cronometro, tasti dei tipi
+// LA BARRA DELLA SERATA (1.7, da Taverna 1.9): Pausa, Riprendi e Concludi sempre a portata di dito. Sta in cima al
+// taccuino (dove = 'home': nella Home e in Stasera → Serata) e, a serata aperta o conclusa, sopra le schede delle altre
+// pagine di Stasera (dove = 'stasera', da testaSezione: lì niente righe in più, solo stato e tasti):
+//   nessuna serata → niente (c'è il riquadro "Si gioca stasera?" del taccuino, con Inizia la serata)
+//   in corso       → il cronometro dell'audio e il tratto · Pausa · Concludi
+//   in pausa       → il cronometro fermo, da quanto si è in pausa · Riprendi · Concludi; "il registratore non si è fermato"
+//   conclusa       → quanto audio, in quanti tratti, dove tagliarlo per AI Studio · Importa · Riprendi · Chiudi senza importare
+// Sotto, per mezz'ora dopo ogni cambio, "Fermato 5′ 10′ 15′ 30′ fa": chi registra spesso tocca Pausa in ritardo,
+// e così il minuto dei segnalibri torna con quello dell'audio (vedi azioneSerata 'prima').
+// Il cronometro conta solo il tempo registrato: data-audio e data-da lo fanno avanzare da solo (dopoRender).
+function barraSerata(dove) {
+  const ser = serata();
+  if (!ser) return '';
+  const reg = registrazioneSerata(ser);
+  const adesso = Date.now();
+  const ora = t => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+  const n = reg.tratti.length;
+  const crono = corre => `<div class="cronometro" data-audio="${reg.audio}" data-da="${adesso}"${corre ? ' data-corre="1"' : ''} aria-label="Minuto dell'audio">${durata(reg.audio)}</div>`;
+  const altrove = dove === 'stasera';
+  let stato, tasti, sotto = '';
+  if (reg.conclusa) {
+    // a serata conclusa: quanto audio c'è e, se è lungo, dove tagliarlo. I tratti servono a chi ha un file per tratto
+    const tagli = tagliProposti(reg);
+    let somma = 0;
+    const tratti = reg.tratti.map((t, i) => { const da = somma; somma += Math.max(0, (t.a || reg.ultimo.quando) - t.da); return `<li><b>${i + 1}</b> ${durata(da)} → ${durata(somma)}<span class="fioco"> · dalle ${ora(t.da)} alle ${ora(t.a || reg.ultimo.quando)}</span></li>`; });
+    stato = `<strong>Serata conclusa</strong><span class="fioco piccolo">${durata(reg.audio)} di audio${n > 1 ? ' in ' + n + ' tratti' : ''}</span>`;
+    tasti = `<a class="btn btn--primario" href="#/importa">${ico('importa')}Importa</a><button class="btn" data-a="tac-riprendi">${ico('riprendi')}Riprendi</button>`;
+    if (!altrove) sotto = `<p class="bs-nota">${tagli.length ? `Per AI Studio: <b>${tagli.length + 1} pezzi</b> da circa ${TAGLIO_PEZZO} minuti, taglia l'audio a <b>${tagli.map(durata).join('</b>, <b>')}</b>${n > 1 ? ' (alle pause)' : ''}.` : 'Per AI Studio basta un file solo.'}</p>
+      ${n > 1 ? `<details class="bs-tratti"><summary>I ${n} tratti della registrazione</summary><ol>${tratti.join('')}</ol></details>` : ''}
+      <button class="btn btn--testo btn--piccolo" data-a="tac-svuota">Chiudi senza importare</button>`;
+  } else if (reg.inPausa) {
+    const da = Math.floor((adesso - reg.ultimo.quando) / 60000);
+    stato = crono(false) + `<span class="bs-tratto in-pausa">${ico('pausa')}In pausa${da >= 1 ? ' da ' + da + ' min' : ''}</span>`;
+    tasti = `<button class="btn btn--primario" data-a="tac-riprendi">${ico('riprendi')}Riprendi</button><button class="btn" data-a="tac-termina">Concludi</button>`;
+  } else {
+    stato = crono(true) + `<span class="bs-tratto"><span class="rec" aria-hidden="true"></span>${n > 1 ? 'Tratto ' + n : 'Si registra'}</span>`;
+    tasti = `<button class="btn btn--primario" data-a="tac-pausa">${ico('pausa')}Pausa</button><button class="btn" data-a="tac-termina">Concludi</button>`;
+  }
+  // la correzione dell'ultimo cambio, in una sola riga di chip (il cruscotto sta in uno schermo): "Fermato 5′ 10′ 15′ 30′ fa".
+  // Solo per mezz'ora dopo il cambio e solo con i minuti possibili (mai prima del cambio che lo precede). All'inizio c'è
+  // anche "adesso", il "La registrazione parte adesso" della 1.6 (sposta lo zero), finché non ci sono pause; in pausa
+  // "non fermato" toglie la pausa (il registratore ha continuato: il tratto va avanti)
+  const u = reg.ultimo;
+  const minuti = adesso - u.quando < 30 * 60000 ? [5, 10, 15, 30].filter(m => adesso - m * 60000 > u.prima && adesso - m * 60000 < u.quando) : [];
+  const adessoParte = u.tipo === 'inizio' && !reg.conclusa && !reg.cambi;
+  if (!altrove && (minuti.length || adessoParte || reg.inPausa)) {
+    const etichetta = { inizio: 'Partito', pausa: 'Fermato', ripresa: 'Ripartito', fine: 'Fermato' }[u.tipo];
+    sotto = `<p class="bs-correggi fioco piccolo" title="Quando è partito o si è fermato il registratore: i minuti dei segnalibri seguono l'audio">${minuti.length || adessoParte ? etichetta + ' ' : ''}${adessoParte ? `<button class="chip chip--tasto chip--mini" data-a="tac-registra" aria-label="La registrazione parte adesso">adesso</button>` : ''}${minuti.map(m => `<button class="chip chip--tasto chip--mini" data-a="tac-prima" data-min="${m}" aria-label="${m} minuti fa">${m}′</button>`).join('')}${minuti.length ? ' fa' : ''}` +
+      (reg.inPausa ? `${minuti.length || adessoParte ? ' · ' : ''}<button class="chip chip--tasto chip--mini" data-a="tac-riprendi" data-stesso="1" aria-label="Il registratore non si è fermato: togli la pausa">non fermato</button>` : '') + '</p>' + sotto;
+  }
+  return `<section class="barra-serata bs-${reg.conclusa ? 'conclusa' : reg.inPausa ? 'pausa' : 'corso'}${altrove ? ' bs-altrove' : ''}" title="${esc('Serata' + (ser.chi ? ' aperta da ' + ser.chi : '') + ' alle ' + ora(Number(ser.inizio) || adesso))}">
+    <div class="bs-riga"><div class="bs-stato">${stato}</div><div class="bs-tasti">${tasti}</div></div>${sotto}</section>`;
+}
+
+// Taccuino della serata (condiviso, vedi "LA SERATA" in 5-importa.js): la barra della serata, i tasti dei tipi
 // di segnalibro e l'elenco di quelli presi da tutto il tavolo.
 // Con la serata in corso sta in cima al cruscotto (1.8): per stare in un solo schermo mostra gli ultimi
-// SEGNALIBRI_IN_VISTA segnalibri, e gli altri con un tocco (SEGNALIBRI_TUTTI resta finché l'app è aperta).
+// SEGNALIBRI_IN_VISTA segnalibri (senza le pause), e gli altri con un tocco (SEGNALIBRI_TUTTI resta finché l'app è aperta).
 const SEGNALIBRI_IN_VISTA = 3;
 let SEGNALIBRI_TUTTI = false;
 function bloccoTaccuino() {
@@ -3366,47 +3486,48 @@ function bloccoTaccuino() {
   if (!ser && !note.length) {
     // prima si legge il riepilogo ad alta voce, poi si avvia la serata quando parte la registrazione
     return `<section class="taccuino"><h2 class="t3">Si gioca stasera?</h2>
-      <p class="fioco piccolo" style="margin:6px 0 0">Prima leggete ad alta voce il riepilogo, poi avviate la serata quando parte la registrazione: il cronometro parte per tutto il tavolo, ognuno può segnare dal suo telefono e i segnalibri finiscono nel prompt dell'import.</p>
+      <p class="fioco piccolo" style="margin:6px 0 0">Prima leggete ad alta voce il riepilogo, poi avviate la serata quando parte la registrazione: il cronometro parte per tutto il tavolo, ognuno può segnare dal suo telefono e i segnalibri finiscono nel prompt dell'import. Quando fermate il registratore toccate Pausa.</p>
       <div class="azioni"><a class="btn" href="#/riepilogo">${ico('diario')}Prima di cominciare</a><button class="btn btn--primario" data-a="tac-inizia">${ico('orologio')}Inizia la serata</button></div></section>`;
   }
-  const zero = ser ? (Number(ser.registrazione) || Number(ser.inizio)) : 0;
+  const reg = ser ? registrazioneSerata(ser) : null;
   const io = chiSono();
   const riga = n => {
     const t = TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota;
     const mio = !n.chi || n.chi === io || IMPOST.master;
-    return `<li class="seg-${esc(n.tipo || 'nota')}"><time>${durata(minutoSegnalibro(n, ser))}</time>
+    return `<li class="seg-${esc(n.tipo || 'nota')}${t.cambio ? ' seg-cambio' : ''}"><time>${durata(minutoSegnalibro(n, ser, reg))}</time>
       <span class="seg-tipo">${ico(t.ico)}${esc(t.nome)}</span><span class="seg-testo">${esc(n.testo || '')}${n.chi ? ` <span class="fioco piccolo">${esc(n.chi)}</span>` : ''}</span>
-      ${mio ? `<button class="btn-icona btn-icona--mini" data-a="tac-togli" data-id="${esc(n.id)}" aria-label="Togli il segnalibro">${ico('chiudi')}</button>` : ''}</li>`;
+      ${mio ? `<button class="btn-icona btn-icona--mini" data-a="tac-togli" data-id="${esc(n.id)}" aria-label="Togli ${t.cambio ? 'la ' + esc(t.nome.toLowerCase()) : 'il segnalibro'}">${ico('chiudi')}</button>` : ''}</li>`;
   };
   // dal più recente: durante la serata contano gli ultimi
   const recenti = note.slice().reverse();
   if (inCorso) {
-    const tasti = Object.keys(TIPI_SEGNALIBRO).filter(k => k !== 'nota' && (!TIPI_SEGNALIBRO[k].master || IMPOST.master));
-    const ora = d => new Date(d).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    const quanti = SEGNALIBRI_TUTTI ? recenti.length : SEGNALIBRI_IN_VISTA;
-    const altri = recenti.length - SEGNALIBRI_IN_VISTA;
-    // il cruscotto deve stare in un solo schermo: il cronometro accanto a Termina, e chi l'ha aperta, da quando
-    // contano i minuti e "La registrazione parte adesso" in una riga di testo piccolo sotto (il tasto va a capo come testo)
-    return `<section class="taccuino">
-      <div class="testa"><div class="cronometro" aria-label="Serata in corso">${durata(Date.now() - zero)}</div>
-      <button class="btn btn--piccolo" data-a="tac-termina">Termina</button></div>
-      <p class="fioco piccolo tac-zero">Serata${ser.chi ? ' aperta da ' + esc(ser.chi) : ' in corso'}, minuti contati dalle ${ora(zero)}. <button class="btn btn--testo btn--in-riga" data-a="tac-registra">La registrazione parte adesso</button></p>
+    const tasti = Object.keys(TIPI_SEGNALIBRO).filter(k => k !== 'nota' && !TIPI_SEGNALIBRO[k].cambio && (!TIPI_SEGNALIBRO[k].master || IMPOST.master));
+    // nel cruscotto le pause non prendono il posto dei segnalibri: si vedono nell'elenco intero
+    const soloVeri = recenti.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio);
+    const veri = SEGNALIBRI_TUTTI ? recenti : soloVeri;
+    const quanti = SEGNALIBRI_TUTTI ? veri.length : SEGNALIBRI_IN_VISTA;
+    const altri = soloVeri.length - Math.min(SEGNALIBRI_IN_VISTA, soloVeri.length);
+    // il cruscotto deve stare in un solo schermo: la barra della serata (cronometro, Pausa, Concludi) e sotto il resto.
+    // Chi ha aperto la serata e da quando sta nel title della barra
+    return `<section class="taccuino">${barraSerata('home')}
       <form data-a="tac-segna"><input type="text" name="testo" placeholder="Cosa è successo?" autocomplete="off" aria-label="Segnalibro"><button class="btn btn--primario" type="submit">${ico('segna')}Segna</button></form>
       <div class="tipi-seg" role="group" aria-label="Segna con un tocco">${tasti.map(k => `<button class="chip chip--tasto" data-a="tac-tipo" data-tipo="${k}">${ico(TIPI_SEGNALIBRO[k].ico)}${esc(TIPI_SEGNALIBRO[k].nome)}</button>`).join('')}</div>
-      ${recenti.length ? `<ol class="segnalibri">${recenti.slice(0, quanti).map(riga).join('')}</ol>` : ''}
-      ${altri > 0 ? `<button class="btn btn--testo btn--piccolo tac-tutti" data-a="tac-tutti">${SEGNALIBRI_TUTTI ? 'Solo gli ultimi ' + SEGNALIBRI_IN_VISTA : (altri === 1 ? 'Un altro segnalibro' : 'Altri ' + altri + ' segnalibri')}</button>` : ''}</section>`;
+      ${veri.length ? `<ol class="segnalibri">${veri.slice(0, quanti).map(riga).join('')}</ol>` : ''}
+      ${SEGNALIBRI_TUTTI || altri > 0 ? `<button class="btn btn--testo btn--piccolo tac-tutti" data-a="tac-tutti">${SEGNALIBRI_TUTTI ? 'Solo gli ultimi ' + SEGNALIBRI_IN_VISTA : (altri === 1 ? 'Un altro segnalibro' : 'Altri ' + altri + ' segnalibri')}</button>` : ''}</section>`;
   }
+  // serata conclusa: la barra con Importa e Riprendi, poi l'elenco intero (con le pause, che fanno da separatori)
+  const veri = note.filter(n => !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio).length;
   const lista = recenti.length ? `<ol class="segnalibri">${recenti.map(riga).join('')}</ol>` : '';
-  return `<section class="taccuino"><div class="testa"><h2 class="t3">Segnalibri pronti per l'import</h2><span class="fioco piccolo">${note.length}</span></div>
+  return `<section class="taccuino">${ser ? barraSerata('home') : ''}
+    <div class="testa"><h2 class="t3">Segnalibri pronti per l'import</h2><span class="fioco piccolo">${veri}</span></div>
     ${ser && ser.data ? `<p class="fioco piccolo" style="margin:4px 0 0">Serata del ${dataBella(ser.data)}.</p>` : ''}
     ${lista}
-    <div class="azioni"><a class="btn btn--primario btn--piccolo" href="#/importa">${ico('importa')}Importa la sessione</a>
-    ${ser ? '<button class="btn btn--piccolo" data-a="tac-riprendi">Riprendi</button>' : ''}<button class="btn btn--piccolo" data-a="tac-svuota">Chiudi senza importare</button></div></section>`;
+    ${ser ? '' : `<div class="azioni"><a class="btn btn--primario btn--piccolo" href="#/importa">${ico('importa')}Importa la sessione</a><button class="btn btn--piccolo" data-a="tac-svuota">Chiudi senza importare</button></div>`}</section>`;
 }
 
 // ---------------------------------------------------------------------
 // IL CRUSCOTTO DELLA SERATA: con la serata in corso la Home (e Stasera → Serata) sta in un solo schermo.
-//   - il taccuino: cronometro, Segna con i tipi, gli ultimi segnalibri;
+//   - il taccuino: la barra della serata (cronometro dell'audio, Pausa, Concludi), Segna con i tipi, gli ultimi segnalibri;
 //   - giorno, ora e stagione, con gli orologi pubblici;
 //   - il mio eroe con Resistenza, Speranza, Ombra e Fatica da toccare (bloccoRisorseEroe, 7-schede.js); al Master
 //     una riga per ogni eroe; a tutti i punti Compagnia, che chiunque può spendere.
@@ -6956,8 +7077,17 @@ function interp3d(x, xs, ys) {
 //    la copia cresceva a ogni sessione, superava la cella del foglio e l'annullamento
 //    smetteva di funzionare senza dirlo.
 // =====================================================================
-// correzioni ed esitoCorrezioni (1.7): il riquadro delle correzioni corte e cosa è successo all'ultimo "Applica"
-function nuovoImport() { return { numero: null, data: null, segnalibri: true, risposta: '', proposte: null, errore: '', avvisi: [], pezzi: 1, pezzo: 1, minutiPezzo: 60, tutte: false, correzioni: '', esitoCorrezioni: [] }; }
+// la lunghezza consigliata dei pezzi d'audio per AI Studio, in minuti (dalla 1.7, come Taverna 1.9). Sta qui in cima
+// perché nuovoImport, qui sotto, la usa subito all'avvio: una const dichiarata più in basso bloccherebbe l'app
+const TAGLIO_PEZZO = 70;
+// correzioni ed esitoCorrezioni: il riquadro delle correzioni corte e cosa è successo all'ultimo "Applica".
+// L'IMPORT A PEZZI (1.7, da Taverna 1.9):
+//   tagli    dove è tagliato l'audio, in ms dell'audio (null = da proporre). I pezzi sono tagli.length + 1. Finché chi
+//            importa non li sceglie (scelti) e la bozza è vuota, li ripropongo dalla serata a ogni disegno (pezziImport)
+//   scelti   true quando pezzi o tagli li ha cambiati chi importa: da lì restano i suoi
+//   fatti    le risposte già aggiunte alla bozza, in ordine: [{ j: il JSON, continua: true se il suo prompt sapeva dei pezzi prima }]
+//   copiati  { k: quanti pezzi erano già nella bozza quando ho copiato il prompt del pezzo k } (vedi aggiungiPezzo)
+function nuovoImport() { return { numero: null, data: null, segnalibri: true, risposta: '', proposte: null, errore: '', avvisi: [], pezzi: 1, pezzo: 1, minutiPezzo: TAGLIO_PEZZO, tagli: null, scelti: false, fatti: [], copiati: {}, tutte: false, correzioni: '', esitoCorrezioni: [] }; }
 let IMPORT = nuovoImport();
 
 // Scheletro della risposta che chiedo all'AI (i testi spiegano cosa mettere in ogni campo).
@@ -7077,13 +7207,69 @@ function istruzioniAI() {
 }
 
 // Minuto della registrazione di un segnalibro (in millisecondi dall'avvio della registrazione)
-function minutoSegnalibro(n, ser) {
+// Dalla 1.7 è il minuto dell'AUDIO: il tempo delle pause non conta (vedi registrazioneSerata). reg si può passare
+// già calcolata quando i segnalibri sono tanti; senza una serata aperta vale il conto di prima, dallo zero.
+function minutoSegnalibro(n, ser, reg) {
   if (n.t !== undefined && n.quando === undefined) return Number(n.t) || 0;   // segnalibri delle versioni vecchie
+  const r = reg || (ser ? registrazioneSerata(ser) : null);
+  if (r) return minutoAudio(Number(n.quando) || 0, r);
   const zero = ser ? (Number(ser.registrazione) || Number(ser.inizio) || 0) : 0;
   return Math.max(0, (Number(n.quando) || 0) - zero);
 }
 
-function promptImport() {
+// I pezzi dell'audio per l'import (1.7): [{ n, da, a, tratti }] in ms dell'audio (a = Infinity per l'ultimo).
+// Propongo i tagli della serata (tagliProposti: alle pause, circa ogni TAGLIO_PEZZO minuti) finché chi importa non ne
+// sceglie altri e la bozza è vuota: se la pagina si apre con la serata ancora in corso, dopo "Concludi" tornano giusti.
+// "tratti" (es. "1-2") c'è solo se il pezzo comincia e finisce esattamente fra due tratti: chi ha un file per tratto
+// allega quei file, senza tagliare niente.
+function pezziImport() {
+  const ser = serata();
+  const reg = ser ? registrazioneSerata(ser) : null;
+  if (!Array.isArray(IMPORT.tagli) || (!IMPORT.scelti && !IMPORT.fatti.length)) IMPORT.tagli = reg ? tagliProposti(reg) : [];
+  const tagli = IMPORT.tagli.slice().sort((x, y) => x - y);
+  IMPORT.pezzi = tagli.length + 1;
+  // i confini dei tratti in ms d'audio: 0, poi la fine di ogni tratto
+  const confini = [0];
+  if (reg) { let somma = 0; reg.tratti.forEach(t => { somma += Math.max(0, (t.a || (reg.conclusa ? reg.ultimo.quando : Date.now())) - t.da); confini.push(somma); }); }
+  const tratto = ms => confini.findIndex(c => Math.abs(c - ms) < 1000);
+  return [0].concat(tagli).map((da, i) => {
+    const a = i < tagli.length ? tagli[i] : Infinity;
+    const t1 = tratto(da), t2 = a === Infinity ? confini.length - 1 : tratto(a);
+    return { n: i + 1, da, a, tratti: reg && reg.tratti.length > 1 && t1 >= 0 && t2 > t1 ? (t2 - t1 === 1 ? String(t1 + 1) : (t1 + 1) + '-' + t2) : '' };
+  });
+}
+// Cambio il numero dei pezzi: con la serata uso i tagli proposti se tornano, se no divido l'audio in parti uguali;
+// senza serata un taglio ogni minutiPezzo minuti. Da qui i tagli sono quelli scelti da chi importa
+function cambiaPezzi(n) {
+  n = clamp(Number(n) || 1, 1, 8);
+  const ser = serata();
+  const reg = ser ? registrazioneSerata(ser) : null;
+  const proposti = reg ? tagliProposti(reg) : [];
+  if (proposti.length + 1 === n) IMPORT.tagli = proposti;
+  else if (reg && reg.audio > 0) IMPORT.tagli = Array.from({ length: n - 1 }, (_, i) => Math.round(reg.audio * (i + 1) / n / 1000) * 1000);
+  else IMPORT.tagli = Array.from({ length: n - 1 }, (_, i) => (i + 1) * (Number(IMPORT.minutiPezzo) || TAGLIO_PEZZO) * 60000);
+  IMPORT.pezzi = n;
+  IMPORT.scelti = true;
+}
+// "1:12:00, 2:20" o "72, 140" (minuti) → ms. Restituisce null se una parte non si capisce
+function leggiTagli(testo) {
+  const parti = String(testo || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+  const ms = parti.map(x => {
+    const p = x.split(':').map(Number);
+    if (p.some(isNaN)) return NaN;
+    if (p.length === 1) return p[0] * 60000;
+    if (p.length === 2) return (p[0] * 60 + p[1]) * 60000;
+    return ((p[0] * 60 + p[1]) * 60 + p[2]) * 1000;
+  });
+  return ms.some(x => isNaN(x) || x <= 0) ? null : ms.sort((x, y) => x - y);
+}
+
+// Il prompt di un pezzo (k da 1 a IMPORT.pezzi; con l'audio intero k = 1). Dal pezzo 2 in poi, se nella bozza
+// ci sono già i pezzi prima, il prompt dice all'AI cosa è successo (In breve, la fine del riassunto, le voci nuove
+// ancora senza id, le gesta e i tesori già scritti, le cose in sospeso) e cosa scrivere: solo questo pezzo, senza
+// raccontare di nuovo quelli prima; le cose in sospeso aggiornate; nell'ultimo pezzo l'In breve e il titolo di tutta
+// la serata. Così i testi non si ripetono (il problema di Taverna 1.8) e l'app li unisce senza doppioni.
+function promptImport(k) {
   // gli eroi della campagna in corso; quelli della prima campagna stanno tra le voci, con il loro segno
   const pgs = personaggi();
   // Le voci segrete del Master restano fuori: l'AI potrebbe citarle nel riassunto, che vedono tutti.
@@ -7094,14 +7280,48 @@ function promptImport() {
   const ultime = indice().sessioni.slice(-2);
   const I = indice();
   const master = cfg('master', '');
-  // segnalibri della serata (mai quelli segreti), e se l'audio è diviso in pezzi solo quelli del pezzo
+  // segnalibri della serata (mai quelli segreti né le pause), e se l'audio è diviso in pezzi solo quelli del pezzo
   const ser = serata();
-  const pezzi = clamp(Number(IMPORT.pezzi) || 1, 1, 8), pezzo = clamp(Number(IMPORT.pezzo) || 1, 1, pezzi);
-  const lungo = (Number(IMPORT.minutiPezzo) || 60) * 60000;
-  const da = (pezzo - 1) * lungo, a = pezzi > 1 ? pezzo * lungo : Infinity;
-  const seg = !IMPORT.segnalibri ? [] : segnalibriSerata().filter(n => n.tipo !== 'segreto')
-    .map(n => Object.assign({}, n, { m: minutoSegnalibro(n, ser) })).filter(n => n.m >= da && n.m < a)
-    .map(n => `- ${durata(n.m - da)} · ${(TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota).nome}${n.chi ? ' · ' + n.chi : ''}${n.testo ? ': ' + n.testo : ''}`);
+  const pezzi = pezziImport();
+  const N = pezzi.length;
+  const pz = pezzi[clamp(Number(k) || Number(IMPORT.pezzo) || 1, 1, N) - 1];
+  const reg = ser ? registrazioneSerata(ser) : null;
+  const seg = !IMPORT.segnalibri ? [] : segnalibriSerata().filter(n => n.tipo !== 'segreto' && !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio)
+    .map(n => Object.assign({}, n, { m: minutoSegnalibro(n, ser, reg) })).filter(n => n.m >= pz.da && n.m < pz.a)
+    .map(n => `- ${durata(n.m - pz.da)} · ${(TIPI_SEGNALIBRO[n.tipo] || TIPI_SEGNALIBRO.nota).nome}${n.chi ? ' · ' + n.chi : ''}${n.testo ? ': ' + n.testo : ''}`);
+  // quello che c'è già nella bozza (i pezzi prima): solo se il prompt è di quello che viene subito dopo
+  const P = N > 1 && pz.n > 1 && IMPORT.fatti.length === pz.n - 1 ? IMPORT.proposte : null;
+  const ultimo = pz.n === N;
+  // pezzoTesta va subito dopo la riga della sessione, pezzoCoda (quello che è successo e le regole) in fondo,
+  // vicino al formato della risposta: sono le cose che l'AI deve avere più fresche quando scrive
+  let pezzoTesta = '';
+  const pezzoCoda = [];
+  if (N > 1) {
+    const fino = pz.a === Infinity ? (reg ? 'alla fine' : 'alla fine della registrazione') : 'a ' + durata(pz.a);
+    pezzoTesta = `QUESTO È IL PEZZO ${pz.n} DI ${N} della serata: nell'audio completo va da ${durata(pz.da)} ${fino}.${pz.tratti ? ` Corrisponde ${pz.tratti.indexOf('-') > 0 ? 'ai tratti ' + pz.tratti : 'al tratto ' + pz.tratti} della registrazione (se hai un file per tratto, allegali in ordine: i minuti contano come se fossero uno dopo l'altro).` : ''} I minuti dei segnalibri qui sotto sono già contati dall'inizio di questo pezzo.`;
+    if (P) {
+      const s = P.sessione;
+      const nuove = P.voci.filter(x => x.azione === 'crea').map(x => `- ${x.dati.nome} (${(TIPI_VOCE[x.dati.tipo] || TIPI_VOCE.png).nome.toLowerCase()}${x.dati.ruolo ? ', ' + x.dati.ruolo : ''})`);
+      const coda = testoPiatto(s.riassunto || '').trim().split(/\n\s*\n/).pop().slice(-700);
+      // i tesori e le segnalazioni già scritti (L'Unico Anello): così l'AI non li conta due volte
+      const tesori = (P.tesori || []).filter(t => t.ok).map(t => `- ${t.nome}${t.quantita > 1 ? ' (×' + t.quantita + ')' : ''}${t.chi ? ', lo porta ' + (nomeDi(risolvi(t.chi)) || t.chi) : ''}`);
+      const segnalate = (P.segnalazioni || []).filter(x => x.ok).map(x => `- ${x.tipo}${x.chi ? ' di ' + (nomeDi(risolvi(x.chi)) || x.chi) : ''}: ${x.testo}`);
+      pezzoCoda.push('', ...[`COSA È SUCCESSO NEI PEZZI PRIMA (l'hai già raccontato: non ripeterlo, continua da qui):`,
+        s.inBreve ? 'In breve: ' + testoPiatto(s.inBreve).replace(/\s+/g, ' ').trim() : '',
+        coda ? 'Come finisce il pezzo prima: ' + coda.replace(/\s+/g, ' ') : '',
+        nuove.length ? 'Voci nuove di stasera, ancora senza id (se compaiono usa lo stesso nome esatto e lascia l\'id vuoto):\n' + nuove.join('\n') : '',
+        P.gesta.filter(g => g.ok).length ? 'Gesta già scritte (non ripeterle):\n' + P.gesta.filter(g => g.ok).map(g => '- ' + testoPiatto(g.t)).join('\n') : '',
+        tesori.length ? 'Tesori già trovati (non ripeterli):\n' + tesori.join('\n') : '',
+        segnalate.length ? 'Cicatrici, pazzie e difetti già segnalati (non ripeterli):\n' + segnalate.join('\n') : '',
+        'Cose in sospeso alla fine del pezzo prima:\n' + (s.sospesi.length ? s.sospesi.map(x => '- ' + testoPiatto(x)).join('\n') : '- nessuna')].filter(Boolean));
+    }
+    pezzoCoda.push('', `REGOLE PER QUESTO PEZZO (valgono più delle istruzioni generali):`,
+      `- "riassunto", "eventi", "gesta", "citazioni", la "storia" delle voci, la "nota" delle missioni, "rapporti", "tesori", "segnalazioni" e "dicerie": solo quello che succede in QUESTO pezzo.${pz.n > 1 ? ' Il riassunto comincia da dove finisce il pezzo prima, senza riassumerlo.' : ''}`,
+      `- "in_sospeso": l'elenco COMPLETO alla fine di questo pezzo${pz.n > 1 ? ': tieni le cose in sospeso qui sopra ancora aperte, togli quelle risolte, aggiungi le nuove' : ''}.`,
+      ultimo ? `- "in_breve": 3-5 frasi su TUTTA la serata, pezzi prima compresi. "titolo": il titolo di tutta la serata.` : `- "in_breve": 1-2 frasi su questo pezzo. "titolo": un titolo per questo pezzo.`,
+      `- "tesoro" (nella sessione): solo quello che la compagnia trova in questo pezzo; stringa vuota se niente (non scrivere "nessun tesoro").`,
+      `- "citazioni": al massimo 2. "giorni_passati": solo i giorni passati in questo pezzo. "luogo_finale": dove si trova la compagnia alla fine di questo pezzo.`);
+  }
   const sch = JSON.parse(JSON.stringify(SCHELETRO));
   sch.sessione.numero = IMPORT.numero;
   sch.sessione.data = IMPORT.data;
@@ -7116,7 +7336,7 @@ function promptImport() {
     fisse ? 'Segui le istruzioni di sistema e lo schema già impostati.' : istruzioniAI(),
     '',
     `SESSIONE ${IMPORT.numero}, giocata il ${IMPORT.data}. Campagna "${cfg('campagna', 'la nostra campagna')}"${master ? ', Master: ' + master : ''}. Ti allego la registrazione audio (o la trascrizione).`,
-    pezzi > 1 ? `Il file allegato è il PEZZO ${pezzo} DI ${pezzi} della serata: va dal minuto ${Math.round(da / 60000)} al minuto ${Math.round(Math.min(a, 24 * 3600000) / 60000)}. Racconta solo questo pezzo (gli altri li fanno altre chat); i minuti dei segnalibri qui sotto sono già contati dall'inizio del pezzo.${pezzo > 1 ? ' Nel riassunto non ripetere quello che è successo prima.' : ''}` : '',
+    pezzoTesta,
     '',
     'GLI EROI DELLA COMPAGNIA (usa questi id in "presenti", "rapporti", "tesori" e "segnalazioni"):',
     pgs.length ? pgs.map(p => `- id "${p.id}" | ${p.nome}${p.giocatore ? ' (giocato da ' + p.giocatore + ')' : ''}${descrizioneEroe(p) ? ' | ' + descrizioneEroe(p) : ''}`).join('\n')
@@ -7130,6 +7350,7 @@ function promptImport() {
     missioni.length ? missioni.map(m => `- id "${m.id}" | ${m.titolo}${m.committente ? ' | affidata da ' + nomeDi(m.committente) : ''}`).join('\n') : '- nessuna',
     ultime.length ? '\nLE ULTIME SESSIONI, PER CONTESTO:\n' + ultime.map(s => `- Sessione ${s.numero}, "${s.titolo}": ${testoPiatto(s.inBreve || s.riassunto).replace(/\s+/g, ' ').slice(0, 600)}`).join('\n') : '',
     seg.length ? '\nSEGNALIBRI PRESI AL TAVOLO (minuto della registrazione · tipo · chi: nota):\n' + seg.join('\n') : '',
+    ...pezzoCoda,
     '',
     fisse ? 'Rispondi con il JSON dello schema.' : 'FORMATO DELLA RISPOSTA (stessi nomi dei campi; gli elenchi possono avere più elementi o essere vuoti):\n' + JSON.stringify(sch, null, 2)
   ].filter((r, i, t) => r !== '' || t[i - 1] !== '').join('\n');
@@ -7158,45 +7379,109 @@ function leggiRisposte(testo) {
     // errori tipici: virgola prima di una parentesi chiusa
     try { return JSON.parse(b.replace(/,\s*([}\]])/g, '$1')); }
     catch (e2) {
-      if (!/\}\s*$/.test(b)) throw new Error(`${quale} è tagliata a metà: l'AI si è fermata prima della fine. Chiedile di ripetere il JSON, oppure dividi l'audio in pezzi da un'ora (vedi "Audio diviso in pezzi").`);
+      if (!/\}\s*$/.test(b)) throw new Error(`${quale} è tagliata a metà: l'AI si è fermata prima della fine. Chiedile di ripetere il JSON, oppure dividi l'audio in pezzi da circa ${TAGLIO_PEZZO} minuti (vedi "Audio diviso in pezzi").`);
       throw new Error(`${quale} non è un JSON valido (${e2.message}). Chiedi all'AI di ripetere solo il JSON.`);
     }
   });
 }
 function leggiJSON(testo) { return leggiRisposte(testo)[0]; }
 
-// Più risposte (una per pezzo di audio) diventano una sola: testi uno dopo l'altro, elenchi in fila,
-// voci e missioni con lo stesso id o nome unite (la storia si somma, lo stato vale quello dell'ultimo pezzo)
-function unisciRisposte(lista) {
-  if (lista.length === 1) return lista[0];
-  const fuori = { sessione: {}, eventi: [], voci: [], missioni: [], rapporti: [], tesori: [], segnalazioni: [], dicerie: [], gesta: [], fine: lista.every(j => j && j.fine === true) };
-  const unisciTesto = (a, b, sep) => [a, b].filter(x => x && String(x).trim()).join(sep);
-  lista.forEach((j, i) => {
-    const s = j.sessione || {}, f = fuori.sessione;
-    if (i === 0) Object.assign(f, s);
-    else {
-      f.riassunto = unisciTesto(f.riassunto, s.riassunto, '\n\n');
-      f.in_breve = unisciTesto(f.in_breve, s.in_breve, ' ');
-      f.tesoro = unisciTesto(f.tesoro, s.tesoro, '; ');
-      if (s.luogo_finale) f.luogo_finale = s.luogo_finale;
-      f.giorni_passati = (Number(f.giorni_passati) || 0) + (Number(s.giorni_passati) || 0);
-      ['presenti', 'in_sospeso', 'citazioni'].forEach(k => { f[k] = (Array.isArray(f[k]) ? f[k] : []).concat(Array.isArray(s[k]) ? s[k] : []); });
-      f.presenti = f.presenti.filter((x, k) => f.presenti.indexOf(x) === k);
-    }
-    ['eventi', 'rapporti', 'tesori', 'segnalazioni', 'dicerie', 'gesta'].forEach(k => { if (Array.isArray(j[k])) fuori[k] = fuori[k].concat(j[k]); });
-    // voci e missioni: la stessa entità in due pezzi diventa una proposta sola
-    [['voci', 'nome'], ['missioni', 'titolo']].forEach(([k, campo]) => (Array.isArray(j[k]) ? j[k] : []).forEach(x => {
-      if (!x || !x[campo]) return;
-      const gia = fuori[k].find(y => (x.id && y.id === x.id) || norm(y[campo]) === norm(x[campo]));
-      if (!gia) { fuori[k].push(Object.assign({}, x)); return; }
-      ['storia', 'nota'].forEach(c => { if (x[c]) gia[c] = unisciTesto(gia[c], x[c], ' '); });
-      ['ruolo', 'descrizione', 'luogo', 'icona', 'committente', 'ricompensa'].forEach(c => { if (!gia[c] && x[c]) gia[c] = x[c]; });
-      ['stato', 'atteggiamento'].forEach(c => { if (x[c] !== undefined && x[c] !== '') gia[c] = x[c]; });
-      if (x.fiducia === 'bassa') gia.fiducia = 'bassa';
-      gia.alias = (gia.alias || []).concat(x.alias || []).filter((n, q, t) => t.indexOf(n) === q);
-    }));
+// L'IMPORT A PEZZI (1.7, da Taverna 1.9): ogni risposta è un pezzo della serata e si aggiunge alla bozza
+// (IMPORT.proposte), la stessa revisione che si corregge a mano: aggiungere un pezzo non butta le correzioni già fatte.
+// Fino alla 1.6 le risposte si incollavano tutte insieme e i testi si mettevano in fila (unisciRisposte): ogni pezzo
+// scriveva In breve, In sospeso e tesoro come se fosse tutta la serata, e usciva testo ripetuto e superato.
+// Ora il prompt del pezzo k (promptImport) racconta all'AI i pezzi prima e le chiede l'elenco aggiornato: un pezzo
+// "continua" (il suo prompt è stato copiato subito dopo aver aggiunto il pezzo prima) porta lo stato giusto e lo
+// sostituisce. Un pezzo che non sa dei pezzi prima (incollato insieme agli altri, o fatto in parallelo) si unisce
+// togliendo le frasi uguali, e quello che ne viene fuori va guardato: lo dico in "Da controllare".
+function aggiungiPezzo(j, continua) {
+  const k = IMPORT.fatti.length + 1;
+  const N = Math.max(Number(IMPORT.pezzi) || 1, k);
+  if (continua === undefined) continua = k > 1 && IMPORT.copiati[k] === k - 1;
+  const Q = preparaRevisione(j);
+  IMPORT.fatti.push({ j, continua: !!continua });
+  if (!IMPORT.proposte) { IMPORT.proposte = Q; return; }
+  const P = IMPORT.proposte;
+  const ultimo = k >= N;
+  const ps = P.sessione, qs = Q.sessione;
+  const vuoto = x => !x || !String(x).trim();
+  // testi del racconto: in fila, un pezzo dopo l'altro
+  ps.riassunto = [ps.riassunto, qs.riassunto].filter(x => !vuoto(x)).join('\n\n');
+  // titolo e In breve: l'ultimo pezzo "continua" li scrive per tutta la serata
+  if (ultimo && continua) { if (!vuoto(qs.titolo)) ps.titolo = qs.titolo; if (!vuoto(qs.inBreve)) ps.inBreve = qs.inBreve; }
+  else if (!vuoto(qs.inBreve)) {
+    ps.inBreve = [ps.inBreve, qs.inBreve].filter(x => !vuoto(x)).join(' ');
+    const nota = "L'In breve viene da più pezzi messi in fila: accorcialo a 3-5 frasi.";
+    if (ultimo && !P.daControllare.includes(nota)) P.daControllare.push(nota);
+  }
+  // cose in sospeso: il pezzo "continua" porta l'elenco aggiornato; se no le unisco senza le frasi uguali
+  if (continua) ps.sospesi = qs.sospesi.slice();
+  else {
+    qs.sospesi.forEach(x => { if (!ps.sospesi.some(y => stessaFrase(x, y))) ps.sospesi.push(x); });
+    if (qs.sospesi.length) P.daControllare.push(`Le cose in sospeso del pezzo ${k} sono unite a quelle dei pezzi prima: togli quelle risolte.`);
+  }
+  // il tesoro della sessione (una riga di testo): solo quello che c'è davvero, via le frasi "nessun tesoro"
+  // che l'AI scrive lo stesso
+  ps.bottino = [ps.bottino, qs.bottino].filter(x => !vuoto(x) && !/^\s*(nessun|niente|nulla)\b/i.test(x)).join('; ');
+  ps.giorni = (Number(ps.giorni) || 0) + (Number(qs.giorni) || 0);
+  if (!ps.notaGiorni && qs.notaGiorni) ps.notaGiorni = qs.notaGiorni;
+  if (qs.luogo) ps.luogo = qs.luogo;
+  qs.presenti.forEach(x => { if (!ps.presenti.includes(x)) ps.presenti.push(x); });
+  ps.citazioni = ps.citazioni.concat(qs.citazioni);
+  P.daControllare = P.daControllare.concat(Q.daControllare);
+  // fatti in fila; gesta e dicerie senza le frasi già scritte
+  P.eventi = P.eventi.concat(Q.eventi);
+  Q.gesta.forEach(g => { if (!P.gesta.some(x => stessaFrase(x.t, g.t))) P.gesta.push(g); });
+  Q.dicerie.forEach(d => { if (!P.dicerie.some(x => stessaFrase(x.testo, d.testo))) P.dicerie.push(d); });
+  // chi: un eroe o un PNG scritto per id o per nome; vuoto resta vuoto (un tesoro della compagnia)
+  const chiave = x => x ? norm(risolvi(x) || x) : '';
+  // tesori (L'Unico Anello): lo stesso tesoro (stesso nome, stesso eroe che lo porta) trovato in due pezzi diventa una
+  // riga sola, con quantità e punti tesoro sommati. Potrebbe essere lo stesso oggetto raccontato due volte: lo dico
+  Q.tesori.forEach(t => {
+    const gia = P.tesori.find(x => norm(x.nome) === norm(t.nome) && chiave(x.chi) === chiave(t.chi));
+    if (!gia) { P.tesori.push(t); return; }
+    gia.quantita = (Number(gia.quantita) || 1) + (Number(t.quantita) || 1);
+    gia.tesoro = (Number(gia.tesoro) || 0) + (Number(t.tesoro) || 0);
+    gia.famoso = gia.famoso || t.famoso;
+    gia.magico = gia.magico || t.magico;
+    if (!gia.motivo && t.motivo) gia.motivo = t.motivo;
+    P.daControllare.push(`«${gia.nome}» compare in più pezzi: ho sommato le quantità (${gia.quantita}). Se è lo stesso oggetto contato due volte, correggi.`);
   });
-  return fuori;
+  // cicatrici, pazzie e difetti: la stessa cosa detta allo stesso eroe in due pezzi resta una
+  Q.segnalazioni.forEach(x => { if (!P.segnalazioni.some(y => y.tipo === x.tipo && chiave(y.chi) === chiave(x.chi) && stessaFrase(y.testo, x.testo))) P.segnalazioni.push(x); });
+  // rapporti: una riga per eroe e PNG, con le variazioni sommate (al massimo ±2 per sessione) e le note insieme
+  Q.rapporti.forEach(r => {
+    const gia = P.rapporti.find(x => chiave(x.pg) === chiave(r.pg) && chiave(x.png) === chiave(r.png));
+    if (!gia) { P.rapporti.push(r); return; }
+    gia.delta = clamp(gia.delta + r.delta, -2, 2);
+    if (r.nota && !stessaFrase(gia.nota, r.nota)) gia.nota = [gia.nota, r.nota].filter(Boolean).join('; ');
+  });
+  // voci e missioni: la stessa entità (stessa voce del wiki, stesso nome o un alias in comune) diventa una proposta sola.
+  // L'azione scelta resta quella della bozza, tranne quando il pezzo nuovo ha riconosciuto una voce del wiki che la
+  // bozza voleva creare da capo
+  const nomi = x => [x.dati.nome || x.dati.titolo].concat(x.dati.alias || []).map(norm).filter(Boolean);
+  [['voci', 'storia'], ['missioni', 'nota']].forEach(([gruppo, frase]) => Q[gruppo].forEach(q => {
+    const gia = P[gruppo].find(p => (p.bersaglio && p.bersaglio === q.bersaglio) || nomi(p).some(n => nomi(q).includes(n)));
+    if (!gia) { P[gruppo].push(q); return; }
+    const d = gia.dati, x = q.dati;
+    if (!vuoto(x[frase]) && !stessaFrase(d[frase], x[frase])) d[frase] = [d[frase], x[frase]].filter(t => !vuoto(t)).join(' ');
+    ['ruolo', 'descrizione', 'luogo', 'icona', 'committente', 'ricompensa'].forEach(c => { if (vuoto(d[c]) && !vuoto(x[c])) d[c] = x[c]; });
+    ['stato', 'atteggiamento'].forEach(c => { if (x[c] !== undefined && x[c] !== '' && x[c] !== null) d[c] = x[c]; });
+    if (x.fiducia === 'bassa') d.fiducia = 'bassa';
+    if (gruppo === 'voci') d.alias = (d.alias || []).concat(x.alias || [], norm(x.nome) !== norm(d.nome) ? [x.nome] : []).filter((n, i, t) => n && t.findIndex(m => norm(m) === norm(n)) === i && norm(n) !== norm(d.nome));
+    if (gia.azione === 'crea' && q.azione === 'aggiorna' && q.bersaglio) { gia.azione = 'aggiorna'; gia.bersaglio = q.bersaglio; gia.simili = q.simili; }
+    if (!gia.dubbio && q.dubbio) gia.dubbio = q.dubbio;
+  }));
+}
+// Due frasi dicono la stessa cosa? Confronto le parole di almeno quattro lettere (le prime cinque, così "pozione"
+// e "pozioni" valgono uguale): se quasi tutte quelle della frase più corta ci sono anche nell'altra, è la stessa
+// ("Cercare la porta chiusa con la luce fioca" e "Cercare la porta chiusa da cui veniva la luce fioca")
+function stessaFrase(a, b) {
+  const parole = t => [...new Set(norm(testoPiatto(String(t || ''))).split(/\s+/).filter(w => w.length >= 4).map(w => w.slice(0, 5)))];
+  const x = parole(a), y = parole(b);
+  if (!x.length || !y.length) return norm(a) === norm(b);
+  const comuni = x.filter(w => y.includes(w)).length;
+  return Math.min(x.length, y.length) >= 3 ? comuni / Math.min(x.length, y.length) >= .75 : comuni === Math.max(x.length, y.length);
 }
 
 function numeroAtteggiamento(x) {
@@ -7351,10 +7636,44 @@ function vistaImporta() {
   if (IMPORT.numero == null) IMPORT.numero = prossimoNumero();
   // la data è quella di inizio serata: si importa spesso il giorno dopo, o dopo mezzanotte
   if (!IMPORT.data) IMPORT.data = ser && ser.data ? ser.data : oggiISO();
-  const nSeg = segnalibriSerata().filter(n => n.tipo !== 'segreto').length;
+  const nSeg = segnalibriSerata().filter(n => n.tipo !== 'segreto' && !(TIPI_SEGNALIBRO[n.tipo] || {}).cambio).length;
   const fisse = istruzioniSalvate() >= VERSIONE_SCHEMA_AI;
   const vecchie = !fisse && istruzioniSalvate() > 0;
-  const pezzi = clamp(Number(IMPORT.pezzi) || 1, 1, 8);
+  // l'audio a pezzi (1.7): i pezzi con i loro tagli, quanti sono già nella bozza e qual è il prossimo da aggiungere
+  const pezzi = pezziImport();
+  const N = pezzi.length;
+  const fatti = IMPORT.fatti.length;
+  const reg = ser ? registrazioneSerata(ser) : null;
+  const intervallo = pz => `${durata(pz.da)} → ${pz.a === Infinity ? 'fine' : durata(pz.a)}${pz.tratti ? ` <span class="fioco">(${pz.tratti.indexOf('-') > 0 ? 'tratti ' : 'tratto '}${pz.tratti})</span>` : ''}`;
+  // il riquadro dove si incolla la risposta: con l'audio intero è il passo 2 di sempre, a pezzi sta nel pezzo da aggiungere
+  const riquadro = n => `<textarea data-a="imp-risposta" placeholder="${n ? 'Incolla qui il JSON del pezzo ' + n + ' restituito da AI Studio.' : "Incolla qui il JSON restituito da AI Studio."}" spellcheck="false" style="font-size:14px;min-height:${n ? 110 : 140}px">${esc(IMPORT.risposta)}</textarea>
+      <div class="azioni"><button class="btn" data-a="imp-incolla">${ico('importa')}${IMPORT.risposta ? 'Aggiungi dagli appunti' : 'Incolla dagli appunti'}</button>
+        <label class="btn">${ico('importa')}Apri un file<input type="file" data-a="imp-file" accept=".json,.txt,application/json,text/plain" hidden></label>
+        <button class="btn btn--primario" data-a="imp-leggi">${n ? ico('piu') + 'Aggiungi il pezzo ' + n : 'Leggi la risposta'}</button></div>
+      ${IMPORT.errore ? `<p class="errore" id="errore-import">${esc(IMPORT.errore)}</p>` : ''}`;
+  let passo2;
+  if (N === 1) {
+    passo2 = `<li><h2>Incolla la risposta</h2>${riquadro(0)}
+      <p class="fioco piccolo" style="margin-top:0">"Apri un file" serve per una risposta salvata in un file (per esempio le sessioni giocate prima dell'app, preparate a mano).</p></li>`;
+  } else {
+    // un pezzo alla volta: quelli fatti (l'ultimo si può togliere), il prossimo con prompt e riquadro, gli altri dopo
+    passo2 = `<li><h2>I pezzi, uno alla volta</h2>
+      <p class="fioco piccolo" style="margin-top:0">Una chat di AI Studio per pezzo. Copia il prompt di un pezzo dopo aver aggiunto quello prima: così sa cosa è già successo e non lo racconta di nuovo.</p>
+      <ol class="pezzi-import">${pezzi.map(pz => {
+        if (pz.n <= fatti) {
+          const f = IMPORT.fatti[pz.n - 1];
+          const tit = f && f.j && f.j.sessione && f.j.sessione.titolo ? f.j.sessione.titolo : '';
+          return `<li class="pz-fatto"><div class="pz-testa">${ico('check')}<strong>Pezzo ${pz.n}</strong><span class="fioco piccolo">${intervallo(pz)}</span></div>
+            <p class="fioco piccolo">${tit ? '«' + esc(tit) + '», ' : ''}nella bozza${pz.n > 1 && f && !f.continua ? ' (il suo prompt non sapeva dei pezzi prima: guarda In breve e cose in sospeso)' : ''}.${pz.n === fatti ? ` <button class="btn btn--testo btn--in-riga" data-a="imp-togli">Togli questo pezzo</button>` : ''}</p></li>`;
+        }
+        if (pz.n === fatti + 1) return `<li class="pz-prossimo"><div class="pz-testa"><span class="pz-num">${pz.n}</span><strong>Pezzo ${pz.n} di ${N}</strong><span class="fioco piccolo">${intervallo(pz)}</span></div>
+            <div class="azioni"><button class="btn btn--primario" data-a="imp-copia" data-pezzo="${pz.n}">${ico('copia')}Copia il prompt del pezzo ${pz.n}</button>
+            <a class="btn" href="https://aistudio.google.com/" target="_blank" rel="noopener">${ico('esterno')}Apri AI Studio</a></div>
+            ${riquadro(pz.n)}</li>`;
+        return `<li class="pz-dopo"><div class="pz-testa"><span class="pz-num">${pz.n}</span><strong>Pezzo ${pz.n}</strong><span class="fioco piccolo">${intervallo(pz)}</span></div>
+            <p class="fioco piccolo">Dopo il pezzo ${pz.n - 1}. <button class="btn btn--testo btn--in-riga" data-a="imp-copia" data-pezzo="${pz.n}">Copia il prompt adesso</button> (non saprà dei pezzi prima)</p></li>`;
+      }).join('')}</ol></li>`;
+  }
   return `<h1 class="t1">Importa una sessione</h1>
   <div class="lettura fioco" style="margin-top:10px"><p>Dalla registrazione al diario in tre passaggi. Il lavoro pesante lo fa Google AI Studio: tu controlli e salvi.</p></div>
   ${vecchie ? `<div class="avviso-import"><strong>Schema e istruzioni sono cambiati</strong>. Ricopiali in AI Studio dal riquadro qui sotto, poi riaccendi "già in AI Studio". Fino ad allora il prompt contiene di nuovo tutte le regole.</div>` : ''}
@@ -7370,24 +7689,18 @@ function vistaImporta() {
   </details>
   <ol class="passi" style="margin-top:28px">
     <li><h2>Prepara il prompt</h2>
+      ${ser && !ser.fine ? `<div class="avviso-import"><p>${ico('info')}La serata è ancora aperta: il cronometro conta ancora e i tagli dell'audio cambiano. Concludila prima di preparare i prompt.</p><div class="azioni azioni--strette"><button class="btn btn--piccolo" data-a="tac-termina">Concludi la serata</button></div></div>` : ''}
       <div class="riga-campi"><label class="campo"><span>Sessione numero</span><input type="number" data-a="imp-numero" value="${esc(IMPORT.numero)}" min="1" inputmode="numeric"></label>
       <label class="campo"><span>Giocata il</span><input type="date" data-a="imp-data" value="${esc(IMPORT.data)}"></label></div>
       ${nSeg ? `<label class="interruttore" style="margin-bottom:8px"><span>Includi i ${nSeg} segnalibri della serata</span><input type="checkbox" data-a="imp-seg" ${IMPORT.segnalibri ? 'checked' : ''}></label>` : ''}
-      <div class="riga-campi"><label class="campo"><span>Audio diviso in pezzi</span><select data-a="imp-pezzi">${[1, 2, 3, 4].map(n => `<option value="${n}" ${pezzi === n ? 'selected' : ''}>${n === 1 ? 'No, un file solo' : n + ' pezzi'}</option>`).join('')}</select></label>
-      ${pezzi > 1 ? `<label class="campo"><span>Prompt per il pezzo</span><select data-a="imp-pezzo">${Array.from({ length: pezzi }, (_, i) => `<option value="${i + 1}" ${Number(IMPORT.pezzo) === i + 1 ? 'selected' : ''}>${i + 1} di ${pezzi}</option>`).join('')}</select></label>` : ''}</div>
-      ${pezzi > 1 ? `<p class="fioco piccolo" style="margin-top:0">Pezzi da ${esc(IMPORT.minutiPezzo)} minuti: una chat di AI Studio per pezzo, ognuna con il suo prompt. Le risposte le incolli tutte nel riquadro qui sotto, una dopo l'altra.</p>` : ''}
-      <div class="azioni"><button class="btn btn--primario" data-a="imp-copia">${ico('copia')}Copia il prompt${pezzi > 1 ? ' del pezzo ' + esc(IMPORT.pezzo) : ''}</button>
-      <a class="btn" href="https://aistudio.google.com/" target="_blank" rel="noopener">${ico('esterno')}Apri AI Studio</a></div>
+      <div class="riga-campi"><label class="campo"><span>Audio diviso in pezzi</span><select data-a="imp-pezzi"${fatti && N > 1 ? ' disabled' : ''}>${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${N === n ? 'selected' : ''}>${n === 1 ? 'No, un file solo' : n + ' pezzi'}</option>`).join('')}</select></label>
+      ${N > 1 ? `<label class="campo"><span>Tagli dell'audio</span><input type="text" data-a="imp-tagli" value="${esc(IMPORT.tagli.map(durata).join(', '))}" autocomplete="off"${fatti ? ' disabled' : ''}></label>` : ''}</div>
+      ${N > 1 ? `<p class="fioco piccolo" style="margin-top:0">${reg && reg.tratti.length > 1 ? `Proposti dalla serata: alle pause, circa ogni ${TAGLIO_PEZZO} minuti.` : `Circa ogni ${TAGLIO_PEZZO} minuti.`} Se hai tagliato altrove scrivi dove (ore:minuti:secondi, separati da virgole).${fatti ? ' Per cambiarli ricomincia la bozza.' : ''}</p>` : ''}
+      ${N === 1 ? `<div class="azioni"><button class="btn btn--primario" data-a="imp-copia" data-pezzo="1">${ico('copia')}Copia il prompt</button>
+      <a class="btn" href="https://aistudio.google.com/" target="_blank" rel="noopener">${ico('esterno')}Apri AI Studio</a></div>` : ''}
       <p class="fioco piccolo" style="margin-top:12px">In AI Studio apri una nuova chat (o una copia della tua chat modello), aggiungi il file audio dal Drive, incolla il prompt e invia. Il prompt contiene già personaggi, luoghi e missioni che conosciamo, così l'AI non crea doppioni.</p>
     </li>
-    <li><h2>Incolla la risposta</h2>
-      <textarea data-a="imp-risposta" placeholder="Incolla qui il JSON restituito da AI Studio. Con l'audio diviso in pezzi, incolla le risposte una sotto l'altra." spellcheck="false" style="font-size:14px;min-height:140px">${esc(IMPORT.risposta)}</textarea>
-      <div class="azioni"><button class="btn" data-a="imp-incolla">${ico('importa')}${IMPORT.risposta ? 'Aggiungi dagli appunti' : 'Incolla dagli appunti'}</button>
-        <label class="btn">${ico('importa')}Apri un file<input type="file" data-a="imp-file" accept=".json,.txt,application/json,text/plain" hidden></label>
-        <button class="btn btn--primario" data-a="imp-leggi">Leggi la risposta</button></div>
-      <p class="fioco piccolo" style="margin-top:0">"Apri un file" serve per una risposta salvata in un file (per esempio le sessioni giocate prima dell'app, preparate a mano).</p>
-      ${IMPORT.errore ? `<p class="errore" id="errore-import">${esc(IMPORT.errore)}</p>` : ''}
-    </li>
+    ${passo2}
     <li id="passo-revisione"><h2>Controlla e salva</h2>
       ${IMPORT.proposte ? revisioneHTML() : '<p class="fioco">Qui compariranno le proposte da confermare: prima quelle da controllare, poi (chiuse) quelle sicure.</p>'}
     </li>
@@ -7532,30 +7845,47 @@ function revisioneHTML() {
   }
   h += `<h3 class="t3" style="margin:24px 0 10px">${ico('gesta', 'i-gesta')} Gesta della compagnia <span class="fioco piccolo">${P.gesta.length}</span></h3>${righeRev('gesta', 'la gesta')}
     <button class="btn btn--testo btn--piccolo" data-a="rev-aggiungi" data-gruppo="gesta">${ico('piu')}Aggiungi una gesta</button>`;
-  h += `<div class="piede-fisso"><button class="btn" data-a="imp-annulla">Ricomincia</button>${giaQui ? `<a class="btn btn--primario" href="#/sessione/${encodeURIComponent(s.esistente)}">${ico('diario')}Apri la sessione ${esc(s.numero)}</a>` : `<button class="btn btn--primario" data-a="imp-salva">${ico('check')}Salva nel diario</button>`}</div>`;
+  h += `<div class="piede-fisso"><button class="btn" data-a="imp-annulla">Ricomincia</button>${giaQui ? `<a class="btn btn--primario" href="#/sessione/${encodeURIComponent(s.esistente)}">${ico('diario')}Apri la sessione ${esc(s.numero)}</a>` : `<button class="btn btn--primario" data-a="imp-salva">${ico('check')}${(Number(IMPORT.pezzi) || 1) > 1 ? "Concludi l'import" : 'Salva nel diario'}</button>`}</div>`;
   return h;
 }
 
+// "Leggi la risposta" (audio intero) rilegge da capo tutto il riquadro, come prima: più risposte incollate insieme
+// diventano pezzi uno dopo l'altro. "Aggiungi il pezzo k" (audio a pezzi) aggiunge alla bozza quello che c'è nel
+// riquadro e lo svuota per il pezzo dopo; la revisione resta com'è, con le correzioni già fatte.
 function leggiRisposta() {
+  const aPezzi = (Number(IMPORT.pezzi) || 1) > 1;
   IMPORT.errore = '';
-  IMPORT.avvisi = [];
   IMPORT.tutte = false;
   try {
     const lista = leggiRisposte(IMPORT.risposta);
+    const primo = aPezzi ? IMPORT.fatti.length + 1 : 1;
+    if (!aPezzi) { IMPORT.proposte = null; IMPORT.fatti = []; IMPORT.avvisi = []; IMPORT.correzioni = ''; IMPORT.esitoCorrezioni = []; }
     // "fine": true chiude ogni risposta completa: se manca, l'AI potrebbe essersi fermata prima
-    const senzaFine = lista.map((j, i) => j && j.fine === true ? 0 : i + 1).filter(Boolean);
-    if (senzaFine.length) IMPORT.avvisi.push((lista.length > 1 ? 'Nelle risposte ' + senzaFine.join(', ') : 'Nella risposta') + ' manca "fine": true. Se il riassunto si interrompe a metà, chiedi all\'AI di ripetere il JSON intero.');
-    if (lista.length > 1) IMPORT.avvisi.push('Ho unito ' + lista.length + ' risposte, una per pezzo di audio.');
-    IMPORT.proposte = preparaRevisione(unisciRisposte(lista));
-    IMPORT.correzioni = ''; IMPORT.esitoCorrezioni = [];
+    const senzaFine = lista.map((j, i) => j && j.fine === true ? 0 : primo + i).filter(Boolean);
+    if (senzaFine.length) IMPORT.avvisi.push((lista.length > 1 || aPezzi ? (senzaFine.length > 1 ? 'Nei pezzi ' : 'Nel pezzo ') + senzaFine.join(', ') : 'Nella risposta') + ' manca "fine": true. Se il riassunto si interrompe a metà, chiedi all\'AI di ripetere il JSON intero.');
+    // più risposte nel riquadro: pezzi uno dopo l'altro; dal secondo in poi non sapevano dei pezzi prima
+    lista.forEach((j, i) => aggiungiPezzo(j, i === 0 ? undefined : false));
+    if (aPezzi) {
+      IMPORT.avvisi.push(lista.length > 1 ? `Aggiunti i pezzi da ${primo} a ${primo + lista.length - 1}.` : `Aggiunto il pezzo ${primo}${IMPORT.fatti[primo - 1].continua ? ', che continua i pezzi prima' : ''}.`);
+      IMPORT.risposta = '';
+      try { localStorage.removeItem(MEM + 'bozzaImport'); } catch (e) { /* niente */ }
+    } else if (lista.length > 1) IMPORT.avvisi.push('Ho unito ' + lista.length + ' risposte, una per pezzo di audio.');
     salvaBozzaRevisione();
   } catch (e) {
     IMPORT.errore = e.message;
-    IMPORT.proposte = null;
+    if (!aPezzi) IMPORT.proposte = null;
   }
   render();
   const dest = document.getElementById(IMPORT.errore ? 'errore-import' : 'passo-revisione');
   if (dest) dest.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// Togli l'ultimo pezzo aggiunto (una risposta sbagliata): rifaccio la bozza dagli altri pezzi. Le correzioni
+// fatte a mano nella revisione si perdono (lo chiede prima il tasto, in 9-avvio.js)
+function togliUltimoPezzo() {
+  const fatti = IMPORT.fatti.slice(0, -1);
+  IMPORT.proposte = null; IMPORT.fatti = []; IMPORT.avvisi = []; IMPORT.correzioni = ''; IMPORT.esitoCorrezioni = [];
+  fatti.forEach(f => aggiungiPezzo(f.j, f.continua));
+  salvaBozzaRevisione();
 }
 
 function applicaImport() {
@@ -7695,12 +8025,16 @@ function applicaImport() {
   }
   // 7. i segnalibri della serata finiscono nella sessione; quelli segreti del Master restano a parte,
   //    legati alla sessione, e li vede solo lui. La serata si chiude per tutti.
+  //    Le pause e le riprese (1.7) servono solo alla serata: non vanno nella sessione, ma spariscono con lei
+  //    (e tornano se l'import si annulla, come i segnalibri). Il minuto dei segnalibri è quello dell'audio intero.
   const ser = serata();
   const tutti = segnalibriSerata();
-  const segn = IMPORT.segnalibri ? tutti.filter(n => n.tipo !== 'segreto').map(n => ({ t: minutoSegnalibro(n, ser), tipo: n.tipo || 'nota', testo: n.testo || '', chi: n.chi || '' })) : [];
+  const reg = ser ? registrazioneSerata(ser) : null;
+  const cambio = n => !!(TIPI_SEGNALIBRO[n.tipo] || {}).cambio;
+  const segn = IMPORT.segnalibri ? tutti.filter(n => n.tipo !== 'segreto' && !cambio(n)).map(n => ({ t: minutoSegnalibro(n, ser, reg), tipo: n.tipo || 'nota', testo: n.testo || '', chi: n.chi || '' })) : [];
   tutti.forEach(n => {
     if (n.tipo === 'segreto') { modifica('config', n.id, { valore: Object.assign({}, DB.config[n.id].valore, { sessione: sid }) }); return; }
-    if (!IMPORT.segnalibri) return;
+    if (!IMPORT.segnalibri && !cambio(n)) return;
     elimina('config', n.id);
     annulla.ripristina.push({ tab: 'config', id: n.id });
   });
@@ -7795,17 +8129,22 @@ function salvaBozzaRevisione() {
   clearTimeout(TIMER_BOZZA);
   TIMER_BOZZA = setTimeout(() => {
     try {
-      if (IMPORT.proposte) localStorage.setItem(MEM + 'bozzaRevisione', JSON.stringify({ firma: firmaTesto(IMPORT.risposta), numero: IMPORT.numero, data: IMPORT.data, proposte: IMPORT.proposte, correzioni: IMPORT.correzioni || '', esito: IMPORT.esitoCorrezioni || [] }));
+      // dalla 1.7 anche i pezzi: quanti, dove è tagliato l'audio, le risposte già aggiunte e i prompt copiati
+      if (IMPORT.proposte) localStorage.setItem(MEM + 'bozzaRevisione', JSON.stringify({ firma: firmaTesto(IMPORT.risposta), numero: IMPORT.numero, data: IMPORT.data, proposte: IMPORT.proposte, correzioni: IMPORT.correzioni || '', esito: IMPORT.esitoCorrezioni || [],
+        pezzi: IMPORT.pezzi, tagli: IMPORT.tagli, scelti: IMPORT.scelti, fatti: IMPORT.fatti, copiati: IMPORT.copiati, avvisi: IMPORT.avvisi }));
       else localStorage.removeItem(MEM + 'bozzaRevisione');
     } catch (e) { /* memoria piena: la revisione resta solo aperta */ }
   }, 300);
 }
-// all'avvio: la revisione salvata torna solo se la risposta nel riquadro è ancora la stessa
+// all'avvio: la revisione salvata torna solo se la risposta nel riquadro è ancora la stessa. Una bozza a pezzi
+// (1.7) torna sempre: il riquadro lì serve al pezzo dopo, e i pezzi già aggiunti sono nella bozza
 function riprendiBozzaRevisione() {
   try {
     const r = JSON.parse(localStorage.getItem(MEM + 'bozzaRevisione') || 'null');
-    if (!r || !r.proposte || r.firma !== firmaTesto(IMPORT.risposta)) return;
+    const aPezzi = r && Number(r.pezzi) > 1 && Array.isArray(r.fatti) && r.fatti.length;
+    if (!r || !r.proposte || (!aPezzi && r.firma !== firmaTesto(IMPORT.risposta))) return;
     Object.assign(IMPORT, { proposte: r.proposte, numero: r.numero, data: r.data, correzioni: r.correzioni || '', esitoCorrezioni: r.esito || [] });
+    if (aPezzi) Object.assign(IMPORT, { pezzi: Number(r.pezzi), tagli: r.tagli, scelti: r.scelti !== false, fatti: r.fatti, copiati: r.copiati || {}, avvisi: r.avvisi || [] });
   } catch (e) { /* bozza rovinata: si rilegge la risposta */ }
 }
 
@@ -8128,6 +8467,15 @@ function apriStessaVoce(gruppo, i) {
 // riallineando da solo tutti i segnalibri, anche quelli già presi.
 // I segnalibri "segreto" del Master hanno segreto=1: ai giocatori non arrivano proprio e nel
 // prompt non finiscono mai; dopo l'import restano legati alla sessione, li vede solo il Master.
+//
+// PAUSE E TRATTI (1.7, da Taverna 1.9). Chi registra ferma il registratore quando si parla d'altro o si mangia, e alla
+// fine ha un audio unico senza le pause (o un file per tratto). "Pausa" e "Riprendi" seguono il registratore:
+// sono righe "seg-..." anche loro (tipo 'pausa' e 'ripresa', cambio: true), così due telefoni che toccano
+// Pausa insieme non si sovrascrivono (la seconda pausa di fila non conta, vedi registrazioneSerata).
+// Il cronometro conta solo il tempo registrato e il minuto di ogni segnalibro è il minuto dell'AUDIO:
+// è quello che l'AI sente. Le pause sono anche i punti buoni dove tagliare l'audio per AI Studio (tagliProposti).
+// Niente di nuovo nel foglio: la riga 'serata' resta { inizio, registrazione, data, chi, oraInizio, fine }, con in
+// più puntiPieni (i punti Compagnia già riempiti alla prima "Concludi") ed esperienza (i punti già dati).
 // ---------------------------------------------------------------------
 const TIPI_SEGNALIBRO = {
   nota: { nome: 'Nota', ico: 'segna' },
@@ -8141,7 +8489,10 @@ const TIPI_SEGNALIBRO = {
   ombra: { nome: 'Ombra', ico: 'ombra' },
   citazione: { nome: 'Citazione', ico: 'diario' },
   dubbio: { nome: 'Dubbio', ico: 'info' },
-  segreto: { nome: 'Segreto', ico: 'nascosto', master: true }
+  segreto: { nome: 'Segreto', ico: 'nascosto', master: true },
+  // non sono segnalibri da toccare: le scrivono Pausa e Riprendi (1.7) e nell'elenco fanno da separatori
+  pausa: { nome: 'Pausa', ico: 'pausa', cambio: true },
+  ripresa: { nome: 'Ripresa', ico: 'riprendi', cambio: true }
 };
 function serata() {
   const s = cfg('serata', null);
@@ -8156,6 +8507,78 @@ function segnalibriSerata() {
   const da = (Number(ser.inizio) || 0) - 6 * 3600000;
   return elenco('config', r => r.id.indexOf('seg-') === 0 && r.valore && typeof r.valore === 'object' && !r.valore.sessione && (Number(r.valore.quando) || 0) >= da)
     .map(r => Object.assign({ id: r.id }, r.valore)).sort((a, b) => (Number(a.quando) || 0) - (Number(b.quando) || 0));
+}
+// LA REGISTRAZIONE DELLA SERATA (1.7): dai cambi (pausa e ripresa) ricavo i tratti registrati, in ore vere.
+// Restituisce { tratti: [{ da, a }] (a = 0 se il tratto è in corso), inPausa, conclusa, audio (ms registrati fino
+// adesso o fino alla fine), ultimo: il cambio più recente { tipo: inizio | pausa | ripresa | fine, quando, id, prima } },
+// dove "prima" è il cambio che lo precede: "Il registratore si è fermato prima?" non può andare più indietro.
+// Le regole che tengono buoni i dati scritti da più telefoni:
+//   - una pausa a registrazione ferma, o una ripresa a registrazione in corso, non conta (due telefoni insieme);
+//   - i cambi prima dello zero (la registrazione è partita dopo) e dopo la fine non contano;
+//   - "Partito adesso" sposta lo zero (serata.registrazione), come "La registrazione parte adesso" fino alla 1.6.
+function registrazioneSerata(ser, adesso) {
+  ser = ser || serata();
+  if (!ser) return null;
+  adesso = adesso || Date.now();
+  const zero = Number(ser.registrazione) || Number(ser.inizio) || 0;
+  const fine = Number(ser.fine) || 0;
+  const cambi = segnalibriSerata().filter(n => TIPI_SEGNALIBRO[n.tipo] && TIPI_SEGNALIBRO[n.tipo].cambio);
+  const tratti = [{ da: zero, a: 0 }];
+  let corrente = tratti[0];
+  // l'inizio si può spostare indietro fino a un'ora prima di "Inizia la serata" (il registratore partito prima)
+  let ultimo = { tipo: 'inizio', quando: zero, id: '', prima: (Number(ser.inizio) || zero) - 3600000 };
+  cambi.forEach(c => {
+    const q = Number(c.quando) || 0;
+    if (q < zero || (fine && q > fine)) return;
+    if (c.tipo === 'pausa' && corrente) {
+      corrente.a = Math.max(corrente.da, q);
+      ultimo = { tipo: 'pausa', quando: q, id: c.id, prima: corrente.da };
+      corrente = null;
+    } else if (c.tipo === 'ripresa' && !corrente) {
+      corrente = { da: q, a: 0 };
+      ultimo = { tipo: 'ripresa', quando: q, id: c.id, prima: tratti[tratti.length - 1].a };
+      tratti.push(corrente);
+    }
+  });
+  if (fine) {
+    if (corrente) corrente.a = Math.max(corrente.da, fine);
+    ultimo = { tipo: 'fine', quando: fine, id: '', prima: ultimo.quando };
+  }
+  const fino = fine || adesso;
+  const audio = tratti.reduce((somma, t) => somma + Math.max(0, (t.a || fino) - t.da), 0);
+  return { tratti, inPausa: !fine && !corrente, conclusa: !!fine, audio, ultimo, zero, cambi: cambi.length };
+}
+// Il minuto dell'audio di un istante: il tempo registrato prima di quell'istante. Un istante dentro una pausa
+// vale la fine del tratto prima (un segnalibro preso in pausa sta in fondo al tratto appena finito).
+function minutoAudio(t, reg) {
+  let m = 0;
+  for (const x of reg.tratti) {
+    if (t <= x.da) break;
+    m += Math.min(t, x.a || t) - x.da;
+  }
+  return Math.max(0, m);
+}
+// Dove tagliare l'audio per AI Studio, in ms dell'audio: pezzi lunghi circa "lungo" (TAGLIO_PEZZO minuti), tagliati
+// alle pause quando ce n'è una abbastanza vicina (fra il 60% e il 140% della lunghezza), così nessuna scena resta a
+// metà fra due pezzi; altrimenti a lunghezza piena. L'ultimo pezzo può arrivare al 140%: meglio uno lungo che uno
+// di dieci minuti. Restituisce l'elenco dei tagli (vuoto = un pezzo solo).
+function tagliProposti(reg, lungo) {
+  if (!reg) return [];
+  lungo = (Number(lungo) || TAGLIO_PEZZO) * 60000;
+  const fino = reg.conclusa ? 0 : Date.now();
+  // le pause in minuti d'audio: la fine di ogni tratto tranne l'ultimo
+  const pause = [];
+  let somma = 0;
+  reg.tratti.forEach((t, i) => { somma += Math.max(0, (t.a || fino) - t.da); if (i < reg.tratti.length - 1) pause.push(somma); });
+  const tagli = [];
+  let da = 0;
+  while (reg.audio - da > lungo * 1.4) {
+    const vicine = pause.filter(p => p >= da + lungo * 0.6 && p <= da + lungo * 1.4 && reg.audio - p >= lungo * 0.3);
+    const taglio = vicine.length ? vicine.reduce((a, b) => Math.abs(b - da - lungo) < Math.abs(a - da - lungo) ? b : a) : da + lungo;
+    tagli.push(taglio);
+    da = taglio;
+  }
+  return tagli;
 }
 // note segrete del Master prese durante la serata di una sessione. Se l'import l'ha fatto un giocatore,
 // i segnalibri segreti non li aveva e non ha potuto legarli: li riconosco dall'ora, dentro la serata della sessione
@@ -8175,6 +8598,10 @@ function chiSono() {
 // Tutte le azioni del taccuino passano di qui (pulsanti tac-* in 9-avvio.js)
 async function azioneSerata(azione, el) {
   const ser = serata();
+  const reg = ser ? registrazioneSerata(ser) : null;
+  // un cambio (pausa, ripresa) è una riga sua, come un segnalibro: vedi "PAUSE E TRATTI" qui sopra
+  const cambio = (tipo, quando) => salva('config', { id: 'seg-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), valore: { quando, tipo, testo: '', chi: chiSono() } });
+  const ora = t => new Date(t).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
   switch (azione) {
     case 'inizia':
       // oraInizio: l'ora della compagnia quando si comincia, per sapere poi se l'orologio ha già contato i giorni
@@ -8188,19 +8615,64 @@ async function azioneSerata(azione, el) {
       setCfg('serata', Object.assign({}, ser, { registrazione: Date.now() }));
       avviso('Da adesso i minuti si contano da qui, anche per i segnalibri già presi');
       break;
-    // a fine serata i punti Compagnia tornano pieni e si danno i punti Abilità e Avventura (foglioFineSessione, 7-schede.js)
-    case 'termina': if (ser) { setCfg('serata', Object.assign({}, ser, { fine: Date.now() })); foglioFineSessione(); } break;
-    case 'riprendi': if (ser) { const nuovo = Object.assign({}, ser); delete nuovo.fine; setCfg('serata', nuovo); } break;
+    case 'pausa':
+      // la pausa si può fare in qualunque momento; se un altro telefono l'ha già messa non ne aggiungo un'altra
+      if (!ser || ser.fine || reg.inPausa) break;
+      cambio('pausa', Date.now());
+      avviso('Pausa: ricordati di fermare anche il registratore');
+      break;
+    case 'riprendi':
+      if (!ser) return;
+      if (el && el.dataset.stesso) {
+        // "il registratore non si è fermato": la pausa non c'è stata, il tratto continua (tolgo l'ultima pausa)
+        if (reg.inPausa && reg.ultimo.tipo === 'pausa' && reg.ultimo.id) elimina('config', reg.ultimo.id);
+        avviso('Il tratto continua, come se la pausa non ci fosse stata');
+        break;
+      }
+      if (ser.fine) {
+        // dalla serata conclusa: la registrazione si era fermata alla fine. Se in quel momento correva,
+        // segno la pausa alla fine, così il tempo fra la fine e adesso non conta
+        const senzaFine = Object.assign({}, ser);
+        delete senzaFine.fine;
+        if (!registrazioneSerata(senzaFine, Number(ser.fine)).inPausa) cambio('pausa', Number(ser.fine));
+        setCfg('serata', senzaFine);
+        cambio('ripresa', Math.max(Date.now(), Number(ser.fine) + 1));
+      } else if (reg.inPausa) cambio('ripresa', Date.now());
+      avviso('Si riprende: fai ripartire anche il registratore');
+      break;
+    case 'termina':
+      // "Concludi": la registrazione finisce adesso (se era in pausa, l'audio è già finito alla pausa).
+      // A fine serata i punti Compagnia tornano pieni e si danno i punti Abilità e Avventura (foglioFineSessione,
+      // 7-schede.js). Dalla 1.7, con Riprendi a portata di dito, i punti Compagnia si riempiono solo alla prima
+      // "Concludi" della serata (puntiPieni): Concludi, Riprendi, Concludi non li riempie due volte
+      if (ser && !ser.fine) {
+        setCfg('serata', Object.assign({}, ser, { fine: Date.now(), puntiPieni: 1 }));
+        foglioFineSessione(!ser.puntiPieni);
+      }
+      break;
+    case 'prima': {
+      // "Il registratore si è fermato (o è partito) prima?": sposto l'ultimo cambio a "min" minuti fa,
+      // ma mai prima del cambio che lo precede (un tratto non può durare meno di niente)
+      if (!ser || !el) return;
+      const u = reg.ultimo;
+      const quando = Math.max(Number(u.prima) + 1000, Date.now() - (Number(el.dataset.min) || 0) * 60000);
+      if (u.tipo === 'inizio') setCfg('serata', Object.assign({}, ser, { registrazione: quando }));
+      else if (u.tipo === 'fine') setCfg('serata', Object.assign({}, ser, { fine: quando }));
+      else if (u.id && DB.config[u.id]) salva('config', { id: u.id, valore: Object.assign({}, DB.config[u.id].valore, { quando }) });
+      avviso({ inizio: 'La registrazione è partita alle ', pausa: 'La pausa è iniziata alle ', ripresa: 'La registrazione è ripartita alle ', fine: 'La registrazione è finita alle ' }[u.tipo] + ora(quando));
+      break;
+    }
     case 'segna': {
       // dal modulo (tipo "nota") o da un tasto del tipo: il testo scritto nel campo, se c'è, va con il segnalibro
       const campo = document.querySelector('form[data-a="tac-segna"] [name="testo"]');
       const testo = campo ? campo.value.trim() : '';
-      const tipo = TIPI_SEGNALIBRO[el && el.dataset.tipo] ? el.dataset.tipo : 'nota';
+      const tipo = TIPI_SEGNALIBRO[el && el.dataset.tipo] && !TIPI_SEGNALIBRO[el.dataset.tipo].cambio ? el.dataset.tipo : 'nota';
       if (!ser) return;
       if (tipo === 'nota' && !testo) { avviso('Scrivi cosa segnare, oppure tocca uno dei tipi'); return; }
       salva('config', { id: 'seg-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), valore: { quando: Date.now(), tipo, testo, chi: chiSono() }, segreto: tipo === 'segreto' ? 1 : 0 });
       if (campo) campo.value = '';
-      avviso((TIPI_SEGNALIBRO[tipo].nome) + ' segnato al minuto ' + durata(Date.now() - (Number(ser.registrazione) || Number(ser.inizio))));
+      // in pausa il segnalibro va in fondo al tratto appena finito: lo dico, perché il minuto non avanza
+      avviso((TIPI_SEGNALIBRO[tipo].nome) + ' segnato al minuto ' + durata(minutoAudio(Date.now(), reg)) + (reg.inPausa ? ', in pausa' : ''));
       break;
     }
     case 'togli': if (el && el.dataset.id) elimina('config', el.dataset.id); break;
@@ -10134,9 +10606,10 @@ function sezioneFase() {
 // arrotondata per eccesso con Lealtà dei Dúnedain (Ranger del Nord, Base p.40). A Yule si recupera tutta, per tutti
 function speranzaFase(S) { return S.effetti.faseSperanzaMeta ? Math.ceil(S.attr.CUORE / 2) : S.attr.CUORE; }
 // Fine della sessione: i punti Compagnia tornano pieni e chi ha giocato riceve i punti Abilità e Avventura
-// (Base p.54-56). Il foglio si apre sul telefono che termina la serata; una volta sola per serata.
-function foglioFineSessione() {
-  azzeraPuntiCompagnia();
+// (Base p.54-56). Il foglio si apre sul telefono che conclude la serata, finché i punti non si danno (esperienza).
+// riempi = false (1.7): la serata era già stata conclusa una volta e ripresa, i punti Compagnia sono già pieni
+function foglioFineSessione(riempi) {
+  if (riempi !== false) azzeraPuntiCompagnia();
   const ser = serata(), eroi = personaggi().filter(p => p.stato !== 'morto' && datiScheda(p).pronta);
   if (!ser || ser.esperienza || !eroi.length) return;
   const K = costiScheda();
@@ -14118,7 +14591,8 @@ function registraTiroScontro(ctx, r, eroe) {
 // 8. STASERA (AL TAVOLO)
 // ---------------------------------------------------------------------
 // Gli strumenti della serata, tutti nella vista #/stasera (#/tavolo, l'indirizzo di Taverna, funziona ancora):
-//   serata    il taccuino della serata (cronometro e segnalibri) e il cruscotto, come nella Home
+//   serata    il taccuino della serata (la barra con Pausa e Concludi, i segnalibri) e il cruscotto, come nella Home;
+//             dalla 1.7 la barra della serata sta anche sopra le schede delle altre pagine di Stasera
 //   tempo     il giorno della campagna letto come stagione e anno della Terza Era, l'ora del giorno,
 //             i riposi (muovono solo l'orologio: Resistenza e Speranza stanno nella scheda)
 //   viaggio   i viaggi nell'Eriador e a Moria (8-viaggio.js)
@@ -14297,7 +14771,9 @@ function vistaTavolo(sez, tab) {
   sez = { valle: 'tempo', turni: 'dadi', bottino: 'serata' }[sez] || sez;
   if (!SEZIONI_TAVOLO[sez] || (SEZIONI_TAVOLO[sez].master && !IMPOST.master)) sez = 'serata';
   // la proiezione dal PC (2-viste.js) a un tocco da ogni scheda di Stasera: un'icona, il telefono ha poco spazio
-  let h = testaSezione('stasera', sez, `<a class="btn btn--testo btn--piccolo" href="#/riepilogo">${ico('diario')}Prima di cominciare</a><a class="btn-icona" href="#/proiezione" aria-label="Proietta sul PC" title="Proietta sul PC">${ico('schermo')}</a>`);
+  // 1.7: a serata aperta o conclusa la barra della serata (Pausa, Riprendi, Concludi) sta sopra le schede, in ogni
+  // scheda di Stasera; in Serata no, perché lì è già in cima al taccuino
+  let h = testaSezione('stasera', sez, `<a class="btn btn--testo btn--piccolo" href="#/riepilogo">${ico('diario')}Prima di cominciare</a><a class="btn-icona" href="#/proiezione" aria-label="Proietta sul PC" title="Proietta sul PC">${ico('schermo')}</a>`, sez === 'serata' ? '' : barraSerata('stasera'));
   switch (sez) {
     case 'serata': h += sezioneSerata(); break;
     case 'tempo': h += sezioneTempo(); break;
@@ -17078,7 +17554,10 @@ document.addEventListener('click', async e => {
     case 'tac-inizia': await azioneSerata('inizia', el); if (el.dataset.poi === 'home') location.hash = '#/home'; break;
     case 'tac-tutti': SEGNALIBRI_TUTTI = !SEGNALIBRI_TUTTI; render(); break;
     case 'tac-termina': azioneSerata('termina', el); break;
+    // pausa e ripresa della registrazione (1.7); "prima" sposta indietro l'ultimo cambio di qualche minuto
+    case 'tac-pausa': azioneSerata('pausa', el); break;
     case 'tac-riprendi': azioneSerata('riprendi', el); break;
+    case 'tac-prima': azioneSerata('prima', el); break;
     case 'tac-registra': azioneSerata('registra', el); break;
     case 'tac-svuota': azioneSerata('svuota', el); break;
     case 'tac-togli': azioneSerata('togli', el); break;
@@ -17143,7 +17622,12 @@ document.addEventListener('click', async e => {
 
     // --- import della sessione ---
     case 'imp-copia': {
-      const testo = promptImport();
+      // il prompt di un pezzo (1.7): ricordo quanti pezzi c'erano già nella bozza, così quando arriva la risposta
+      // so se il prompt sapeva dei pezzi prima ("continua", vedi aggiungiPezzo)
+      const k = Number(el.dataset.pezzo) || 1;
+      const testo = promptImport(k);
+      IMPORT.copiati[k] = IMPORT.fatti.length;
+      salvaBozzaRevisione();
       const ok = await copiaTesto(testo);
       if (ok) avviso('Prompt copiato: incollalo in AI Studio insieme all\'audio');
       else apriFoglio(`<div class="foglio-testa"><h2 class="t2">Copia il prompt</h2><button class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div><p class="fioco">Il browser non mi lascia copiare: seleziona tutto il testo e copialo a mano.</p><textarea readonly style="min-height:50vh;font-size:13px">${esc(testo)}</textarea>`);
@@ -17229,7 +17713,16 @@ document.addEventListener('click', async e => {
       break;
     }
     case 'imp-wiki-scarica': scaricaTesto(wikiPerAI(), 'unico-anello-wiki-per-ai-' + oggiISO() + '.txt'); break;
-    case 'imp-salva': applicaImport(); break;
+    case 'imp-salva': {
+      // a pezzi (1.7) "Concludi l'import": se mancano dei pezzi lo dico prima, poi si può concludere lo stesso
+      const mancano = (Number(IMPORT.pezzi) || 1) - IMPORT.fatti.length;
+      if (mancano > 0 && (Number(IMPORT.pezzi) || 1) > 1 && !await chiedi(mancano === 1 ? 'Manca un pezzo' : `Mancano ${mancano} pezzi`, `Nella bozza ci sono ${IMPORT.fatti.length} pezzi su ${IMPORT.pezzi}. Se concludi adesso, quello che succede negli altri non entra nel diario.`, "Concludi l'import")) break;
+      applicaImport();
+      break;
+    }
+    case 'imp-togli':
+      if (await chiedi('Togliere l\'ultimo pezzo?', 'Rifaccio la bozza con i pezzi prima. Le correzioni fatte a mano nella revisione si perdono.', 'Togli il pezzo', true)) { togliUltimoPezzo(); render(); }
+      break;
     case 'annulla-import': annullaImport(el.dataset.id); break;
 
     // --- mappa ---
@@ -17479,8 +17972,15 @@ document.addEventListener('change', async e => {
     case 'imp-data': IMPORT.data = el.value; break;
     case 'imp-seg': IMPORT.segnalibri = el.checked; break;
     case 'imp-fisse': IMPOST.aiIstruzioni = el.checked ? VERSIONE_SCHEMA_AI : 0; salvaLocale('impost'); render(); break;
-    case 'imp-pezzi': IMPORT.pezzi = Number(el.value) || 1; IMPORT.pezzo = Math.min(Number(IMPORT.pezzo) || 1, IMPORT.pezzi); render(); break;
-    case 'imp-pezzo': IMPORT.pezzo = Number(el.value) || 1; render(); break;
+    // l'audio a pezzi (1.7): quanti pezzi e dove è tagliato (vedi pezziImport in 5-importa.js)
+    case 'imp-pezzi': cambiaPezzi(el.value); render(); break;
+    case 'imp-tagli': {
+      const t = leggiTagli(el.value);
+      if (!t) { avviso('Non capisco i tagli: scrivili come 1:12:00, 2:20:00'); render(); break; }
+      IMPORT.tagli = t; IMPORT.pezzi = t.length + 1; IMPORT.scelti = true;
+      render();
+      break;
+    }
     case 'rev-azione': {
       const p = IMPORT.proposte[el.dataset.gruppo][Number(el.dataset.i)];
       if (el.value === 'crea' || el.value === 'salta') p.azione = el.value;
@@ -17605,8 +18105,10 @@ async function collega(f) {
 }
 
 function costruisciShell() {
-  // le cinque voci della barra (SEZIONI in 2-viste.js); la Home si apre dal nome in alto
-  document.querySelector('.nav').innerHTML = Object.entries(SEZIONI).map(([s, x]) => `<a href="${x.href}" data-sez="${s}">${ico(x.ico)}<span>${esc(x.nome)}</span></a>`).join('');
+  // le voci della barra (SEZIONI in 2-viste.js); la Home si apre dal nome in alto. Stasera ha la spia della serata
+  // (1.7: rossa se si registra, grigia in pausa; le classi le mette render). La spia sta prima del nome: il nome resta
+  // l'ultimo elemento della voce
+  document.querySelector('.nav').innerHTML = Object.entries(SEZIONI).map(([s, x]) => `<a href="${x.href}" data-sez="${s}">${ico(x.ico)}${s === 'stasera' ? '<i class="spia" aria-hidden="true"></i>' : ''}<span>${esc(x.nome)}</span></a>`).join('');
   document.querySelector('.barra-top .indietro').innerHTML = ico('indietro');
   document.querySelector('.stato-sync').innerHTML = ico('sync');
   document.getElementById('link-impostazioni').innerHTML = ico('impostazioni');
