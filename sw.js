@@ -1,7 +1,7 @@
 /* Unico Anello. HTML e worker della stessa versione. I file del
    repository audio non entrano nella cache delle pagine. */
-const CACHE = 'unico-anello-v20'; // Unico Anello 1.13
-const VERSIONE_APP = '1.13';
+const CACHE = 'unico-anello-v28'; // Unico Anello 1.20
+const VERSIONE_APP = '1.20';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maschera-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
