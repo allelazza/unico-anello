@@ -1,8 +1,24 @@
 /* Unico Anello. HTML e worker della stessa versione. I file del
    repository audio non entrano nella cache delle pagine. */
-const CACHE = 'unico-anello-v28'; // Unico Anello 1.20
-const VERSIONE_APP = '1.20';
+const CACHE = 'unico-anello-v30'; // Unico Anello 1.22
+const VERSIONE_APP = '1.22';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maschera-512.png', './apple-touch-icon.png'];
+
+// 1.21: i terreni della ruota (circa 5 MB) hanno una cache loro, che resta tra una versione dell'app e l'altra: si scaricano una
+// volta. Se cambia un'immagine si alza il numero. c1…c9 sono i terreni riservati, cifrati (sorgenti/src/8-ruote.js).
+const CACHE_RUOTE = 'unico-anello-ruote-1';
+const RUOTE = ['cornice.webp'].concat(...['passo', 'praterie', 'bosco', 'palude', 'guado', 'rovine', 'cittadina', 'nanosterro', 'miniere', 'abissi'].map(k => [k + '.webp', k + '-p.webp', k + '-m.webp']),
+  [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => 'c' + n + '.bin')).map(f => './ruote/' + f);
+let ruoteInCorso = null;
+// Prende solo quelle che mancano. Una che non arriva non ferma le altre né l'installazione: al suo posto l'app tiene la ruota di
+// sempre, e alla prossima apertura con la rete si riprova
+function prendiRuote() {
+  if (!ruoteInCorso) ruoteInCorso = (async () => {
+    const c = await caches.open(CACHE_RUOTE), gia = new Set((await c.keys()).map(r => r.url));
+    await Promise.all(RUOTE.filter(u => !gia.has(new URL(u, self.registration.scope).href)).map(u => c.add(u).catch(() => {})));
+  })().catch(() => {}).then(() => { ruoteInCorso = null; });
+  return ruoteInCorso;
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(installa());
@@ -17,13 +33,15 @@ async function installa() {
   const c = await caches.open(CACHE);
   await c.addAll(BASE.slice(2));
   await c.add('./ruota.jpg').catch(() => {}); // restano gli anelli se manca l'immagine
+  // alla prima installazione aspetto le immagini, così poi l'app funziona tutta senza rete; con una rete lenta non più di un minuto
+  await Promise.race([prendiRuote(), new Promise(ok => setTimeout(ok, 60000))]);
   await c.put('./', pagina.clone());
   await c.put('./index.html', pagina);
   await self.skipWaiting();
 }
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(chiavi => Promise.all(chiavi.filter(k => /^unico-anello-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k))))
+    .then(chiavi => Promise.all(chiavi.filter(k => (/^unico-anello-v\d+$/.test(k) && k !== CACHE) || (/^unico-anello-ruote-\d+$/.test(k) && k !== CACHE_RUOTE)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
@@ -39,6 +57,18 @@ self.addEventListener('fetch', e => {
   const carattere = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (!carattere && url.origin !== self.location.origin) return;
   if (!carattere && !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  // i terreni della ruota: quello che c'è basta, senza richiederlo ogni volta alla rete
+  if (!carattere && url.pathname.startsWith(new URL('ruote/',self.registration.scope).pathname)) {
+    e.respondWith(caches.open(CACHE_RUOTE).then(async c => {
+      const inCache = await c.match(req,{ ignoreSearch:true });
+      if (inCache) return inCache;
+      const r = await fetch(req).catch(() => Response.error());
+      if (r.ok) await c.put(req,r.clone()).catch(() => {});
+      return r;
+    }));
+    return;
+  }
+  if (req.mode === 'navigate') e.waitUntil(prendiRuote());
   e.respondWith(caches.open(CACHE).then(async c => {
     const inCache = await c.match(req, { ignoreSearch: url.origin === self.location.origin });
     const pagina = url.origin === self.location.origin && BASE.slice(0,2).some(x => url.pathname === new URL(x,self.registration.scope).pathname);
