@@ -550,11 +550,11 @@ details.aiuto .lettura { font-size: 16px; margin-top: 10px; color: var(--avorio-
 .avvisi { position: fixed; left: 50%; bottom: calc(var(--nav-h) + var(--safe-b) + 18px); z-index: 95; transform: translateX(-50%); width: max-content; max-width: 90vw; display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; pointer-events: none; }
 .toast { pointer-events: auto; cursor: pointer; background: var(--avorio); color: var(--notte); padding: 11px 18px; border-radius: 12px; font-weight: 700; font-size: 15px; max-width: 90vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .4); opacity: 0; transform: translateY(16px); transition: opacity .2s, transform .25s; }
 .toast.vis { opacity: 1; transform: none; }
-.foglio.aperto ~ .avvisi { bottom: auto; top: calc(var(--safe-t) + 12px); flex-direction: column; }
+.foglio.aperto ~ .avvisi { bottom: auto; top: calc(var(--safe-t) + 12px + var(--ntf-h, 0px)); flex-direction: column; }
 @media (min-width: 900px) { .avvisi { bottom: 28px; left: calc(50% + var(--rail) / 2); } }
 /* sulla mappa in alto, sotto le briciole e la ricerca: in basso ci sono "Aggiungi un luogo", il menù delle zone e i
    tasti di lato */
-body.in-mappa .avvisi { bottom: auto; top: calc(var(--top-h) + var(--safe-t) + 64px); flex-direction: column; }
+body.in-mappa .avvisi { bottom: auto; top: calc(var(--top-h) + var(--safe-t) + 64px + var(--ntf-h, 0px)); flex-direction: column; }
 
 /* =====================================================================
    MAPPA
@@ -2150,7 +2150,31 @@ body.in-proiezione .avvisi, body.in-proiezione #suggerimenti { display: none; }
    fuori dal cartoncino. Il cartello sulla Proiezione copre tutto per pochi secondi: il nome del luogo è la sola cosa
    che deve leggersi da lontano. Le stesse variabili del resto dell'app, nessun colore nuovo.
    --------------------------------------------------------------------- */
-#arrivi { position: fixed; z-index: 45; top: calc(var(--top-h) + var(--safe-t) + 8px); left: calc(var(--rail) + 10px); right: 10px; display: grid; gap: 8px; max-width: 460px; margin: 0 auto; pointer-events: none; }
+/* le notifiche di combattimento (1.23): sopra a tutto, anche a un foglio aperto. --ntf-h, scritta da controllaNotifiche, è la loro
+   altezza: cartoncini d'arrivo e avvisi che stanno in alto partono da lì sotto */
+#notifiche { position: fixed; z-index: 96; top: calc(var(--top-h) + var(--safe-t) + 6px); left: calc(var(--rail) + 8px); right: 8px; display: grid; gap: 6px; max-width: 480px; margin: 0 auto; pointer-events: none; }
+#notifiche:empty { display: none; }
+body:has(.foglio.aperto) #notifiche { top: calc(var(--safe-t) + 8px); }
+.ntf { display: flex; align-items: stretch; justify-self: center; max-width: 100%; pointer-events: auto; border-radius: 12px; background: var(--ardesia-2); border: 1px solid var(--brina-2); color: var(--avorio); box-shadow: 0 8px 24px rgba(0, 0, 0, .45); animation: arr-entra .3s cubic-bezier(.2, .7, .3, 1); }
+.ntf-apri { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 14px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ntf-apri > span { display: grid; min-width: 0; }
+.ntf-apri strong { font-weight: 700; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.ntf-apri small { font-size: 14.5px; line-height: 1.3; opacity: .92; overflow-wrap: anywhere; }
+.ntf--eroe { justify-self: stretch; border-radius: 14px; border-color: var(--cera); background: #7A2415; }
+.ntf--eroe .ntf-apri { min-height: 56px; padding: 10px 4px 11px 14px; }
+.ntf--eroe strong { font: 400 22px/1.15 var(--f-titolo); }
+.ntf--eroe .i { flex: none; width: 26px; height: 26px; color: #FFD9CF; }
+.ntf--eroe .btn-icona { align-self: center; color: inherit; }
+.ntf--mia { background: #9A2C18; box-shadow: 0 0 0 3px rgba(var(--cera-rgb), .45), 0 10px 30px rgba(0, 0, 0, .5); }
+/* sulla TV: in grande, al centro in alto, leggibile dal divano */
+body.in-proiezione #notifiche { top: 22px; left: 5vw; right: 5vw; max-width: 1100px; gap: 12px; }
+body.in-proiezione .ntf--eroe { border-radius: 22px; border-width: 2px; }
+body.in-proiezione .ntf-apri { gap: 28px; padding: 20px 36px 22px; cursor: default; }
+body.in-proiezione .ntf-apri strong { font-size: clamp(30px, 4vw, 58px); line-height: 1.1; }
+body.in-proiezione .ntf-apri small { font-size: clamp(18px, 1.9vw, 28px); }
+body.in-proiezione .ntf .i { width: 56px; height: 56px; }
+@media (prefers-reduced-motion: reduce) { .ntf { animation: none; } }
+#arrivi { position: fixed; z-index: 45; top: calc(var(--top-h) + var(--safe-t) + 8px + var(--ntf-h, 0px)); left: calc(var(--rail) + 10px); right: 10px; display: grid; gap: 8px; max-width: 460px; margin: 0 auto; pointer-events: none; }
 #arrivi:empty, body.in-proiezione #arrivi { display: none; }
 .arr-carta { display: flex; align-items: flex-start; pointer-events: auto; border-radius: 16px; border: 1px solid rgba(212, 175, 90, .5); background: linear-gradient(var(--lanterna-ombra), var(--lanterna-ombra)), var(--ardesia); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: arr-entra .35s cubic-bezier(.2, .7, .3, 1); }
 @keyframes arr-entra { from { opacity: 0; transform: translateY(-12px); } }
@@ -3154,6 +3178,81 @@ form[data-a="scc-colpo-modulo"] .btn--piccolo { min-height: 46px; padding: 0 18p
 /* sopra un panorama i testi grigi diventano un po' più chiari: si leggono anche sulla neve e sull'acqua del guado */
 .proiezione:has(.pr-panorama:not([hidden])) { --brina: var(--avorio-2); }
 
+/* =====================================================================
+   ARMI INCANTATE (1.23, 8-armi.js)
+   ===================================================================== */
+.carta-eroe .corpo .arma-sotto { color: var(--oro-2); }
+.carta-eroe .corpo .arma-manca { color: var(--cera-2); }
+/* una riga sua: accanto al tasto Attacca stringerebbe il nome dell'arma */
+.arma-piede { flex: 1 0 100%; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.arma-effetti { flex: 1 1 auto; min-width: 0; font-size: 14.5px; }
+.arma-effetti[open] { flex: 1 0 100%; }
+.arma-piede > .arma-modifica { min-width: 0; min-height: 38px; margin-left: auto; }
+.arma-effetti summary { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; color: var(--lanterna-2); cursor: pointer; }
+.arma-effetti ul, .arma-ricorda, .arma-ricorda ul { margin: 0; padding-left: 1.1em; }
+.arma-effetti li, .arma-ricorda li { margin: 3px 0; line-height: 1.35; overflow-wrap: anywhere; }
+.arma-nuova { margin-top: 6px; }
+.arma-ricorda { margin: 10px 0; padding: 9px 12px 9px 2em; border-left: 3px solid var(--oro); border-radius: 0 10px 10px 0; background: rgba(var(--oro-rgb), .09); color: var(--avorio); font-size: 14.5px; }
+div.arma-ricorda { padding-left: 12px; }
+.modulo-arma .arma-numeri { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: end; }
+.modulo-arma h3 { margin: 18px 0 8px; }
+.modulo-arma .pillole + .campo { margin-top: 12px; }
+.modulo-arma [data-arma="dice"] { margin: 12px 0; display: grid; gap: 8px; }
+.modulo-arma [data-arma="dice"]:empty { display: none; }
+.modulo-arma [data-arma="dice"] p { margin: 0; }
+.arma-proposta { padding: 11px 13px; border: 1px solid var(--lanterna); border-radius: 12px; background: var(--lanterna-ombra); }
+.arma-proposta .btn { margin-top: 8px; }
+.arma-guai { margin: 0; }
+
+/* =====================================================================
+   PROIEZIONE A STRATI E «ORA SULLA TV» (1.23, stratiProiezione in 2-viste.js)
+   ===================================================================== */
+/* i 1500 px di .proiezione non sono mai valsi: vinceva la regola di tutte le pagine (#vista > *, 760 px), e sulla TV restava
+   vuoto quasi metà schermo */
+#vista > .proiezione { max-width: 1500px; }
+.pr-striscia { display: flex; flex-wrap: wrap; gap: 6px 10px; min-width: 0; font-size: 18px; }
+.pr-striscia span { display: inline-flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 14px; border: 1px solid var(--brina-2); border-radius: 99px; background: rgba(var(--notte-rgb), .7); color: var(--avorio); }
+.pr-striscia .i { flex: none; width: 20px; height: 20px; color: var(--lanterna); }
+.pr-striscia b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 17em; }
+.pr-striscia i { font-style: normal; color: var(--avorio-2); white-space: nowrap; }
+.pr-striscia--sopra { position: fixed; z-index: 61; left: 0; right: 0; bottom: 14px; justify-content: center; padding: 0 3vw; pointer-events: none; }
+.ins--immersiva.ins--pr:has(+ .pr-striscia--sopra) { padding-bottom: 68px; }
+/* su uno schermo stretto tutto in fila: le carte, la scena, il viaggio, la mappa */
+.pr-colonne { display: flex; flex-direction: column; }
+.pr-lato { display: contents; }
+.pr-centro { order: 1; }
+.pr-lato > .viaggio-testa { order: 2; }
+.pr-lato > .pr-rilievo { order: 3; }
+@media (min-width: 1100px) {
+  .pr-centro, .pr-lato > .viaggio-testa, .pr-lato > .pr-rilievo { order: 0; }
+  .pr-colonne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 34px; align-items: start; }
+  .pr-lato, .pr-centro { min-width: 0; }
+  .pr-lato .ins-dialogo { gap: 14px; }
+  .pr-lato { display: flex; flex-direction: column; gap: 20px; }
+  .pr-lato > .sezione, .pr-lato > .ins { margin: 0; }
+  .pr-lato .viaggio-conto { margin: 6px 0; }
+  .pr-lato .viaggio-testa h3 { margin: 4px 0 0; }
+  .pr-lato h2 { margin-bottom: 8px; }
+  /* con le carte in cima, il resto della colonna si stringe perché la mappa resti dentro lo schermo */
+  .pr-lato .ins-dialogo .ins-quadro { max-height: 23vh; }
+  .proiezione .pr-lato .ins-griglia { --mini: clamp(46px, 8vh, 84px); gap: 6px; }
+  .pr-lato .ins-dialogo figcaption strong { font-size: 1.1em; }
+  .proiezione .pr-lato .ins-griglia { grid-template-columns: minmax(0, 1fr); }
+  .pr-lato h2 { font-size: 25px; margin-top: 0; }
+  .pr-lato h3 { font-size: 19px; }
+  .pr-lato .pr-3d { height: clamp(170px, calc(100vh - 430px), 420px); }
+  .pr-lato--carte .pr-3d { height: clamp(160px, calc(100vh - 600px), 380px); }
+  .pr-lato .legenda-3d { display: none; }
+  .pr-centro > .sezione:first-child { margin-top: 0; }
+  .pr-centro > .sezione:first-child > h2:first-child { margin-top: 0; }
+  /* la ruota intera nello schermo, senza dover scorrere */
+  .proiezione .scontro > .ruota-scontro { max-width: min(760px, calc(100vh - 150px)); }
+}
+/* In scena, sul telefono: che cosa vede il tavolo adesso */
+.ins-tv { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; padding: 10px 13px; border: 1px solid var(--brina-2); border-radius: 12px; background: var(--ardesia-2); line-height: 1.35; }
+.ins-tv .i { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--lanterna); }
+.ins-tv span { min-width: 0; overflow-wrap: anywhere; }
+
 </style>
 </head>
 <body>
@@ -3171,6 +3270,7 @@ form[data-a="scc-colpo-modulo"] .btn--piccolo { min-height: 46px; padding: 0 18p
 <aside id="cassa" aria-label="Suoni su questo PC" hidden></aside>
 <nav class="nav" aria-label="Sezioni"></nav>
 <div id="arrivi" aria-live="polite"></div>
+<div id="notifiche" role="alert"></div>
 <div class="velo" data-a="chiudi"></div>
 <div class="foglio" role="dialog" aria-modal="true" tabindex="-1" inert></div>
 <div id="suggerimenti" hidden></div>
@@ -3208,7 +3308,7 @@ form[data-a="scc-colpo-modulo"] .btn--piccolo { min-height: 46px; padding: 0 18p
 // ---------------------------------------------------------------------
 // COSTANTI
 // ---------------------------------------------------------------------
-const VERSIONE = '1.22';
+const VERSIONE = '1.23';
 const VERSIONE_RITIRO = 7;
 // La 5 conserva la riservatezza della 4 e verifica le scritture sotto lock.
 // Con la 4 si legge soltanto. Le modifiche aspettano il nuovo deployment.
@@ -3432,7 +3532,8 @@ let IMPOST = { url: '', chiave: '', chiaveMaster: '', io: '', pg: '', percorso: 
 let TACCUINO = { inizio: null, fine: null, note: [] };
 // Indice ricostruito al volo (nomi, menzioni, chi sta dove...). null = da ricalcolare
 let IDX = null;
-const SYNC = { inCorso: false, ancora: false, timer: 0, stato: 'locale', errore: '', ultimo: 0 };
+// letto = quando è arrivata l'ultima lettura del foglio; spediti = le righe mandate dopo quella lettura (1.23)
+const SYNC = { inCorso: false, ancora: false, timer: 0, stato: 'locale', errore: '', ultimo: 0, letto: 0, spediti: new Set() };
 
 function vuotoDB() { const d = {}; TABELLE.forEach(t => { d[t] = {}; }); return d; }
 
@@ -3569,6 +3670,8 @@ function salva(tab, rec, opz) {
     programmaSync();
   }
   IDX = null;
+  // 1.23: ferito, privo di sensi o morente per un tocco fatto qui. La notifica serve agli altri schermi (8-notifiche.js)
+  if (tab === 'voci' && NOTIFICHE.eroi[rec.id]) { const S = datiScheda(dopo); NOTIFICHE.eroi[rec.id] = { ferito: S.ferito, morente: S.morente, sensi: S.pronta && !S.resistenza }; }
   salvaLocaleDopo();
   return dopo;
 }
@@ -3654,9 +3757,11 @@ function idb(azione, chiave, valore) {
 // ---------------------------------------------------------------------
 // SINCRONIZZAZIONE CON IL FOGLIO DEL GRUPPO (Apps Script)
 // ---------------------------------------------------------------------
+// 1.23: con una scena o un viaggio in corso il tavolo aspetta quel tiro, quindi parte quasi subito (tavoloVivo, 8-tempo.js). I tre
+// decimi tengono insieme i tocchi ravvicinati, che così fanno una richiesta sola
 function programmaSync(ritardo) {
   clearTimeout(SYNC.timer);
-  SYNC.timer = setTimeout(sincronizza, ritardo || 2500);
+  SYNC.timer = setTimeout(() => sincronizza('invio'), ritardo || (tavoloVivo() ? 300 : 2500));
   aggiornaStatoSync();
 }
 
@@ -3713,9 +3818,15 @@ function conflittoVisibile(c) {
  *  - i contatori (rapporti, carichi consegnati) sommano le due variazioni;
  *  - per testi e valori semplici tengo quello del foglio e chiedo all'utente (CONFLITTI).
  * Se un record arriva dal foglio ma io ho ancora una modifica in coda, riapplico la mia sopra.
+ *
+ * 1.23, SPEDIZIONE DIRETTA. modo 'invio' lo chiede solo programmaSync, dopo un salvataggio. Se al tavolo c'è qualcosa in corso e
+ * il foglio l'ho letto da poco, salto il passo 1: rileggere prima di spedire costava un viaggio intero a ogni tiro. Non si perde
+ * il controllo, perché lo script rifiuta da sé una riga cambiata nel frattempo ('atteso'); in quel caso, o se la stessa riga è già
+ * partita dopo l'ultima lettura (il suo _ts qui è ancora quello vecchio), si torna ai due tempi di sempre.
+ * modo true = l'ha chiesto una persona (il pallino); senza modo si legge sempre.
  */
-async function sincronizza(manuale) {
-  manuale = manuale === true;
+async function sincronizza(modo) {
+  const manuale = modo === true;
   if (!IMPOST.url || !IMPOST.chiave) {
     SYNC.stato = 'locale'; aggiornaStatoSync();
     if (manuale) avviso('Collega prima il foglio del gruppo nelle impostazioni');
@@ -3728,65 +3839,72 @@ async function sincronizza(manuale) {
     if (TAVOLO_AUDIO.invio && !pcRapido() && !pannelloAudio()) {
       await new Promise(ok => { TAVOLO_AUDIO.dopoInvio = ok; });
     }
-    // 1) ricevo
     const generazione = TAVOLO_AUDIO.generazione, partenza = Date.now();
     const collegamento = () => JSON.stringify([IMPOST.url, IMPOST.chiave, IMPOST.chiaveMaster]);
     const partitoDa = collegamento();
-    const audio = (schermoAperto() || pannelloAudio()) && !pcRapido() && !TAVOLO_AUDIO.invio ? datiAudio() : undefined;
-    const r = await chiamaServer({ azione: 'pull', audio, dal: Math.max(0, (Number(IMPOST.ultimoSync) || 0) - 60000) });
-    if (generazione !== TAVOLO_AUDIO.generazione || partitoDa !== collegamento()) { SYNC.ancora = true; return; }
-    const eraMaster = IMPOST.master;
-    sincronizzaOraScontro(r.ora, partenza);
-    IMPOST.master = !!r.master;
-    if (eraMaster !== IMPOST.master) collegaBozze();
-    if (eraMaster && !IMPOST.master) {
-      chiudiFoglio();
-      document.querySelector('.foglio')?.replaceChildren();
-      document.getElementById('suggerimenti')?.replaceChildren();
-    }
+    const eraMaster = IMPOST.master, daSpedire = Object.keys(OUTBOX);
     let arrivate = 0, conflitti = 0;
-    // Una coda privata resta sul dispositivo fino al rientro del Master.
-    if (!IMPOST.master) Object.keys(OUTBOX).filter(codaRiservata).forEach(k => {
-      const riga = DB[k.split('|')[0]][OUTBOX[k].id];
-      (BASI[k] ||= {})._riservata = true;
-      if (riga && !riga.segreto) { riga.segreto = 1; arrivate++; }
-    });
-    TABELLE.forEach(tab => (r.dati[tab] || []).forEach(riga => {
-      normalizza(riga);
-      const k = tab + '|' + riga.id;
-      // Il segnaposto rimuove la voce dalla vista pubblica. Non fondere
-      // le modifiche locali con una cancellazione che nasconde una voce.
-      if (OUTBOX[k] && !IMPOST.master && (codaRiservata(k) || segnapostoRiservato(riga))) {
-        (BASI[k] ||= {})._riservata = true;
-        if (DB[tab][riga.id]) DB[tab][riga.id].segreto = 1;
-        arrivate++;
-        return;
+    const diretto = modo === 'invio' && daSpedire.length > 0 && partenza - SYNC.letto < 45000 && IMPOST.versioneScript >= VERSIONE_SCRIPT &&
+      tavoloVivo() && !daSpedire.some(k => SYNC.spediti.has(k) || (BASI[k] && BASI[k]._inviato));
+    // 1) ricevo
+    if (!diretto) {
+      const audio = (schermoAperto() || pannelloAudio()) && !pcRapido() && !TAVOLO_AUDIO.invio ? datiAudio() : undefined;
+      const r = await chiamaServer({ azione: 'pull', audio, dal: Math.max(0, (Number(IMPOST.ultimoSync) || 0) - 60000) });
+      if (generazione !== TAVOLO_AUDIO.generazione || partitoDa !== collegamento()) { SYNC.ancora = true; return; }
+      SYNC.letto = Date.now(); SYNC.spediti.clear();
+      sincronizzaOraScontro(r.ora, partenza);
+      IMPOST.master = !!r.master;
+      if (eraMaster !== IMPOST.master) collegaBozze();
+      if (eraMaster && !IMPOST.master) {
+        chiudiFoglio();
+        document.querySelector('.foglio')?.replaceChildren();
+        document.getElementById('suggerimenti')?.replaceChildren();
       }
-      if (OUTBOX[k]) conflitti += confrontaConCoda(tab, k, riga);
-      const nuovo = OUTBOX[k] ? Object.assign({}, riga, OUTBOX[k]) : riga;
-      // le mie stesse modifiche tornano indietro dal foglio: se non cambia niente non ridisegno
-      if (!stessoRecord(DB[tab][riga.id], nuovo)) arrivate++;
-      DB[tab][riga.id] = nuovo;
-    }));
-    IMPOST.versioneScript = Number(r.versione) || 1;
-    // 1.9: lo script sa tenere riservate le immagini e fare copie a tempo? (uno script 1.8.1 non lo dice)
-    IMPOST.risorse = Number(r.risorse) >= 1;
-    IMPOST.ultimoSync = r.ora;
-    if (arrivate || eraMaster !== IMPOST.master) IDX = null;
-    if (!audio && schermoAperto()) programmaPC();
-    if (audio) {
-      // Un guasto al canale dei suoni non deve fermare il diario.
-      try {
-        if (IMPOST.versioneScript >= VERSIONE_AUDIO && r.audio) riceviAudio(r.audio, partenza);
-        else {
-          if (TAVOLO_AUDIO.stato && IMPOST.versioneScript < VERSIONE_AUDIO) resetAudioTavolo();
-          TAVOLO_AUDIO.errore = r.erroreAudio || 'Per i suoni sul PC aggiorna Code.gs alla versione 6';
-          aggiornaStatoAudio();
+      // Una coda privata resta sul dispositivo fino al rientro del Master.
+      if (!IMPOST.master) Object.keys(OUTBOX).filter(codaRiservata).forEach(k => {
+        const riga = DB[k.split('|')[0]][OUTBOX[k].id];
+        (BASI[k] ||= {})._riservata = true;
+        if (riga && !riga.segreto) { riga.segreto = 1; arrivate++; }
+      });
+      TABELLE.forEach(tab => (r.dati[tab] || []).forEach(riga => {
+        normalizza(riga);
+        const k = tab + '|' + riga.id;
+        // Il segnaposto rimuove la voce dalla vista pubblica. Non fondere
+        // le modifiche locali con una cancellazione che nasconde una voce.
+        if (OUTBOX[k] && !IMPOST.master && (codaRiservata(k) || segnapostoRiservato(riga))) {
+          (BASI[k] ||= {})._riservata = true;
+          if (DB[tab][riga.id]) DB[tab][riga.id].segreto = 1;
+          arrivate++;
+          return;
         }
-      } catch (e) { TAVOLO_AUDIO.errore = 'Audio temporaneamente indisponibile'; aggiornaStatoAudio(); }
+        if (OUTBOX[k]) conflitti += confrontaConCoda(tab, k, riga);
+        const nuovo = OUTBOX[k] ? Object.assign({}, riga, OUTBOX[k]) : riga;
+        // le mie stesse modifiche tornano indietro dal foglio: se non cambia niente non ridisegno
+        if (!stessoRecord(DB[tab][riga.id], nuovo)) arrivate++;
+        DB[tab][riga.id] = nuovo;
+      }));
+      IMPOST.versioneScript = Number(r.versione) || 1;
+      // 1.9: lo script sa tenere riservate le immagini e fare copie a tempo? (uno script 1.8.1 non lo dice)
+      IMPOST.risorse = Number(r.risorse) >= 1;
+      IMPOST.ultimoSync = r.ora;
+      if (arrivate || eraMaster !== IMPOST.master) IDX = null;
+      if (!audio && schermoAperto()) programmaPC();
+      if (audio) {
+        // Un guasto al canale dei suoni non deve fermare il diario.
+        try {
+          if (IMPOST.versioneScript >= VERSIONE_AUDIO && r.audio) riceviAudio(r.audio, partenza);
+          else {
+            if (TAVOLO_AUDIO.stato && IMPOST.versioneScript < VERSIONE_AUDIO) resetAudioTavolo();
+            TAVOLO_AUDIO.errore = r.erroreAudio || 'Per i suoni sul PC aggiorna Code.gs alla versione 6';
+            aggiornaStatoAudio();
+          }
+        } catch (e) { TAVOLO_AUDIO.errore = 'Audio temporaneamente indisponibile'; aggiornaStatoAudio(); }
+      }
+      if (conflitti) avviso(conflitti === 1 ? 'Un campo è stato cambiato anche da un altro telefono: tocca il pallino in alto per scegliere' : conflitti + ' campi cambiati anche da altri telefoni: tocca il pallino in alto per scegliere');
     }
-    if (conflitti) avviso(conflitti === 1 ? 'Un campo è stato cambiato anche da un altro telefono: tocca il pallino in alto per scegliere' : conflitti + ' campi cambiati anche da altri telefoni: tocca il pallino in alto per scegliere');
+    if (arrivate) RITMO.mosso = Date.now();   // il foglio si muove: il giro resta di 5 secondi (8-tempo.js)
 
+    // 2) spedisco
     // La v4 non verifica il vincolo di versione. Leggo, ma non le invio
     // alcuna modifica finché il deployment non è aggiornato.
     const inviate = Object.assign({}, OUTBOX);
@@ -3800,7 +3918,7 @@ async function sincronizza(manuale) {
       // se la risposta si perde (rete che cade a metà, telefono bloccato subito dopo un tocco) non so se il
       // foglio ha scritto: mi segno cosa ho mandato e con quale firma (agg). Al prossimo giro, se il foglio
       // porta la mia firma, lo riconosco come mio e non lo conto due volte (vedi confrontaConCoda)
-      chiavi.forEach(k => { if (BASI[k]) BASI[k]._inviato = { agg: inviate[k].agg, campi: inviate[k] }; });
+      chiavi.forEach(k => { if (BASI[k]) BASI[k]._inviato = { agg: inviate[k].agg, campi: inviate[k] }; SYNC.spediti.add(k); });
       try { localStorage.setItem(MEM + 'basi', JSON.stringify(BASI)); } catch (e) { /* lo salva il giro dopo */ }
       const risp = await chiamaServer({ azione: 'push', modifiche: chiavi.map(k => {
         const tab = k.split('|')[0], patch = inviate[k];
@@ -3833,7 +3951,10 @@ async function sincronizza(manuale) {
       });
       const lunghi = scartati.filter(x => !x.riprova);
       if (lunghi.length) avviso('Il foglio non ha accettato ' + lunghi.map(x => titoloRecord(x.tab, DB[x.tab] && DB[x.tab][x.id] || { id: x.id }) + ' → ' + x.campo + (x.motivo ? ' (' + x.motivo + ')' : '')).join(', ') + ': il valore resta solo su questo telefono');
-      if (scartati.some(x => x.cambiata)) {
+      // spedita senza rileggere e nel frattempo cambiata: la lettura normale la porta (è di pochi secondi fa) e i due valori si
+      // confrontano come sempre. Non è il «cambiata ancora» qui sotto, che costa la rilettura di tutto il foglio
+      if (diretto && scartati.some(x => x.cambiata)) SYNC.ancora = true;
+      else if (scartati.some(x => x.cambiata)) {
         // Leggere di nuovo anche se la scrittura è ormai fuori dal margine
         // di un minuto. Un solo tentativo immediato per evitare cicli infiniti.
         IMPOST.ultimoSync = 0;
@@ -3849,7 +3970,7 @@ async function sincronizza(manuale) {
     if (SYNC.errore) SYNC.stato = 'errore';
     SYNC.ultimo = Date.now();
     if (eraMaster && !IMPOST.master) { IDX = null; render(); }
-    else if (arrivate || eraMaster !== IMPOST.master) { IDX = null; ridisegna(); }
+    else if (arrivate || eraMaster !== IMPOST.master) { IDX = null; ridisegna(true); }
   } catch (e) {
     SYNC.stato = 'errore';
     SYNC.errore = e.message;
@@ -3860,7 +3981,8 @@ async function sincronizza(manuale) {
     if (TAVOLO_AUDIO.dopoPull) { TAVOLO_AUDIO.dopoPull = false; queueMicrotask(inviaAudio); }
 
     aggiornaStatoSync();
-    if (SYNC.ancora) { SYNC.ancora = false; programmaSync(400); }
+    // qui si rilegge sempre: chi ha chiesto un altro giro di solito aspetta quello che c'è di nuovo, non solo di spedire
+    if (SYNC.ancora) { SYNC.ancora = false; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(sincronizza, 400); }
   }
 }
 
@@ -4831,15 +4953,43 @@ function render() {
   dopoRender(r);
 }
 
-// Chiamata quando arrivano dati nuovi dal foglio: non interrompo chi sta scrivendo
-function ridisegna() {
+// Chiamata quando arrivano dati nuovi dal foglio: non interrompo chi sta scrivendo.
+// dalFoglio (1.23): il disegno non l'ha chiesto chi tiene il telefono. Con il giro di 5 secondi da ogni pagina può capitare in
+// qualunque momento, quindi: non fra il dito che tocca e il dito che si alza (il tasto cambierebbe sotto e il tocco andrebbe
+// perso), le tendine restano come sono, e quello che è scritto in un modulo e non ancora salvato torna al suo posto
+function ridisegna(dalFoglio) {
   if (MAPPA.montata) MAPPA.sporca = true;
   controllaArrivi();   // l'avviso d'arrivo non copre niente: compare anche mentre si scrive o col foglio aperto (1.9.1)
   const att = document.activeElement;
   const staScrivendo = att && att.closest && att.closest('#vista') && /INPUT|TEXTAREA|SELECT/.test(att.tagName);
-  if (foglioAperto() || staScrivendo) { DA_RIDISEGNARE = true; return; }
-  const y = window.scrollY;
+  if (foglioAperto() || staScrivendo || dalFoglio && Date.now() - RITMO.dito < 3000) { DA_RIDISEGNARE = true; return; }
+  const y = window.scrollY, com = new Map();
+  // il nome di una tendina o di un campo, uguale prima e dopo il disegno; i numeri nei titoli («Finora 4») non contano
+  const giro = fai => {
+    const visti = {};
+    document.querySelectorAll('#vista details, #vista form:not(.modulo-dadi) :is(input, textarea, select)[name], #vista [data-a="ins-cerca"]').forEach(x => {
+      const k = x.tagName === 'DETAILS' ? 'd|' + x.className + '|' + (x.querySelector('summary')?.textContent || '').replace(/\d+/g, '').trim()
+        : 'c|' + JSON.stringify(x.form?.dataset || {}) + '|' + x.name + (/radio|checkbox/.test(x.type) ? '|' + x.value : '');
+      visti[k] = (visti[k] || 0) + 1;
+      fai(x, k + '|' + visti[k]);
+    });
+  };
+  if (dalFoglio) {
+    leggiModuloDadi();   // i Dadi tengono già da sé quello che è scritto
+    giro((x, k) => {
+      if (x.tagName === 'DETAILS') com.set(k, x.open);
+      else if (/radio|checkbox/.test(x.type)) { if (x.checked !== x.defaultChecked) com.set(k, x.checked); }
+      else if (x.tagName === 'SELECT' ? [...x.options].some(o => o.selected !== o.defaultSelected) : x.value !== x.defaultValue) com.set(k, x.value);
+    });
+  }
   render();
+  if (com.size) giro((x, k) => {
+    if (!com.has(k)) return;
+    const v = com.get(k);
+    if (x.tagName === 'DETAILS') { if (x.open !== v) x.open = v; }
+    else if (/radio|checkbox/.test(x.type)) x.checked = v;
+    else { x.value = v; if (x.dataset.a === 'ins-cerca') filtraInScena(v); }
+  });
   window.scrollTo(0, y);
 }
 
@@ -5887,8 +6037,8 @@ async function riempiMiniMappa(el) {
 
 // ---------------------------------------------------------------------
 // LA PROIEZIONE DAL PC (#/proiezione): la vista grande per lo schermo del tavolo. Solo quello che vedono tutti, anche
-// se il PC ha la chiave del Master: le scene in corso nella forma pubblica (cartaScena con pubblico, il tabellone della
-// battaglia), altrimenti il viaggio, altrimenti gli eroi. Si aggiorna da sola quando arrivano i dati (ridisegna).
+// se il PC ha la chiave del Master: le carte di In scena, le scene in corso nella forma pubblica (cartaScena con pubblico, il
+// tabellone della battaglia), il viaggio, il 3D di Moria, gli eroi. Si aggiorna da sola quando arrivano i dati (ridisegna).
 // ---------------------------------------------------------------------
 // Lo stesso percorso di lettura del giocatore anche se il browser conserva
 // righe del Master. Il filtro copre anche gli accessi diretti per ID.
@@ -5909,38 +6059,53 @@ function conDatiPubblici(leggi) {
 // 1.9.1: il cartello d'arrivo sta sopra tutto il resto. preparaCartelloTv gira prima, fuori da conDatiPubblici, perché
 // scrive (la chiave locale dell'«già mostrato»); htmlCartelloTv gira dentro e legge solo dati pubblici (8-arrivi.js)
 function vistaProiezione() { preparaCartelloTv(); return conDatiPubblici(() => contenutoProiezione() + htmlCartelloTv()); }
+// 1.23: che cosa c'è sulla Proiezione, strato per strato. Lo leggono in due: la Proiezione, per disegnarsi, e la riga «Ora sulla TV» in
+// cima a In scena (8-inscena.js), così non possono dire cose diverse. Va chiamata dentro conDatiPubblici
+function stratiProiezione() {
+  const ins = statoInScena(), scene = sceneInCorso(), v = viaggioInCorso(), pos = posizioneGruppo();
+  // 1.5: il 3D della mappa dove si trova la compagnia (Moria), solo con quello che vedono tutti (dalla 1.6 WebGL)
+  const mr = pos ? elenco('mappe', m => !m.segreto && m.rilievo && typeof m.rilievo === 'object' && Array.isArray(m.riquadri) && m.riquadri.length >= 2)
+    .find(m => { const a = antenatoSuMappa(pos, m.id); return a && !a.segreto; }) : null;
+  const sotto = scene.map(g => ({ ico: (TIPI_SCENA[g.tipo] || {}).ico || 'scena', t: titoloScena(g), n: g.tipo === 'scontro' ? 'Round ' + datiScontro(g).round : '' }));
+  if (v) { const D = datiViaggio(v); sotto.push({ ico: 'viaggio', t: `${nomeDi(v.da) || v.daNome || '?'} → ${nomeDi(v.a) || v.aNome || '?'}`, n: D.arrivo ? 'arrivati' : `${D.fatto} su ${quanto(D.distanza, D.R.moria)}` }); }
+  if (mr) sotto.push({ ico: 'mappa', t: (mr.nome || 'La mappa') + ' in 3D', n: '' });
+  return { ins, scene, v, mr, sotto };
+}
 function contenutoProiezione() {
-  const ore = oreCampagna(), cal = calendario(ore);
-  let h = `<div class="proiezione"><header class="pr-testa"><span class="pr-ora">${esc(testoOra(ore))}</span><span>${esc(momentoDelGiorno(ore))} · ${cal.etichetta ? esc(cal.etichetta) : 'giorno ' + esc(cal.giorno)}</span><a class="btn btn--testo btn--piccolo pr-esci" href="#/stasera">${ico('chiudi')}Esci</a></header><div id="pr-audio"></div>`;
-  // 1.9 In scena: quello che il tavolo deve guardare. Compatta e dialogo stanno sopra il resto (la scena e il viaggio
-  // restano sotto); l'immersiva copre tutto e si toglie dal telefono del Master (8-inscena.js)
-  const ins = statoInScena();
-  if (ins && ins.modoEff !== 'immersiva') h += htmlInScena(ins, { proiezione: true });
-  const scene = sceneInCorso(), v = viaggioInCorso();
-  if (scene.length) scene.forEach(g => {
-    if (g.tipo !== 'battaglia') { h += cartaScena(g, { pubblico: true }); return; }
+  const ore = oreCampagna(), cal = calendario(ore), { ins, scene, v, mr, sotto } = stratiProiezione();
+  const immersiva = !!ins && ins.modoEff === 'immersiva', carte = ins && !immersiva ? htmlInScena(ins, { proiezione: true }) : '';
+  // Fino alla 1.22 era tutto in fila, e una scena aperta toglieva il viaggio: sulla TV nessuno scorre, quindi con due carte e uno
+  // scontro il resto finiva fuori dallo schermo senza che nessuno lo sapesse. Ora, quando le cose da mostrare sono più d'una, su uno
+  // schermo largo stanno in due colonne (carte, viaggio e mappa a sinistra, la scena a destra), e in alto una striscia le elenca
+  const striscia = sotto.length + (ins ? 1 : 0) > 1 ? `<div class="pr-striscia" role="group" aria-label="${ins ? 'Sotto le carte' : 'In corso'}">${sotto.map(x => `<span>${ico(x.ico)}<b>${esc(x.t)}</b>${x.n ? `<i>${esc(x.n)}</i>` : ''}</span>`).join('')}</div>` : '';
+  const colonne = !!(carte && sotto.length) || scene.length > 0 && !!(v || mr);
+  let h = `<div class="proiezione"><header class="pr-testa"><span class="pr-ora">${esc(testoOra(ore))}</span><span>${esc(momentoDelGiorno(ore))} · ${cal.etichetta ? esc(cal.etichetta) : 'giorno ' + esc(cal.giorno)}</span>${immersiva ? '' : striscia}<a class="btn btn--testo btn--piccolo pr-esci" href="#/stasera">${ico('chiudi')}Esci</a></header><div id="pr-audio"></div>`;
+  let hScene = '', hViaggio = '', hMappa = '';
+  scene.forEach(g => {
+    if (g.tipo !== 'battaglia') { hScene += cartaScena(g, { pubblico: true }); return; }
     const D = datiScena(g);
-    h += `<section class="sezione scena-carta"><h2>${ico('battaglia')}${esc(titoloScena(g))}</h2><div class="chips"><span class="chip chip--oro">${D.nRound ? 'Round ' + D.nRound + (D.roundMax ? ' di ' + D.roundMax : '') : 'Prima del primo round'}</span>${D.vittoria ? '<span class="chip chip--oro">Vittoria!</span>' : ''}</div>
+    hScene += `<section class="sezione scena-carta"><h2>${ico('battaglia')}${esc(titoloScena(g))}</h2><div class="chips"><span class="chip chip--oro">${D.nRound ? 'Round ' + D.nRound + (D.roundMax ? ' di ' + D.roundMax : '') : 'Prima del primo round'}</span>${D.vittoria ? '<span class="chip chip--oro">Vittoria!</span>' : ''}</div>
       ${D.evento ? `<p><strong>${esc(D.evento.titolo || '')}</strong> ${esc(D.evento.testo || '')}</p>` : ''}${tabelloneBattaglia(g, D)}</section>`;
   });
-  else if (v) {
+  if (v) {
     const D = datiViaggio(v), moria = D.R.moria;
     const pct = D.distanza ? Math.round(D.fatto / D.distanza * 100) : 0;
     const e = D.ultimo, ruolo = e ? D.R.ruoli.find(r => r.id === e.ev.ruolo) : null;
     const adesso = D.fase === 'marcia' ? `Tocca alla Guida${D.guida ? ', ' + esc(D.guida.nome) : ''}: tiro di Marcia` : D.fase === 'evento' ? 'Un evento lungo la strada' : (D.fase === 'prova' || D.fase === 'esito') && ruolo ? `Evento: ${esc(ruolo.plurale)}, tiro di ${esc(e.ev.abilita || ruolo.abilita)}` : D.fase === 'ricerca' ? 'Tiro di Ricerca: SCRUTARE' : D.fase === 'arrivo' ? 'Arrivati' : '';
-    h += `<section class="sezione viaggio-testa"><h2>${ico('viaggio')}${esc(nomeDi(v.da) || v.daNome || '?')} → ${esc(nomeDi(v.a) || v.aNome || '?')}</h2>
+    hViaggio = `<section class="sezione viaggio-testa"><h2>${ico('viaggio')}${esc(nomeDi(v.da) || v.daNome || '?')} → ${esc(nomeDi(v.a) || v.aNome || '?')}</h2>
       <div class="barra-viaggio" style="--pieno:${pct}%"><span></span></div><p class="viaggio-conto">${D.fatto} su ${esc(quanto(D.distanza, moria))}${D.arrivo ? ' · arrivati' : ' · ne mancano ' + esc(quanto(D.rimasti, moria))}</p>${adesso ? `<h3>${adesso}</h3>` : ''}</section>`;
-  } else h += `<section class="sezione"><h2>${esc(cfg('campagna', 'Unico Anello'))}</h2><p class="fioco">Nessuna scena e nessun viaggio in corso.</p></section>`;
-  // 1.5: il 3D della mappa dove si trova la compagnia (Moria), solo con quello che vedono tutti (dalla 1.6 WebGL). Lo
-  // disegna rilievoProiezione, da dopoRender; con il mouse si gira e si avvicina. Sulla tela sopra, i nomi
-  const pos = posizioneGruppo();
-  const mr = pos ? elenco('mappe', m => !m.segreto && m.rilievo && typeof m.rilievo === 'object' && Array.isArray(m.riquadri) && m.riquadri.length >= 2)
-    .find(m => { const a = antenatoSuMappa(pos, m.id); return a && !a.segreto; }) : null;
-  if (mr) h += `<section class="sezione pr-rilievo"><h2>${ico('mappa')}${esc(mr.nome || 'In 3D')}</h2><div class="pr-3d"><canvas id="pr-rilievo" data-mappa="${esc(mr.id)}" role="img" aria-label="${esc((mr.nome || 'La mappa') + ' in 3D, con la compagnia')}"></canvas><canvas id="pr-rilievo-et" aria-hidden="true"></canvas><div class="legenda-3d" id="pr-legenda-3d" role="group" aria-label="Fasce del 3D" hidden></div></div></section>`;
+  }
+  // il 3D lo disegna rilievoProiezione, da dopoRender; con il mouse si gira e si avvicina. Sulla tela sopra, i nomi
+  if (mr) hMappa = `<section class="sezione pr-rilievo"><h2>${ico('mappa')}${esc(mr.nome || 'In 3D')}</h2><div class="pr-3d"><canvas id="pr-rilievo" data-mappa="${esc(mr.id)}" role="img" aria-label="${esc((mr.nome || 'La mappa') + ' in 3D, con la compagnia')}"></canvas><canvas id="pr-rilievo-et" aria-hidden="true"></canvas><div class="legenda-3d" id="pr-legenda-3d" role="group" aria-label="Fasce del 3D" hidden></div></div></section>`;
+  const vuoto = `<section class="sezione"><h2>${esc(cfg('campagna', 'Unico Anello'))}</h2><p class="fioco">Nessuna scena e nessun viaggio in corso.</p></section>`;
+  // a destra, grande, quello che il tavolo sta giocando: la scena; se non c'è la mappa; se non c'è nemmeno quella il viaggio
+  if (colonne) h += `<div class="pr-colonne"><div class="pr-lato${carte ? ' pr-lato--carte' : ''}">${carte}${scene.length || mr ? hViaggio : ''}${scene.length ? hMappa : ''}</div><div class="pr-centro">${hScene || hMappa || hViaggio}</div></div>`;
+  else h += carte + (hScene || hViaggio || vuoto) + hMappa;
   // gli eroi, sempre: Resistenza, Speranza, Ombra e Fatica (le schede le vedono tutti)
   const eroi = personaggi().filter(p => p.stato !== 'morto' && datiScheda(p).pronta);
   if (eroi.length) h += `<section class="sezione"><div class="pr-eroi">${eroi.map(p => { const S = datiScheda(p); return `<div class="pr-eroe"><strong>${esc(p.nome)}</strong><div class="chips"><span class="chip">Resistenza ${S.resistenza}/${S.resistenzaMax}</span><span class="chip">Speranza ${S.speranza}/${S.speranzaMax}</span>${S.ombra ? `<span class="chip chip--ombra">Ombra ${S.ombra}</span>` : ''}${S.fatica ? `<span class="chip chip--fatica">Fatica ${S.fatica}</span>` : ''}${S.condizioni.map(c => `<span class="chip chip--${c.cl}">${esc(c.nome)}</span>`).join('')}</div></div>`; }).join('')}</div></section>`;
-  if (ins && ins.modoEff === 'immersiva') h += htmlInScena(ins, { proiezione: true });
+  // 1.9: l'immersiva copre tutto e si toglie dal telefono del Master; la striscia le resta sopra, in fondo
+  if (immersiva) h += htmlInScena(ins, { proiezione: true }) + striscia.replace('pr-striscia"', 'pr-striscia pr-striscia--sopra"');
   // 1.21: dietro lo scontro, il panorama del suo terreno (8-ruote.js)
   h += panoramaTerreno((scene.find(g => g.tipo === 'scontro') || {}).terreno);
   return h + '</div>';
@@ -5949,7 +6114,7 @@ function contenutoProiezione() {
 // Bozze locali. Solo moduli di contenuto scelti esplicitamente, mai credenziali,
 // comandi di gioco o note cifrate. Nessun campo di una bozza entra in DB o OUTBOX.
 const MODULI_BOZZA = new Set([
-  'sch-salva', 'sch-compagnia-salva', 'rap-salva', 'via-diario',
+  'sch-salva', 'sch-arma-salva', 'sch-compagnia-salva', 'rap-salva', 'via-diario',
   'rgn-salva', 'rgn-nota-salva', 'rgn-legami', 'scn-prep-salva',
   'png-note-salva', 'png-tabella-salva', 'arr-salva',
   'bes-nota-salva', 'bes-correggi-salva', 'bes-incontro-salva',
@@ -5993,7 +6158,7 @@ function origineBozza(f) {
   const {a, id, tab, campo, k} = f.dataset, c = DB.config;
   if (tab) return DB[tab][id];
   switch (a) {
-    case 'sch-salva': return DB.voci[id];
+    case 'sch-salva': case 'sch-arma-salva': return DB.voci[id];
     case 'sch-compagnia-salva': return c.compagnia;
     case 'rgn-salva': case 'rgn-legami': return [c[id], c['rgs-' + id.slice(4)], c['rga-' + id.slice(4)]];
     case 'rgn-nota-salva': return c['rga-sessione-' + norm(k || 'altre').replace(/[^a-z0-9]+/g, '-')];
@@ -11699,6 +11864,7 @@ async function leggiPacchetto(file) {
     avviso('Il file non è leggibile: serve il file .json del pacchetto');
     return;
   }
+  if (p && p.formato === 'unico-anello-armi-incantate') { importaArmi(p); return; }   // 1.23: fatture, flagelli e qualità (8-armi.js)
   if (p && p.formato === 'unico-anello-terreni') { importaTerreni(p); return; }   // 1.21: nomi e chiavi dei terreni riservati (8-ruote.js)
   if (!p || p.formato !== FORMATO_PACCHETTO || !(Array.isArray(p.voci) || Array.isArray(p.tabelle) || p.regole)) {
     avviso(p && p.db ? 'Questo è un backup: usa "Ripristina un backup"' : p && p.formato === 'taverna-pacchetto' ? 'Questo è un pacchetto di Taverna, non de L\'Unico Anello' : 'Questo file non è un pacchetto de L\'Unico Anello');
@@ -12631,9 +12797,11 @@ function datiScheda(pg) {
     const lotta = !COMPETENZE.includes(a.competenza);
     // a una o due mani (per il colpo potente, +1 con le armi a due mani, Base p.99): dal catalogo
     const cat = a.id ? (P.armi || []).find(x => x.id === a.id) : null;
+    // 1.23: di un'arma incantata (8-armi.js) valgono i numeri scritti, anche da quanto perfora, le mani e la distanza
+    const inc = !!Number(a.incantata);
     return Object.assign({}, a, { danno: n(a.danno) + (r.includes('dolorosa') ? 1 : 0), ferire, ingombro: n(a.ingombro), lotta,
-      grado: lotta ? migliore : competenze[a.competenza], perforante: orso ? 11 : r.includes('acuminata') ? 9 : 10, ricompense: r,
-      mani: cat ? cat.mani : a.mani || 1, distanza: !!(cat ? cat.distanza : a.distanza), lanciabile: !!(cat && cat.lanciabile) });
+      grado: lotta ? migliore : competenze[a.competenza], perforante: orso ? 11 : inc && n(a.soglia) ? clamp(n(a.soglia), 2, 10) : r.includes('acuminata') ? 9 : 10, ricompense: r,
+      mani: cat && !(inc && a.mani) ? cat.mani : a.mani || 1, distanza: !!(cat && !inc ? cat.distanza : Number(a.distanza)), lanciabile: !!(cat && cat.lanciabile) });
   };
   const armi = (Array.isArray(s.armi) ? s.armi : []).filter(a => a && a.nome).map(mappaArma);
   // senz'armi si può sempre attaccare (Base p.67), ma per quasi tutti è un ripiego e non affollo la scheda; con
@@ -12963,9 +13131,15 @@ function vistaScheda(id, sez) {
     // per gesto, con il tasto a destra. Sotto, quello che si guarda: Difesa, competenze, equipaggiamento
     const carta = (icona, titolo, sotto, tasto) => `<div class="carta-eroe">${ico(icona)}<div class="corpo"><b>${titolo}</b>${sotto}</div>${tasto}</div>`;
     // il Danno è un numero fisso, non si tira (Base p.98; la tabella delle armi è a p.100)
-    T.armi = S.armi.length ? S.armi.map((a, i) => carta('arma', esc(a.nome), `<span>Danno ${a.danno} · Ferire ${esc(ferireTesto(a.ferire))} · <i>${a.lotta ? `lotta ${a.grado}d${S.effetti.lottaPiena ? '' : ' −1'}` : a.grado + 'd'}</i></span>
-        ${a.ricompense.length ? `<span>${a.ricompense.map(r => esc(nomeRic(r))).join(', ')}</span>` : ''}${a.prestito ? `<span>In prestito da ${esc(a.prestito.daNome)} <button class="btn--in-riga" data-a="sch-prestito-rendi" data-id="${esc(a.prestito.id)}">Restituisci</button></span>` : ''}`,
-      `<button class="btn btn--primario" data-a="sch-tira" data-id="${idE}" data-k="arma:${i}" aria-label="Attacca con ${esc(a.nome)}">Attacca</button>`)).join('') : '<p class="vuoto">Nessuna arma.</p>';
+    // 1.23: un'arma incantata (8-armi.js) dice anche fattura, flagello e qualità; gli effetti stanno dietro un tocco
+    T.armi = (S.armi.length ? S.armi.map((a, i) => carta(Number(a.incantata) ? 'tesoro' : 'arma', esc(a.nome), `<span>Danno ${a.danno} · Ferire ${esc(ferireTesto(a.ferire))}${Number(a.incantata) && a.perforante < 10 ? ' · perfora con ' + a.perforante : ''} · <i>${a.lotta ? `lotta ${a.grado}d${S.effetti.lottaPiena ? '' : ' −1'}` : a.grado + 'd'}</i></span>
+        ${a.ricompense.length ? `<span>${a.ricompense.map(r => esc(nomeRic(r))).join(', ')}</span>` : ''}${a.prestito ? `<span>In prestito da ${esc(a.prestito.daNome)} <button class="btn--in-riga" data-a="sch-prestito-rendi" data-id="${esc(a.prestito.id)}">Restituisci</button></span>` : ''}${
+        Number(a.incantata) ? `<span class="arma-sotto">${esc(testoArma(a, S).sotto)}</span>${!a.grado ? `<span class="arma-manca">Nessun grado in ${esc(a.competenza)}: solo il dado impresa</span>` : ''}` : ''}`,
+      `<button class="btn btn--primario" data-a="sch-tira" data-id="${idE}" data-k="arma:${i}" aria-label="Attacca con ${esc(a.nome)}">Attacca</button>${
+        // sotto, a tutta larghezza: gli effetti e il suo modulo
+        Number(a.incantata) ? (r => '<div class="arma-piede">' + (r.length ? `<details class="arma-effetti"><summary>Effetti <span class="fioco piccolo">${r.length}</span></summary><ul>${r.map(x => `<li>${esc(x)}</li>`).join('')}</ul></details>` : '') +
+          (a.prestito ? '' : `<button type="button" class="btn btn--testo btn--piccolo arma-modifica" data-a="sch-arma" data-id="${idE}" data-i="${i}">${ico('modifica')}Modifica l'arma</button>`) + '</div>')(testoArma(a, S).ricorda) : ''}`)).join('') : '<p class="vuoto">Nessuna arma.</p>') +
+      `<button type="button" class="btn btn--testo btn--piccolo arma-nuova" data-a="sch-arma" data-id="${idE}">${ico('piu')}Arma incantata</button>`;
     T.danno = bloccoRisorseEroe(pg, S, 'resistenza');
     T.protezione = carta('d12', `Protezione ${S.protezione}d${S.benModellata ? ' +2' : ''}`, '<span>Dopo un colpo perforante</span>', `<button class="btn" data-a="sch-tira" data-id="${idE}" data-k="protezione" aria-label="Tiro di Protezione">Tira</button>`);
     T.ferite = bloccoRisorseEroe(pg, S, 'ferite');
@@ -13101,14 +13275,16 @@ function apriModificaScheda(id, sez) {
     case 'combattimento': {
       titolo = 'Combattimento';
       // le armi della scheda più una riga vuota per aggiungerne una; scegliendo dal catalogo i numeri si riempiono
-      const armi = (Array.isArray(s.armi) ? s.armi : []).filter(a => a && a.nome).concat([{}]);
+      const tutte = (Array.isArray(s.armi) ? s.armi : []).filter(a => a && a.nome), armi = tutte.concat([{}]);
       const opzArmi = sel => '<option value="">Scritta a mano</option>' + COMPETENZE.concat(['lotta']).map(c => {
         const qui = P.armi.filter(x => x.competenza === c);
         return qui.length ? `<optgroup label="${c === 'lotta' ? 'Lotta' : c}">${qui.map(x => `<option value="${esc(x.id)}" ${sel === x.id ? 'selected' : ''}>${esc(x.nome)}</option>`).join('')}</optgroup>` : '';
       }).join('');
       const opzComp = sel => COMPETENZE.concat(['lotta']).map(c => `<option value="${c}" ${sel === c ? 'selected' : ''}>${c === 'lotta' ? 'Lotta' : c}</option>`).join('');
       corpo = `<h3>Competenze</h3><div class="riga-campi">${COMPETENZE.map(c => num('comp-' + c, S.competenze[c], c, 0, 6)).join('')}</div><h3>Armi</h3>` +
-        armi.map(a => `<fieldset class="pezzo" data-pezzo="arma"><div class="riga-campi"><label class="campo"><span>${a.nome ? 'Arma' : 'Aggiungi un\'arma'}</span><select name="cat" data-a="sch-pezzo">${opzArmi(a.id)}</select></label>
+        // 1.23: le armi incantate hanno il loro modulo, più ricco; qui se ne legge solo il nome. data-i = il posto nell'elenco
+        (tutte.some(a => Number(a.incantata)) ? `<p class="nota-guida">${ico('info')}${esc(tutte.filter(a => Number(a.incantata)).map(a => a.nome).join(', '))}: si cambia dalla sua carta, con «Modifica l'arma».</p>` : '') +
+        armi.map((a, i) => Number(a.incantata) ? '' : `<fieldset class="pezzo" data-pezzo="arma" data-i="${a.nome ? i : ''}"><div class="riga-campi"><label class="campo"><span>${a.nome ? 'Arma' : 'Aggiungi un\'arma'}</span><select name="cat" data-a="sch-pezzo">${opzArmi(a.id)}</select></label>
           <label class="campo"><span>Nome</span><input type="text" name="nome" value="${esc(a.nome || '')}" placeholder="Es. Ascia del nonno"></label></div>
           <div class="riga-campi">${num('danno', a.danno, 'Danno', 0, 20)}<label class="campo campo--num"><span>Ferire</span><input type="text" name="ferire" value="${esc(ferireTesto(a.ferire))}" placeholder="18 o 18/20" inputmode="numeric"></label>${num('ingombro', a.ingombro, 'Ingombro', 0, 20)}
           <label class="campo"><span>Competenza</span><select name="competenza">${opzComp(a.competenza || 'ASCE')}</select></label></div>
@@ -13219,7 +13395,10 @@ function salvaModificaScheda(f) {
         else o[campo] = Number(q(campo).value) || 0;
         return o;
       };
-      s.armi = [...f.querySelectorAll('fieldset[data-pezzo="arma"]')].filter(fs => !(fs.querySelector('[name="togli"]') || {}).checked).map(fs => leggi(fs, 'arma')).filter(Boolean);
+      // ognuna torna al suo posto: quelle che il modulo non mostra (le incantate, 1.23) restano com'erano
+      const pezzi = [...f.querySelectorAll('fieldset[data-pezzo="arma"]')], valori = pezzi.map(fs => (fs.querySelector('[name="togli"]') || {}).checked ? null : leggi(fs, 'arma'));
+      s.armi = (Array.isArray(s.armi) ? s.armi : []).filter(a => a && a.nome).map((a, i) => { const j = pezzi.findIndex(fs => fs.dataset.i === String(i)); return j < 0 ? a : valori[j]; })
+        .concat(valori.filter((x, j) => pezzi[j].dataset.i === '')).filter(Boolean);
       s.armatura = leggi(f.querySelector('fieldset[data-pezzo="armatura"]'), 'protezione');
       s.elmo = leggi(f.querySelector('fieldset[data-pezzo="elmo"]'), 'protezione');
       s.scudo = leggi(f.querySelector('fieldset[data-pezzo="scudo"]'), 'difesa');
@@ -13513,7 +13692,7 @@ function preparaTiro(pg, cosa, ctx) {
     if (a.lotta && !E.lottaPiena) voce(-1, 'attacco di lotta', 'Base p.67');
     // info: quello che serve a leggere il colpo (dopoIlTiro, 8-tavolo.js), con i danni speciali di quest'arma (Base p.99)
     const lontano = !!(a.distanza || ctx?.distanza);
-    D.info = Object.assign({ danno: a.danno, ferire: a.ferire, perforante: a.perforante, forza: S.attr.FORZA + E.colpoPotentePiu, mani: a.mani, scudo: !!S.scudo && !lontano && a.mani !== 2 }, specialiArma(a.competenza, a.id, a.nome, lontano));
+    D.info = Object.assign({ danno: a.danno, ferire: a.ferire, perforante: a.perforante, forza: S.attr.FORZA + E.colpoPotentePiu, mani: a.mani, scudo: !!S.scudo && !lontano && a.mani !== 2, ricorda: testoArma(a, S).ricorda }, specialiArma(a.competenza, a.id, a.nome, lontano));
     // Dritto al bersaglio (Base p.85): gli attacchi a distanza sono favoriti. "A distanza" lo dice il catalogo dell'arma
     if (E.favoritoDistanza && (a.distanza || ctx?.distanza)) fav.push('Dritto al bersaglio');
     // Furioso dei Beorniani: da feriti gli attacchi sono favoriti (Terre Selvagge p.2)
@@ -13600,6 +13779,7 @@ function foglioTiro() {
     : attacco ? `Attacco · Danno ${D.info.danno} · Ferire ${Array.isArray(D.info.ferire) ? D.info.ferire.join('/') : D.info.ferire || '—'} · ${D.dadi}d` : `Armatura ed elmo: ${D.dadi}d${D.piu ? ', +' + D.piu + ' al risultato' : ''}`].concat(D.favorito).join(' · ');
   let h = '';
   // il numero che la scheda non può sapere: senza, il tiro non si può leggere. Perciò sta in cima e non fra i modificatori
+  if (attacco && D.info.ricorda.length) h += `<ul class="arma-ricorda">${D.info.ricorda.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;   // 1.23
   if (attacco) h += campo('difesa', D.difesa, 'Difesa del nemico', `Si somma al TN di FORZA ${D.tn} (Base p.98)`, '0');
   if (D.tipo === 'protezione') h += campo('tn', D.tn, 'Ferire dell\'arma nemica', 'È il TN di questo tiro (Base p.99)', '—');
 
@@ -13817,6 +13997,7 @@ function foglioFineSessione(riempi) {
 // Click: form = il modulo che contiene il tasto (se c'è); submit e change: il modulo.
 // ---------------------------------------------------------------------
 async function azioneScheda(a, el, form) {
+  if (a.indexOf('sch-arma') === 0) { await azioneArma(a, el, form); return; }   // 1.23: le armi incantate (8-armi.js)
   const id = el.dataset.id || (form && form.dataset.id) || '';
   const pg = id && DB.voci[id] && DB.voci[id].tipo === 'pg' ? DB.voci[id] : null;
   const opz = pg && pg.demo ? { locale: true } : {};
@@ -14758,6 +14939,174 @@ function stratiLocali() {
 }
 
 // =====================================================================
+// LE ARMI INCANTATE (1.23)
+// ---------------------------------------------------------------------
+// Un'arma famosa (Base p.162-166) preparata a mano dal Master sulla scheda di un eroe. Si parte da un'arma del catalogo e si cambia
+// quello che si vuole: nome, numeri, fattura, flagelli, qualità, effetti scritti liberi. Sta in scheda.armi con le altre, con in più
+//   incantata 1 · fattura · flagelli [id o testo libero] · qualita [id] · soglia (da quanto perfora, vuoto = 10) · mani · distanza ·
+//   effetti (testo)
+// e per il resto è un'arma come le altre: si usa con la COMPETENZA dell'eroe, dalla scheda e dallo Scontro.
+//
+// CHE COSA FA L'APP DA SOLA: niente che non sia scritto nei numeri. Le qualità che cambiano Danno, Ferire o la soglia li propongono
+// (Usa questi numeri), e chi prepara l'arma conferma o corregge. Tutto il resto, flagelli compresi, è un promemoria accanto
+// all'attacco: se il nemico è del tipo giusto lo sa il Master. Le regole di composizione del manuale sono solo avvisi.
+//
+// DA DOVE VENGONO I NOMI. Fatture, flagelli e qualità stanno in un file privato (unico-anello-armi-incantate.json), che entra dallo
+// stesso tasto dei pacchetti e diventa la riga pubblica 'pac-armi-incantate': i giocatori leggono gli effetti delle loro armi, e nel
+// codice dell'app non c'è niente del manuale. Senza il file il modulo funziona lo stesso, con gli effetti scritti a mano.
+// La scheda la vedono tutti: un segreto dell'arma va nelle note del Master, non qui (lo dice il modulo).
+// =====================================================================
+function datiArmi() {
+  const v = cfg('pac-armi-incantate', null) || {}, lista = x => Array.isArray(x) ? x.filter(y => y && y.id && y.nome) : [];
+  return { fatture: lista(v.fatture), flagelli: lista(v.flagelli), qualita: lista(v.qualita) };
+}
+// Come si legge un'arma incantata: { sotto (la riga sotto il nome), ricorda (le frasi da tenere a mente quando si attacca) }.
+// Una qualità tutta nei numeri resta solo di nome, perché il suo effetto è già nel Danno, nel Ferire o nella soglia
+function testoArma(a, S) {
+  if (!a || !Number(a.incantata)) return { sotto: '', ricorda: [] };
+  const C = datiArmi(), nome = (l, id) => (l.find(x => x.id === id) || {}).nome || id;
+  const fl = (Array.isArray(a.flagelli) ? a.flagelli : []).map(id => nome(C.flagelli, id)), elenco = fl.join(' e ');
+  const ric = (Array.isArray(a.qualita) ? a.qualita : []).map(id => C.qualita.find(q => q.id === id) || { id, nome: nomeRicompensa(id) });
+  const testi = ric.map(q => {
+    const t = String((q.effetti && (q.effetti[a.fattura] || q.effetti.tutte)) || '');
+    return t && !(q.soloNumeri || []).includes(a.fattura) ? `${q.nome}: ${t}${/VALORE/.test(t) && S ? ` (VALORE ${S.valore})` : ''}` : '';
+  });
+  return { sotto: [a.fattura ? 'Fattura ' + nome(C.fatture, a.fattura).toLowerCase() : '', fl.length ? 'flagello: ' + elenco : ''].concat(ric.map(q => q.nome)).filter(Boolean).join(' · '),
+    ricorda: (fl.length ? ['Flagello: ' + elenco] : []).concat(testi, String(a.effetti || '').split('\n').map(x => x.trim())).filter(Boolean) };
+}
+
+// Il modulo, per un'arma nuova (i vuoto) o per una già sulla scheda
+function foglioArma(pgId, i) {
+  const pg = DB.voci[pgId];
+  if (!pg) return;
+  const S = datiScheda(pg), P = datiPacchetto(), C = datiArmi(), nuova = i === '' || i === undefined;
+  const a = nuova ? {} : (Array.isArray(S.s.armi) ? S.s.armi : []).filter(x => x && x.nome)[Number(i)];
+  if (!a) return;
+  const presi = x => Array.isArray(a[x]) ? a[x] : [], liberi = presi('flagelli').filter(f => !C.flagelli.some(x => x.id === f));
+  const num = (k, v, etich, min, max, vuoto) => `<label class="campo campo--num"><span>${etich}</span><input type="number" name="${k}" value="${esc(v === undefined || v === null ? '' : v)}" min="${min}" max="${max}" inputmode="numeric"${vuoto ? ` placeholder="${vuoto}"` : ''}></label>`;
+  const opz = (l, sel) => l.map(([v, t]) => `<option value="${esc(v)}" ${String(sel) === String(v) ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  const spunte = (nome, l, on) => `<div class="pillole">${l.map(x => `<label><input type="checkbox" name="${nome}" value="${esc(x.id)}" ${on.includes(x.id) ? 'checked' : ''}><span>${esc(x.nome)}</span></label>`).join('')}</div>`;
+  const catalogo = '<option value="">Scritta a mano</option>' + COMPETENZE.concat(['lotta']).map(c => { const qui = P.armi.filter(x => x.competenza === c && x.id !== 'mani-nude'); return qui.length ? `<optgroup label="${c === 'lotta' ? 'Lotta' : c}">${opz(qui.map(x => [x.id, x.nome]), a.id)}</optgroup>` : ''; }).join('');
+  apriFoglio(`<div class="foglio-testa"><h2 class="t2">${nuova ? 'Un\'arma incantata' : esc(a.nome)}</h2><button type="button" class="btn-icona" data-a="chiudi" aria-label="Chiudi">${ico('chiudi')}</button></div>
+    <form class="modulo-arma" data-a="sch-arma-salva" data-id="${esc(pgId)}" data-k="${nuova ? 'nuova' : esc(i)}" novalidate>
+      <div class="riga-campi"><label class="campo"><span>Parti da</span><select name="cat" data-a="sch-arma-base">${catalogo}</select></label>
+        <label class="campo"><span>Nome</span><input type="text" name="nome" value="${esc(a.nome || '')}" maxlength="60" autocomplete="off" placeholder="Come la chiamano"></label></div>
+      <div class="riga-campi arma-numeri">${num('danno', a.danno, 'Danno', 0, 30)}<label class="campo campo--num"><span>Ferire</span><input type="text" name="ferire" value="${esc(Array.isArray(a.ferire) ? a.ferire.join('/') : a.ferire ?? '')}" placeholder="18 o 18/20" inputmode="numeric"></label>${num('soglia', a.soglia, 'Perfora con', 2, 10, '10')}${num('ingombro', a.ingombro, 'Ingombro', 0, 20)}</div>
+      <div class="riga-campi"><label class="campo"><span>Competenza</span><select name="competenza">${opz(COMPETENZE.map(c => [c, c]).concat([['lotta', 'Lotta']]), a.competenza || 'SPADE')}</select></label>
+        <label class="campo"><span>Si usa</span><select name="mani">${opz([['1', 'A una mano'], ['1o2', 'A una o due mani'], ['2', 'A due mani']], a.mani || 1)}</select></label></div>
+      <label class="interruttore"><span>Arma a distanza</span><input type="checkbox" name="distanza" ${Number(a.distanza) ? 'checked' : ''}></label>
+      <p class="arma-grado piccolo" data-arma="grado" role="status"></p>
+      ${C.fatture.length ? `<h3>Fattura</h3><div class="pillole">${[{ id: '', nome: 'Non detta' }].concat(C.fatture).map(x => `<label><input type="radio" name="fattura" value="${esc(x.id)}" ${(a.fattura || '') === x.id ? 'checked' : ''}><span>${esc(x.nome)}</span></label>`).join('')}</div>` : ''}
+      <h3>Flagello di</h3>${spunte('flagello', C.flagelli, presi('flagelli'))}
+      <label class="campo"><span>Altro, scritto da te</span><input type="text" name="flagello-altro" value="${esc(liberi.join(', '))}" maxlength="80" autocomplete="off" placeholder="Separati da virgole"></label>
+      <h3>Qualità</h3>${C.qualita.length ? '<p class="fioco piccolo">Ricompense incantate (Base p.165-166)</p>' + spunte('qualita', C.qualita, presi('qualita'))
+        : `<p class="nota-guida">${ico('info')}I nomi delle ricompense incantate arrivano da un file privato: Impostazioni → Importa un pacchetto. Intanto puoi scrivere gli effetti qui sotto.</p>`}
+      ${P.ricompense.some(r => (r.su || []).includes('arma')) ? '<p class="fioco piccolo">Ricompense comuni (Base p.79): queste si sommano da sole ai numeri</p>' + spunte('ric', P.ricompense.filter(r => (r.su || []).includes('arma')), presi('ricompense')) : ''}
+      <div data-arma="dice" role="status"></div>
+      <label class="campo"><span>Note ed effetti, scritti da te</span><textarea name="effetti" rows="3" maxlength="900" placeholder="Una riga per effetto: li rileggi quando attacchi">${esc(a.effetti || '')}</textarea></label>
+      <p class="fioco piccolo">${ico('info')} La scheda la vedono tutti: quello che l'eroe non sa ancora dell'arma scrivilo altrove. L'app non applica da sola nessun effetto.</p>
+      <div class="foglio-piede">${nuova ? '' : `<button type="button" class="btn btn--pericolo" data-a="sch-arma-togli" data-id="${esc(pgId)}" data-i="${esc(i)}">Togli</button>`}<button type="button" class="btn" data-a="chiudi">Annulla</button><button class="btn btn--primario" type="submit">${ico('check')}Salva</button></div></form>`);
+  aggiornaArma(document.querySelector('.foglio form.modulo-arma'));
+}
+
+// Mentre si compila: quanti dadi tira l'eroe, che cosa fanno le qualità scelte, i numeri proposti e che cosa non torna con il
+// manuale. usa = il tasto «Usa questi numeri»
+function aggiornaArma(f, usa) {
+  const pg = DB.voci[f.dataset.id], S = pg && datiScheda(pg);
+  if (!S) return;
+  const C = datiArmi(), v = n => (f.elements[n] ? f.elements[n].value : '').trim(), spunte = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value);
+  const base = datiPacchetto().armi.find(x => x.id === v('cat')), comp = v('competenza'), fatt = (f.querySelector('[name="fattura"]:checked') || {}).value || '';
+  const gradi = comp === 'lotta' ? Math.max(0, ...COMPETENZE.map(c => S.competenze[c])) : S.competenze[comp] || 0, distanza = f.elements.distanza.checked;
+  const grado = f.querySelector('[data-arma="grado"]');
+  grado.classList.toggle('avviso-piccolo', !gradi);
+  grado.textContent = gradi ? `${pg.nome} la usa con ${comp === 'lotta' ? 'la competenza migliore' : comp}: ${gradi} ${gradi === 1 ? 'dado' : 'dadi'}.` : `${pg.nome} non ha gradi in ${comp === 'lotta' ? 'nessuna competenza' : comp}: con quest'arma tirerebbe solo il dado impresa.`;
+
+  // i numeri: quelli dell'arma di partenza più quelli delle qualità, così toccare il tasto due volte non li somma due volte
+  const scelte = spunte('qualita').map(id => C.qualita.find(q => q.id === id)).filter(Boolean), piu = { danno: 0, ferire: 0, soglia: 0 };
+  scelte.forEach(q => { const n = (q.numeri && (q.numeri[fatt] || q.numeri.tutte)) || {}; piu.danno += Number(n.danno) || 0; piu.ferire += Number(n.ferire) || 0; if (n.soglia) piu.soglia = Math.min(piu.soglia || 10, Number(n.soglia)); });
+  const conNumeri = piu.danno || piu.ferire || piu.soglia;
+  let dice = scelte.map(q => { const t = (q.effetti && (q.effetti[fatt] || q.effetti.tutte)) || (q.effetti ? 'dipende dalla fattura: scegline una.' : ''); return `<p class="piccolo"><strong>${esc(q.nome)}</strong> ${esc(t)}</p>`; }).join('');
+  if (base) {
+    const nuovi = { danno: String((Number(base.danno) || 0) + piu.danno), soglia: piu.soglia ? String(piu.soglia) : '',
+      ferire: base.ferire === null || base.ferire === undefined ? '' : [].concat(base.ferire).map(x => Number(x) + piu.ferire).join('/') };
+    if (usa) { Object.keys(nuovi).forEach(k => { f.elements[k].value = nuovi[k]; }); f.dataset.usati = '1'; f.elements.danno.dispatchEvent(new Event('change', { bubbles: true })); }
+    if ((conNumeri || f.dataset.usati) && Object.keys(nuovi).some(k => v(k) !== nuovi[k])) dice += `<div class="arma-proposta"><p>Con queste qualità: <strong>Danno ${esc(nuovi.danno)} · Ferire ${esc(nuovi.ferire || '—')} · perfora con ${esc(nuovi.soglia || 10)}</strong></p><button type="button" class="btn btn--piccolo" data-a="sch-arma-numeri">Usa questi numeri</button></div>`;
+  } else if (conNumeri) dice += `<p class="arma-proposta">Da aggiungere tu ai numeri: ${esc([piu.danno ? 'Danno +' + piu.danno : '', piu.ferire ? 'Ferire +' + piu.ferire : '', piu.soglia ? 'perfora con ' + piu.soglia : ''].filter(Boolean).join(', '))}.</p>`;
+
+  const guai = [], comuni = spunte('ric'), fl = spunte('flagello'), F = C.fatture.find(x => x.id === fatt), quante = scelte.length + comuni.length;
+  if (quante > 3) guai.push(`Sono ${quante} qualità: il manuale ne prevede al massimo 3 (Base p.165).`);
+  if (C.qualita.length && quante && !scelte.length) guai.push('Per il manuale serve almeno una ricompensa incantata (Base p.165).');
+  scelte.forEach(q => {
+    if (fatt && Array.isArray(q.fatture) && q.fatture.length && !q.fatture.includes(fatt)) guai.push(`${q.nome} è di fattura ${q.fatture.map(id => ((C.fatture.find(x => x.id === id) || {}).nome || id).toLowerCase()).join(' o ')}.`);
+    if (q.oggetto === 'mischia' && distanza) guai.push(`${q.nome} è per le armi da mischia.`);
+    if (q.oggetto === 'distanza' && !distanza) guai.push(`${q.nome} è per le armi a distanza.`);
+    if (q.oggetto === 'arco' && comp !== 'ARCHI') guai.push(`${q.nome} è per gli archi.`);
+    if (q.comune && comuni.includes(q.comune)) guai.push(`${q.nome} e ${nomeRicompensa(q.comune)} non stanno sulla stessa arma (Base p.165).`);
+  });
+  if (F && F.quanti) {
+    const altri = v('flagello-altro');
+    if (!altri && !fl.includes('nemico') && (fl.length !== Number(F.quanti) || fl.some(x => !F.flagelli.includes(x)))) guai.push(`Di fattura ${F.nome.toLowerCase()}: ${Number(F.quanti) === 1 ? 'un flagello' : F.quanti + ' flagelli'} fra ${F.flagelli.map(id => (C.flagelli.find(x => x.id === id) || {}).nome || id).join(', ')} (Base p.163).`);
+    if (scelte.length && !scelte.some(q => q.senzaFlagello || (q.flagello || []).includes(fatt))) guai.push(`Un'arma di fattura ${F.nome.toLowerCase()} vuole almeno una qualità legata al flagello (Base p.165).`);
+  }
+  if (guai.length) dice += `<div class="avviso-carico arma-guai">${ico('info')}<div>${guai.map(x => `<p>${esc(x)}</p>`).join('')}<p class="fioco">Sono solo avvisi: decidi tu.</p></div></div>`;
+  const box = f.querySelector('[data-arma="dice"]');
+  if (box._html !== dice) box.innerHTML = box._html = dice;
+}
+document.addEventListener('input', e => { const f = e.target.form; if (f && f.dataset.a === 'sch-arma-salva') aggiornaArma(f); });
+document.addEventListener('change', e => { const f = e.target.form; if (f && f.dataset.a === 'sch-arma-salva') aggiornaArma(f); });
+
+// I tasti 'sch-arma…' (li manda qui azioneScheda, 7-schede.js)
+async function azioneArma(a, el, f) {
+  const pg = DB.voci[(f || el).dataset.id || el.dataset.id];
+  if (!pg) return;
+  const armi = () => (Array.isArray((pg.scheda || {}).armi) ? pg.scheda.armi : []).filter(x => x && x.nome), opz = pg.demo ? { locale: true } : {};
+  if (a === 'sch-arma') { foglioArma(pg.id, el.dataset.i); return; }
+  if (a === 'sch-arma-numeri') { aggiornaArma(f, true); return; }
+  if (a === 'sch-arma-base') {
+    // scelta l'arma di partenza i numeri si riempiono; il nome solo se è vuoto o era quello di un'altra arma del catalogo
+    const P = datiPacchetto(), x = P.armi.find(y => y.id === el.value), E = f.elements;
+    if (x) {
+      if (!E.nome.value.trim() || P.armi.some(y => y.nome === E.nome.value.trim())) E.nome.value = x.nome;
+      E.danno.value = x.danno ?? ''; E.ferire.value = [].concat(x.ferire ?? '').join('/'); E.ingombro.value = x.ingombro ?? ''; E.soglia.value = '';
+      E.competenza.value = COMPETENZE.includes(x.competenza) ? x.competenza : 'lotta'; E.mani.value = String(x.mani || 1); E.distanza.checked = !!x.distanza;
+    }
+    aggiornaArma(f);
+    return;
+  }
+  if (a === 'sch-arma-togli') {
+    const i = Number(el.dataset.i), x = armi()[i];
+    if (!x || !await chiedi(`Togliere ${x.nome}?`, `Sparisce dalla scheda di ${pg.nome}, con le sue qualità e le note.`, 'Togli', true)) return;
+    salva('voci', { id: pg.id, scheda: Object.assign({}, DB.voci[pg.id].scheda, { armi: armi().filter((y, j) => j !== i) }) }, opz);
+    chiudiFoglio(); render();
+    return;
+  }
+  if (a !== 'sch-arma-salva') return;
+  const E = f.elements, spunte = n => [...f.querySelectorAll(`[name="${n}"]:checked`)].map(x => x.value), numeri = String(E.ferire.value).split(/[\/,\s]+/).map(Number).filter(x => isFinite(x) && x > 0);
+  if (!E.nome.value.trim()) { avviso('Dai un nome all\'arma'); E.nome.focus(); return; }
+  const o = { id: E.cat.value, nome: E.nome.value.trim(), danno: Number(E.danno.value) || 0, ferire: !numeri.length ? null : numeri.length > 1 ? numeri.slice(0, 2) : numeri[0], ingombro: Number(E.ingombro.value) || 0,
+    competenza: E.competenza.value, ricompense: spunte('ric'), incantata: 1, mani: E.mani.value === '1o2' ? '1o2' : Number(E.mani.value), distanza: E.distanza.checked ? 1 : 0,
+    soglia: E.soglia.value === '' ? '' : clamp(Number(E.soglia.value) || 10, 2, 10), fattura: (f.querySelector('[name="fattura"]:checked') || {}).value || '',
+    flagelli: spunte('flagello').concat(E['flagello-altro'].value.split(',').map(x => x.trim()).filter(Boolean)), qualita: spunte('qualita'), effetti: E.effetti.value.trim() };
+  const lista = armi(), k = f.dataset.k;
+  // senza il file delle armi le sue spunte non ci sono: quello che l'arma aveva già resta
+  if (k !== 'nuova' && lista[Number(k)] && !datiArmi().qualita.length) ['qualita', 'fattura'].forEach(c => { if (lista[Number(k)][c]) o[c] = lista[Number(k)][c]; });
+  if (k === 'nuova') lista.push(o); else lista[Number(k)] = o;
+  salva('voci', { id: pg.id, scheda: Object.assign({}, DB.voci[pg.id].scheda, { armi: lista }) }, opz);
+  chiudiFoglio(f); render();
+  avviso(`${o.nome}: sulla scheda di ${pg.nome}`);
+}
+
+// Il file privato con fatture, flagelli e qualità: entra dallo stesso tasto dei pacchetti (leggiPacchetto, 5-importa.js)
+function importaArmi(p) {
+  if (IMPOST.url && !IMPOST.master) { avviso('Le armi incantate le importa il Master, collegato con la sua chiave'); return; }
+  const lista = x => (Array.isArray(x) ? x : []).filter(y => y && /^[a-z0-9-]{1,40}$/.test(y.id) && y.nome), v = { fatture: lista(p.fatture), flagelli: lista(p.flagelli), qualita: lista(p.qualita) };
+  if (!v.qualita.length) { avviso('In questo file non ci sono qualità'); return; }
+  salva('config', { id: 'pac-armi-incantate', valore: v, segreto: 0, eliminato: 0 });
+  avviso(`${v.qualita.length} ricompense incantate pronte: le trovi in Eroe, Combattimento, Arma incantata`);
+  render();
+}
+
+// =====================================================================
 // ARRIVI E PROMEMORIA (1.9.1, U4): dove siete, cosa c'è da fare qui e come si torna indietro
 // ---------------------------------------------------------------------
 // Il modello è quello di Taverna 1.13.1 (8-arrivi.js), adattato a Unico Anello: la Proiezione è una pagina sola
@@ -15013,6 +15362,7 @@ function titoloArrivo(a, c) {
 // così ricaricare non lo ripete (resta a un tocco da «Cosa c'è qui»). Ad app nascosta, o sulla Proiezione, aspetto: si
 // vedrà alla prima occasione, purché il gruppo sia ancora lì e non siano passate più di sei ore.
 function controllaArrivi() {
+  controllaNotifiche();   // 1.23: gli stessi momenti, un'altra fascia (8-notifiche.js)
   const box = document.getElementById('arrivi');
   if (!box) return;
   let nuovo = false;
@@ -19470,9 +19820,14 @@ function sezioneInScena() {
   const master = IMPOST.master || !IMPOST.url;
   const S = statoInScena();
   const riservatoAcceso = S && S.voci.some(x => x.r === 'x');
-  let h = `<section class="sezione ins-adesso"><h2>${ico('schermo')}Adesso in scena</h2>`;
+  // 1.23: che cosa si vede adesso, carte e quello che c'è sotto. È la stessa lettura da cui si disegna la Proiezione
+  // (stratiProiezione, 2-viste.js). Se il PC è acceso l'app non lo sa: dice che cosa mostra la Proiezione, quando è aperta
+  const L = conDatiPubblici(() => stratiProiezione()), sotto = L.sotto.map(x => esc(x.t) + (x.n ? ` <span class="fioco">(${esc(x.n)})</span>` : '')).join(', ');
+  const tutto = L.ins && L.ins.modoEff === 'immersiva', carte = L.ins ? L.ins.voci.map(x => esc(x.nome)).join(', ') : '';
+  let h = `<p class="ins-tv" role="status">${ico('schermo')}<span><b>Ora sulla TV:</b> ${carte ? `${carte}${tutto ? ' a tutto schermo' : ''}${sotto ? ` · <b>${tutto ? 'coperti' : 'sotto'}:</b> ${sotto}` : ''}` : sotto || 'solo gli eroi, nessuna scena e nessun viaggio'}</span></p>
+    <section class="sezione ins-adesso"><h2>${ico('schermo')}Adesso in scena</h2>`;
   if (!S) {
-    h += '<p class="fioco">Niente in scena: la Proiezione mostra la mappa e il viaggio. Scegli sotto chi o cosa mostrare al tavolo.</p>';
+    h += '<p class="fioco">Niente in scena. Scegli sotto chi o cosa mostrare al tavolo: le carte vanno sopra a scena, viaggio e mappa, che restano.</p>';
   } else {
     h += `<div class="ins-modi" role="group" aria-label="Come si vede">${Object.entries(INS_MODI).map(([k, n]) =>
       `<button type="button" class="btn btn--piccolo${S.modoEff === k ? ' attivo' : ''}" data-a="ins-modo" data-modo="${k}" aria-pressed="${S.modoEff === k}">${esc(n)}</button>`).join('')}
@@ -19480,7 +19835,7 @@ function sezioneInScena() {
     h += htmlInScena(S, { comandi: true });
     h += `<div class="azioni azioni--strette ins-azioni">
       <button type="button" class="btn btn--piccolo${S.attenua ? ' attivo' : ''}" data-a="ins-attenua" aria-pressed="${S.attenua ? 'true' : 'false'}">${ico('suono')}Abbassa l'ambiente</button>
-      <button type="button" class="btn btn--piccolo btn--pericolo" data-a="ins-svuota">${ico('mappa')}Torna alla mappa</button></div>`;
+      <button type="button" class="btn btn--piccolo btn--pericolo" data-a="ins-svuota">${ico('chiudi')}Togli le carte</button></div>`;
     if (S.modo === 'dialogo' && S.voci.length === 1) h += '<p class="fioco piccolo">Aggiungi un secondo ritratto per il dialogo.</p>';
     if (S.troppi) h += `<p class="avviso-piccolo">${ico('info')}Il dialogo regge due ritratti: ne sono in scena ${S.voci.length}, e li mostro tutti in vista compatta.</p>`;
     if (S.scade) h += `<p class="fioco piccolo">${ico('clessidra')}Una copia temporanea finisce da sola alle ${esc(new Date(S.scade).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }))}.</p>`;
@@ -19633,7 +19988,7 @@ async function azioneInScena(a, el, form) {
     case 'ins-togli': if (cambiaInScena('togli', { k: el.dataset.k })) aggiorna(); break;
     case 'ins-modo': if (cambiaInScena('modo', { modo: el.dataset.modo })) aggiorna(); break;
     case 'ins-attenua': if (cambiaInScena('attenua')) aggiorna(); break;
-    case 'ins-svuota': if (cambiaInScena('svuota')) { avviso('La Proiezione torna alla mappa'); aggiorna(); } break;
+    case 'ins-svuota': if (cambiaInScena('svuota')) { avviso('Carte tolte dalla Proiezione'); aggiorna(); } break;
     case 'ins-cerca': filtraInScena(el.value); break;
   }
 }
@@ -20600,6 +20955,134 @@ function azioneSchermo(a, el) {
   }
 }
 
+// =====================================================================
+// LE NOTIFICHE DI COMBATTIMENTO (1.23)
+// ---------------------------------------------------------------------
+// Quando in uno scontro un eroe viene colpito, si ferisce, perde i sensi o è morente, lo dice una fascia rossa in alto su ogni
+// telefono, da qualunque pagina, e in grande sulla Proiezione. Dei nemici un avviso piccolo, solo sui telefoni.
+//
+// DA DOVE VENGONO. Non c'è niente di nuovo sul foglio: si leggono i passi dello scontro ('spa-') e le condizioni sulle schede
+// degli eroi, sempre dentro conDatiPubblici. Così il telefono del Master, che ha anche le righe segrete, dice le stesse cose
+// degli altri, e un numero dei nemici non può finirci per sbaglio. La perdita di Resistenza la legge solo chi è stato colpito,
+// come nella sua carta dello Scontro (carteEroeScontro).
+//
+// UNA VOLTA SOLA. I passi già guardati restano in memoria (NOTIFICHE.visti, anche ricaricando la pagina). Quelli scritti da
+// questo telefono sono già visti (scriviPassi, 8-scene.js): chi tocca ha già il suo avviso. Con l'app dietro o lo schermo
+// spento non si segna niente: al ritorno si vedono i colpi degli ultimi dieci minuti, i più vecchi restano nella cronaca.
+// Con l'app chiusa non arriva nulla: servirebbe un servizio che spinge i messaggi, e il foglio Google non lo è.
+//
+// Fuori di proposito: attacchi mancati (stanno nella cronaca), battaglia campale, fonti di danno.
+// =====================================================================
+const NOTIFICHE = {
+  scena: '',          // lo scontro a cui si riferisce quello che segue
+  visti: new Set(),   // gli id dei passi già guardati
+  eroi: {},           // le condizioni di ogni eroe all'ultimo sguardo: { ferito, morente, sensi }. Le aggiorna anche salva (1-core.js)
+  carte: [],          // quelle in vista: { id, eroe (rossa) o no, mia, titolo, sotto, fino }
+  timer: 0
+};
+const NOTIFICA_DURA = { mia: 60000, eroe: 8000, nemico: 6000 };   // ms. La propria resta finché non si decide il colpo
+
+function controllaNotifiche() {
+  const box = document.getElementById('notifiche'), N = NOTIFICHE, adesso = Date.now();
+  if (!box) return;
+  clearTimeout(N.timer);
+  const tv = rotta().vista === 'proiezione', io = tv ? '' : IMPOST.pg;
+  const L = !sceneInCorso().some(x => x.tipo === 'scontro') ? null : conDatiPubblici(() => {
+    const g = sceneInCorso().find(x => x.tipo === 'scontro');
+    if (!g) return null;
+    const D = datiScontro(g);
+    D.eroi.forEach(e => { const S = DB.voci[e.id] ? datiScheda(DB.voci[e.id]) : null; e.adesso = S && S.pronta ? { ferito: S.ferito, morente: S.morente, sensi: !S.resistenza } : null; });
+    return D;
+  });
+  if (!L) N.carte = [];
+  else if (!document.hidden) {
+    const chiave = MEM + 'notifiche', nuovo = N.scena !== L.g.id;
+    let limite = 600000;
+    if (nuovo) {
+      // un altro scontro, o la pagina appena aperta. Se questo telefono non lo ha mai guardato vale solo quello che è appena successo
+      // I passi già scritti da qui (scriviPassi) restano visti: chi avvia lo scontro li scrive prima di questo primo sguardo
+      N.scena = L.g.id; N.eroi = {}; N.carte = [];
+      let m = null;
+      try { m = JSON.parse(localStorage.getItem(chiave) || 'null'); } catch (e) { /* memoria illeggibile: come la prima volta */ }
+      if (m && m.scena === N.scena && Array.isArray(m.visti)) m.visti.forEach(id => N.visti.add(id)); else limite = 120000;
+    }
+    const cod = n => (L.perN[n] || {}).codice || 'Un nemico', nome = id => (L.perPg[id] || {}).nome || nomeDi(id) || 'Un eroe';
+    let scossa = 0;   // 1 = una fascia nuova, 2 = tocca a me
+    const metti = (id, tipo, titolo, sotto, altro) => {
+      const mia = tipo === 'eroe' && !!io && altro.pg === io;
+      if (tipo === 'eroe') scossa = Math.max(scossa, mia ? 2 : 1);
+      N.carte.push(Object.assign({ id, eroe: tipo === 'eroe', mia, titolo, sotto: sotto || '', fino: adesso + NOTIFICA_DURA[mia ? 'mia' : tipo] }, altro));
+    };
+    const nuovi = L.passi.filter(p => !N.visti.has(p.id));
+    nuovi.forEach(p => {
+      N.visti.add(p.id);
+      if (adessoUA() - Number(p.quando) > limite) return;
+      if (p.tipo === 'colpo' && !Number(p.mancato)) {
+        const c = L.colpi.find(z => z.id === p.id) || p, mio = !!io && p.pg === io, x = L.perN[p.n] || {};
+        metti(p.id, 'eroe', mio ? `${cod(p.n)} ti colpisce` : `${cod(p.n)} colpisce ${nome(p.pg)}`,
+          mio ? `${p.danno} di Resistenza${Number(p.perforante) ? ', poi tiri la Protezione' : ''}${c.subito ? '' : '. Tocca per decidere'}`
+            : [x.nome, Number(p.perforante) ? 'colpo perforante' : ''].filter(Boolean).join(' · '), { pg: p.pg, colpo: p.id });
+      } else if (p.tipo === 'protezione' && !Number(p.riuscito)) {
+        metti(p.id, 'eroe', io && p.pg === io ? 'Subisci una ferita' : `${nome(p.pg)} subisce una ferita`, 'La Protezione non ha retto', { pg: p.pg });
+      } else if (tv) return;   // sulla TV solo gli eroi: dei nemici c'è già la cronaca accanto alla ruota
+      else if (p.tipo === 'attacco' && Number(p.riuscito)) metti(p.id, 'nemico', `${nome(p.pg)} colpisce ${cod(p.n)}${Number(p.perforante) ? ', colpo perforante' : ''}`, '', { n: p.n, gruppo: p.gruppo });
+      else if (p.tipo === 'protNemico' && !Number(p.regge)) { const n = (L.attacchi.find(a => a.id === p.rif) || {}).n; metti(p.id, 'nemico', `${cod(n)} subisce una ferita`, '', { n, gruppo: p.gruppo }); }
+      else if (p.tipo === 'stato' && p.stato && p.stato !== 'Illeso') {
+        // «subisce una ferita» e «a terra» scritti dallo stesso tocco: basta il secondo
+        N.carte = N.carte.filter(c => c.eroe || c.n !== p.n || !p.gruppo || c.gruppo !== p.gruppo);
+        metti(p.id, 'nemico', `${cod(p.n)}: ${p.stato.toLowerCase()}${p.frase ? ', ' + p.frase : ''}`, '', { n: p.n, gruppo: p.gruppo });
+      } else if (p.tipo === 'entra' && Number(p.quando) - Number(L.g.inizio) > 15000) metti(p.id, 'nemico', `Entra ${cod(p.n)}${p.nome ? ', ' + p.nome : ''}`, '', { n: p.n });   // non quelli dell'inizio
+    });
+    // Le condizioni vengono dalla scheda, perché ci si arriva anche senza un passo dello scontro (un tasto della scheda, il dado
+    // della gravità). Quelle cambiate da questo telefono le ha già segnate salva: chi l'ha fatto lo sa. Una Protezione che non
+    // regge ha già detto la ferita, quindi quando poi la si segna sulla scheda non si ripete
+    L.eroi.forEach(e => {
+      const ora = e.adesso, prima = N.eroi[e.id];
+      if (!ora) return;
+      const mio = !!io && e.id === io, detta = L.colpi.some(c => c.pg === e.id && c.protezione && !Number(c.protezione.riuscito));
+      if (prima) {
+        if (ora.morente && !prima.morente) metti('cond-morente-' + e.id + adesso, 'eroe', mio ? 'Il tuo eroe è morente' : `${e.nome} è morente`, 'GUARIGIONE entro un\'ora (Base p.101)', { pg: e.id, cond: 'morente' });
+        else if (ora.sensi && !prima.sensi) metti('cond-sensi-' + e.id + adesso, 'eroe', mio ? 'Perdi i sensi' : `${e.nome} perde i sensi`, 'Resistenza a 0', { pg: e.id, cond: 'sensi' });
+        else if (ora.ferito && !prima.ferito && !detta) metti('cond-ferito-' + e.id + adesso, 'eroe', mio ? 'Subisci una ferita' : `${e.nome} subisce una ferita`, '', { pg: e.id, cond: 'ferito' });
+      }
+      N.eroi[e.id] = ora;
+    });
+    if (nuovo || nuovi.length) try { localStorage.setItem(chiave, JSON.stringify({ scena: N.scena, visti: L.passi.map(p => p.id) })); } catch (e) { /* si ricorda finché la pagina è aperta */ }
+    // via quelle scadute, annullate dal Master («Annulla l'ultimo passo») o superate: il mio colpo già deciso, l'eroe che si è ripreso
+    const ids = new Set(L.passi.map(p => p.id));
+    N.carte = N.carte.filter(c => c.fino > adesso && (c.cond ? (N.eroi[c.pg] || {})[c.cond] : ids.has(c.id)) && !(c.mia && c.colpo && (L.colpi.find(z => z.id === c.colpo) || {}).subito));
+    if (scossa && !tv && !registratoreProtetto() && navigator.vibrate) {
+      // più lungo se tocca a me; mai sul telefono che registra, sul tavolo si sentirebbe nell'audio (come in controllaArrivi)
+      try { navigator.vibrate(scossa === 2 ? [120, 70, 120] : 60); } catch (e) { /* senza un tocco prima il browser non vuole */ }
+    }
+  }
+  // Al massimo tre fasce e due avvisi piccoli, i più nuovi; delle fasce rimaste fuori si dice quante sono
+  const rosse = N.carte.filter(c => c.eroe), fuori = Math.max(0, rosse.length - 3);
+  const vista = rosse.slice(-3).concat(N.carte.filter(c => !c.eroe).slice(-2));
+  [...box.children].forEach(x => { if (!vista.some(c => c.id === x.dataset.id)) x.remove(); });
+  vista.forEach((c, i) => {
+    let x = [...box.children].find(y => y.dataset.id === c.id);
+    // chi c'è già resta il suo elemento: rifacendolo l'animazione ripartirebbe e lo screen reader lo rileggerebbe
+    if (!x) { x = document.createElement('article'); x.dataset.id = c.id; x.className = 'ntf' + (c.eroe ? ' ntf--eroe' : '') + (c.mia ? ' ntf--mia' : ''); }
+    const resto = i === 0 && fuori ? `<small>e ${fuori === 1 ? 'un altro prima' : 'altri ' + fuori + ' prima'}</small>` : '';
+    const html = `<button type="button" class="ntf-apri" data-a="ntf-apri" data-id="${esc(c.id)}">${c.eroe ? ico(c.cond && c.cond !== 'ferito' ? 'teschio' : 'arma') : ''}<span><strong>${esc(c.titolo)}</strong>${c.sotto ? `<small>${esc(c.sotto)}</small>` : ''}${resto}</span></button>${
+      c.eroe && !tv ? `<button type="button" class="btn-icona" data-a="ntf-chiudi" data-id="${esc(c.id)}" aria-label="Chiudi l'avviso">${ico('chiudi')}</button>` : ''}`;
+    if (x._html !== html) x.innerHTML = x._html = html;
+    if (box.children[i] !== x) box.insertBefore(x, box.children[i] || null);
+  });
+  document.documentElement.style.setProperty('--ntf-h', box.childElementCount ? box.offsetHeight + 8 + 'px' : '0px');   // gli altri avvisi in alto le stanno sotto
+  if (N.carte.length) N.timer = setTimeout(controllaNotifiche, Math.max(200, Math.min(...N.carte.map(c => c.fino)) - Date.now() + 50));
+}
+// 'ntf-apri' porta allo Scontro, sulle cose da risolvere; con un foglio aperto toglie solo l'avviso, per non perdere quello che si
+// sta scrivendo. 'ntf-chiudi' la toglie e basta
+function azioneNotifiche(a, el) {
+  NOTIFICHE.carte = NOTIFICHE.carte.filter(c => c.id !== el.dataset.id);
+  controllaNotifiche();
+  if (a !== 'ntf-apri' || foglioAperto() || rotta().vista === 'proiezione') return;
+  if (location.hash !== '#/stasera?sez=scontro') location.hash = '#/stasera?sez=scontro';
+  setTimeout(() => document.getElementById('sc-risolvi')?.scrollIntoView({ block: 'center' }), 250);
+}
+
 // Download espliciti. Le chiavi contengono i metadati per contare i byte
 // senza aprire gli Ogg. Le copie restano separate dalla cache della PWA.
 const OFFLINE = {
@@ -21076,8 +21559,8 @@ function tavoloPC(sez, dentro) {
   if (sez !== 'inscena') {
     const S = statoInScena();
     carte.push(`<section class="pc-carta pc-inscena" aria-label="In scena"><h2>In scena<a href="#/stasera?sez=inscena">Apri ›</a></h2>${S && S.voci.length
-      ? `<p class="pc-cosa">${S.voci.map(x => esc(x.nome)).join(' · ')}</p><div class="pc-ferma"><button class="btn btn--piccolo" data-a="ins-svuota">${ico('mappa')}Torna alla mappa</button></div>`
-      : '<p class="fioco piccolo">Niente in scena: la Proiezione mostra la mappa.</p>'}</section>`);
+      ? `<p class="pc-cosa">${S.voci.map(x => esc(x.nome)).join(' · ')}</p><div class="pc-ferma"><button class="btn btn--piccolo" data-a="ins-svuota">${ico('chiudi')}Togli le carte</button></div>`
+      : '<p class="fioco piccolo">Niente in scena.</p>'}</section>`);
   }
   if (sez !== 'serata') carte.push(`<div class="pc-carta pc-promemoria">${bloccoPromemoriaElenco(false)}</div>`);
   return `<div class="pc-tavolo">
@@ -22474,6 +22957,7 @@ function preparaScelte(radice) {
 // Riscrive quello che si legge nel campo di ricerca da quello che c'è nel select: dopo una scelta, una bozza ripresa o un
 // valore cambiato da un'altra parte del modulo. I campi a testo libero si leggono da soli
 function aggiornaScelte(radice) {
+  if (radice.dataset && radice.dataset.a === 'sch-arma-salva') aggiornaArma(radice);   // 1.23: una bozza ripresa rifà conti e avvisi
   titoloTerreno(radice);   // 1.21: la scelta del terreno è fatta di radio, ma il suo titolo va riletto negli stessi momenti
   [...radice.querySelectorAll('select.scelta-vera')].forEach(vero => {
     const box = vero.closest('.scelta'), campo = box.querySelector('.scelta-cerca'), prese = [...vero.selectedOptions];
@@ -23193,7 +23677,8 @@ function scriviPassi(scena, lista, segreto, gruppo) {
   }
   gruppo = gruppo || nuovoIdConfig('g');
   // l'indice nell'id: due passi scritti nello stesso millisecondo non devono mai avere lo stesso id
-  return lista.map((x, i) => salva('config', { id: nuovoIdConfig(segreto ? 'sps-' : 'spa-') + i, valore: Object.assign({ scena, quando: quando + i, chi: chiSono(), gruppo }, x), segreto: segreto ? 1 : 0 }).id);
+  // 1.23: chi scrive un passo lo sa già, quindi la notifica compare solo sugli altri schermi (8-notifiche.js)
+  return lista.map((x, i) => { const id = nuovoIdConfig(segreto ? 'sps-' : 'spa-') + i; NOTIFICHE.visti.add(id); return salva('config', { id, valore: Object.assign({ scena, quando: quando + i, chi: chiSono(), gruppo }, x), segreto: segreto ? 1 : 0 }).id; });
 }
 // L'ultimo gruppo di passi di una scena (pubblici e, al Master, segreti): è quello che "Annulla" toglie
 function ultimoGruppo(D) {
@@ -24585,7 +25070,9 @@ function sezioneScontro(opz) {
       else if (!armi.length) corpoIo += `<p class="fioco piccolo">${arr ? 'In arretrata si attacca solo con armi a distanza: sulla tua scheda non ce ne sono.' : 'Sulla tua scheda non ci sono armi da mischia.'}</p>`;
       else if (!bersagli.length) corpoIo += '<p class="fioco piccolo">Nessun nemico da attaccare.</p>';
       else corpoIo += `<p class="fioco piccolo">TN: FORZA (${S.tn.FORZA}) più la Difesa del nemico (Base p.96-98).</p>${perche.length ? `<p class="piccolo">${suoi.n ? `<b class="segno-dadi ${suoi.n > 0 ? 'piu' : 'meno'}">${segnoDadi(suoi.n)}</b> ` : ''}${esc(perche.join(', '))}</p>` : ''}<ul class="lista lista--attacchi">${bersagli.map(x => `<li><div>${chip(x)} <strong>${esc(x.nome)}</strong>${x.difesa !== '' && x.difesa !== undefined ? ` <small class="fioco">TN ${S.tn.FORZA + (Number(x.difesa) || 0)}</small>` : ''}</div>
-        <div class="pillole pillole--strette">${armi.map(a => T('scc-attacca', ico('arma') + esc(a.nome), { n: x.n, arma: a.i })).join('')}</div></li>`).join('')}</ul>`;
+        <div class="pillole pillole--strette">${armi.map(a => T('scc-attacca', ico('arma') + esc(a.nome), { n: x.n, arma: a.i })).join('')}</div></li>`).join('')}</ul>${
+        // 1.23: gli effetti delle armi incantate che può usare da qui, una volta sola e non sotto ogni nemico
+        armi.map(a => [a, testoArma(a, S).ricorda]).filter(q => q[1].length).map(([a, r]) => `<div class="arma-ricorda"><strong>${esc(a.nome)}</strong><ul>${r.map(y => `<li>${esc(y)}</li>`).join('')}</ul></div>`).join('')}`;
     }
   } else if (!master) risolvi += `<p class="nota-guida">${ico('info')}${IMPOST.pg ? 'Il tuo eroe non è in questo scontro.' : 'Per scegliere la posizione dal telefono indica il tuo eroe: Impostazioni → Il tuo eroe.'}</p>`;
   if (master) {
@@ -24596,10 +25083,12 @@ function sezioneScontro(opz) {
       const x = D.perN[a.n], X = a.esito, av = x.segreto ? cat.perId[x.segreto.avversario] : null, eroe = D.perPg[a.pg] ? D.perPg[a.pg].nome : nomeDi(a.pg) || '?';
       const arm = av ? Number(av.armatura) || 0 : null, liv = av ? av.livello : '?';
       const attesa = Number(a.icone) && a.speciali === null && !a.applicato;
+      // 1.23: con un'arma incantata il Master legge qui gli effetti. Se il nemico è del tipo del flagello lo sa solo lui
+      const sua = X.S && X.S.armi.find(w => Number(w.incantata) && w.nome === a.arma), ricorda = sua ? testoArma(sua, X.S).ricorda : [];
       return `<div class="carta-colpo"><p><strong>${esc(eroe)} → ${esc(x.codice)}</strong> (${esc(a.arma)}): ${a.applicato ? 'perdita applicata' : `perde <strong>${X.danno}</strong> di Resistenza`}${X.potente ? ` (Danno ${a.danno} più colpo potente ${X.potente})` : ''}.${X.respingere ? ` ${esc(eroe)} ha +${X.respingere} alla Difesa per il round (respingere).` : ''}${X.scudo ? ` Colpo di scudo: ${esc(x.codice)} perde (1d) per il round se la FORZA dell'eroe supera il suo Livello (${esc(liv)}).` : ''}</p>
         ${X.odio && !a.applicato ? `<p class="piccolo">E ${X.odio} di ${esc(x.segreto && x.segreto.punti || 'Odio')}${X.odioDa ? ' (' + esc(X.odioDa) + ')' : ''}: li toglie anche Applica.</p>` : ''}
         ${scudiUA(a,D.perN).map(z=>`<p>Scudo · ${esc(z.x?.codice || '')} · ${z.ok ? 'FORZA superiore, −1d' : 'FORZA insufficiente, nessuna riduzione'}</p>`).join('')}${attesa ? `<p class="fioco piccolo">Aspetta i danni speciali di ${esc(eroe)} (${a.icone} ${Number(a.icone) === 1 ? 'icona' : 'icone'}), o applica così.</p>` : ''}
-        ${aiutoSenzaMorteUA(x,a,T)}
+        ${ricorda.length ? `<ul class="arma-ricorda">${ricorda.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}${aiutoSenzaMorteUA(x,a,T)}
         ${!a.applicato ? `<div class="azioni azioni--strette">${T('scc-applica', ico('check') + 'Applica −' + X.danno, { rif: a.id }, 'btn--primario btn--piccolo')}</div>` : ''}
         ${a.applicato && X.perforante && !a.protNemico ? `<p class="piccolo">Colpo perforante: ${esc(x.codice)} tira la Protezione con ${arm === null ? 'i dadi della sua Armatura' : arm + (arm === 1 ? ' dado' : ' dadi')} contro TN ${esc(a.ferire)}${X.devastante ? ', <strong>sfavorita</strong> (Colpo devastante)' : ''}; per lui l'Occhio è il risultato migliore e la runa vale 0 (Base p.99, p.144).</p>
           <div class="azioni azioni--strette">${T('scc-protnemico', 'Regge', { rif: a.id, regge: 1 })}${T('scc-protnemico', ico('teschio') + 'Non regge: ferita', { rif: a.id, regge: 0 })}</div>` : ''}</div>`;
@@ -26172,7 +26661,9 @@ function dopoIlTiro(r) {
     if (I.perPerf && I.ferire && !perf && v !== OCCHIO && v !== RUNA) opz.push(`perforazione (dado impresa da ${v} a ${Math.min(10, v + I.perPerf)}, perforante da ${I.perforante})`);
     if (I.perResp) opz.push(`respingere (+${I.perResp} alla tua Difesa in questo round)`);
     if (I.scudo) opz.push('colpo di scudo (se la tua FORZA supera il Livello del nemico)');
-    return `<span class="dopo-tiro">Colpito: ${I.danno} di Danno.${perf && I.ferire ? ` Colpo perforante: il nemico tira la Protezione contro Ferire ${esc(ferire)}.` : ''}${r.icone ? ` ${r.icone === 1 ? "Un'icona" : r.icone + ' icone'} da spendere: ${opz.join(', ')} (Base p.99).` : ''}</span>`;
+    return `<span class="dopo-tiro">Colpito: ${I.danno} di Danno.${perf && I.ferire ? ` Colpo perforante: il nemico tira la Protezione contro Ferire ${esc(ferire)}.` : ''}${r.icone ? ` ${r.icone === 1 ? "Un'icona" : r.icone + ' icone'} da spendere: ${opz.join(', ')} (Base p.99).` : ''}</span>${
+      // 1.23: gli effetti di un'arma incantata (8-armi.js). L'app li ricorda e basta
+      I.ricorda && I.ricorda.length ? `<ul class="arma-ricorda">${I.ricorda.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`;
   }
   if (r.tipo === 'protezione' && r.riuscito === false && r.pg && DB.voci[r.pg]) return `<span class="dopo-tiro">La protezione non regge: è una ferita (Base p.101). <button class="btn btn--piccolo" data-a="sch-ferita" data-id="${esc(r.pg)}">${ico('teschio')}Segna la ferita</button></span>`;
   if (r.tipo === 'protezione' && r.riuscito) return '<span class="dopo-tiro">La protezione regge: niente ferita.</span>';
@@ -26201,6 +26692,7 @@ function sezioneDadi() {
         <label class="campo"><span>${etichettaTn}</span><input type="number" name="tn" min="1" max="40" inputmode="numeric" value="${esc(D.tn)}" placeholder="es. 14"></label>
         ${D.tipo === 'attacco' ? `<label class="campo"><span>Difesa del nemico</span><input type="number" name="difesa" min="0" max="20" inputmode="numeric" value="${esc(D.difesa)}" placeholder="si somma al TN"></label>` : ''}
       </div>
+      ${D.tipo === 'attacco' && D.info && D.info.ricorda && D.info.ricorda.length ? `<ul class="arma-ricorda">${D.info.ricorda.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
       ${D.voci.length ? `<div class="dadi-voci"><h3>Dadi in più e in meno</h3>${D.voci.map((v, i) => `<label class="interruttore interruttore--piccolo"><span><b class="segno-dadi ${v.d > 0 ? 'piu' : 'meno'}">${segnoDadi(v.d)}</b> ${esc(v.da)}${v.fino ? ` <small class="fioco">${esc(v.fino)}</small>` : ''}</span><input type="checkbox" data-a="tav-dadi-voce" data-i="${i}" ${v.si ? 'checked' : ''}></label>`).join('')}</div>` : ''}
       <label class="campo"><span>Che cosa si tira</span><input type="text" name="cosa" value="${esc(D.cosa)}" placeholder="es. ALLERTA, o un tiro di VALORE" autocomplete="off"></label>
       <div class="pillole pillole--modo" role="radiogroup" aria-label="Dado impresa">${[['', 'Normale'], ['favorito', 'Favorito'], ['sfavorito', 'Sfavorito']].map(([k, l]) => `<label><input type="radio" name="modo" value="${k}" data-a="tav-dadi-modo" ${D.modo === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
@@ -27812,11 +28304,35 @@ function guidaUA(D) {
   if (v.round !== D.round || !(v.fase in FASI_UA)) return {};
   return v;
 }
-// Un solo pull leggero a intervalli di 5 s quando si segue uno scontro. La TV ha già il suo giro.
+// ---------------------------------------------------------------------
+// IL PASSO DEL TAVOLO (1.23)
+// ---------------------------------------------------------------------
+// Fino alla 1.22 il giro di 5 secondi c'era solo guardando lo scontro: chi stava su Dadi, Viaggio, Scena o Eroe vedeva i tiri
+// degli altri dopo 50 secondi in media. Ora vale da ogni pagina, ma solo se al tavolo c'è qualcosa in corso (una scena, uno
+// scontro, una battaglia, un viaggio) e l'app è in primo piano. Fuori resta il giro di 90 secondi (avvia, 9-avvio.js).
+// Meno di 5 secondi non conviene: lo script serve una lettura alla volta, e con cinque telefoni e la TV si mettono in fila.
+// Dopo dieci minuti senza tocchi qui e senza novità dal foglio si passa a 30 secondi, per la batteria e per il limite
+// giornaliero di Google. Un viaggio può restare aperto fra una serata e l'altra. Il primo tocco riporta a 5.
+const RITMO = { mosso: Date.now(), dito: 0 };   // dito = da quando un dito è sullo schermo, 0 se non c'è (vedi ridisegna)
+const PASSO_VIVO = 5000, PASSO_FERMO = 30000, FERMO_DOPO = 600000;
+function tavoloVivo() { return !!IMPOST.url && (sceneInCorso().length > 0 || !!viaggioInCorso()); }
+['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'focusout'].forEach(t => document.addEventListener(t, () => {
+  if (t !== 'focusout') RITMO.mosso = Date.now();
+  if (t === 'pointerdown') RITMO.dito = Date.now();
+  if (t === 'pointerup' || t === 'pointercancel') RITMO.dito = 0;
+  // il disegno rimandato si riprende appena il dito si alza o il campo si lascia: prima della 1.23 aspettava la novità dopo, e
+  // un tiro arrivato mentre si scriveva restava invisibile. L'attesa lascia passare il clic, che viene dopo
+  if (DA_RIDISEGNARE && !['pointerdown', 'keydown'].includes(t)) setTimeout(() => {
+    if (DA_RIDISEGNARE && !foglioAperto()) { DA_RIDISEGNARE = false; ridisegna(true); }
+  }, t === 'focusout' ? 400 : 120);
+}, { capture: true, passive: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) RITMO.mosso = Date.now(); });
+// La TV ha già il suo giro (aggiornaSchermo, 8-motore.js). Se l'audio sta parlando con il foglio l'ordine lo mette sincronizza
 setInterval(() => {
-  if (document.hidden || !IMPOST.url || !navigator.onLine || schermoAperto() || SYNC.inCorso || TAVOLO_AUDIO.invio) return;
-  if (document.querySelector('.scontro') || DADI.ctx?.scontro) sincronizza();
-}, 5000);
+  if (document.hidden || !IMPOST.url || !navigator.onLine || schermoAperto() || SYNC.inCorso) return;
+  if (Date.now() - RITMO.mosso > FERMO_DOPO && Date.now() - SYNC.letto < PASSO_FERMO - 1000) return;
+  if (tavoloVivo()) sincronizza();
+}, PASSO_VIVO);
 
 // Ricerca nel catalogo UA. Si salva solo al tocco di una scelta esplicita.
 // Il gruppo e le sue varianti viaggiano con ID diversi anche nel lotto offline.
@@ -29015,6 +29531,7 @@ document.addEventListener('click', async e => {
   if (a.indexOf('ins-') === 0) { await azioneInScena(a, el, el.closest('form')); return; }
   // arrivi, annullamento e promemoria (1.9.1, 8-arrivi.js)
   if (a.indexOf('arr-') === 0) { azioneArrivi(a, el, el.closest('form')); return; }
+  if (a.indexOf('ntf-') === 0) { azioneNotifiche(a, el); return; }
   // PNG al volo e Bestiario (1.10, 8-png.js e 8-bestiario.js)
   if (a.indexOf('png-') === 0) { await azionePng(a, el, el.closest('form')); return; }
   if (a.indexOf('bes-') === 0) { await azioneBestiario(a, el, el.closest('form')); return; }
