@@ -1,7 +1,7 @@
 /* Unico Anello. HTML e worker della stessa versione. I file del
    repository audio non entrano nella cache delle pagine. */
-const CACHE = 'unico-anello-v34'; // Unico Anello 1.25
-const VERSIONE_APP = '1.25';
+const CACHE = 'unico-anello-v35'; // Unico Anello 1.31
+const VERSIONE_APP = '1.31';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icona-192.png', './icona-512.png', './icona-maschera-512.png', './apple-touch-icon.png'];
 
 // 1.21: i terreni della ruota (circa 5 MB) hanno una cache loro, che resta tra una versione dell'app e l'altra: si scaricano una
